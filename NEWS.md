@@ -52,6 +52,24 @@ First development version. Nothing is released yet and no function is stable.
   published specification and has no conformance vectors, so implementing it
   here would mean reimplementing unpublished behaviour from guesswork -- which
   is the divergence the vendored contract exists to prevent.
+* `odontogram_table()` gives a chart as a rectangle at one of the three levels
+  an examination is recorded at -- per tooth, per surface, per periodontal site
+  -- with `as.data.frame()` and `as_tibble()` methods over it. Site level is the
+  one a tooth-level table cannot express at all. Column names are the payload's
+  own field names in snake case by one mechanical rule, so every column traces
+  back to the field it came from and a field added to a future spec release
+  arrives with a name instead of needing one invented for it.
+* The `NA` policy is the specification's and is enforced by test: an unprobed
+  site is not a depth of 0, an uncharted boolean axis is `NA` and never `FALSE`,
+  a present set is exhaustive while an absent one says nothing, a site listed as
+  bleeding but never probed is ignored, and `keratinized_gingiva` keeps a
+  measured 0 because there it is a reading. A missing gingival margin defaults
+  to 0 only where a depth was taken.
+* Two things the tables carry that the document leaves implicit, both read from
+  the contract rather than assumed: `severity_scale` says whether a 0-6 caries
+  severity is an ICDAS depth or a CARS score, which the surface's filling state
+  decides and the number alone cannot tell you; and `cal` and `recession` follow
+  the gingival margin's published sign convention, recession positive.
 * `.gitattributes` pins `inst/spec/**` to `-text`, so git never converts the
   line endings of bytes that are digested. Without it the integrity check fails
   on any platform that checks out CRLF.

@@ -34,7 +34,7 @@ is deliberately blocked, is in
 | Phase | What it delivers | State |
 |---|---|---|
 | 0 | The published specification, in the engine repository | ✅ complete |
-| 1 | Core data model and I/O (engine JSON, FHIR R4, tidy frames) | 🚧 in progress — spec, axis vocabulary, schema validation and chart I/O are in; FHIR and the tidy frames are next |
+| 1 | Core data model and I/O (engine JSON, FHIR R4, tidy frames) | 🚧 in progress — spec, axis vocabulary, schema validation, chart I/O and the tooth/surface/site frames are in; FHIR R4 is next |
 | 2 | The indices | ⬜ not started |
 | 3 | Graphics (`grid`, with a ggplot2 adapter) | ⬜ not started |
 | 4 | Statistics and examiner reliability | ⬜ not started |
