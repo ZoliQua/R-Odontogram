@@ -1,0 +1,38 @@
+{
+  "vendoredFrom": "odontogram-spec-2.9.1",
+  "vendoredOn": "2026-12-14",
+  "engine": {
+    "package": "react-advanced-odontogram",
+    "version": "2.9.1",
+    "repository": "https://github.com/ZoliQua/React-Advanced-Odontogram",
+    "commit": "1cee62715cc4d7a129c515befa47d88b6b458812"
+  },
+  "contract": {
+    "axisSpecVersion": "1.0.0",
+    "payloadVersion": "2.22",
+    "geometryVersion": "1.0.0",
+    "fhirVersion": "4.0.1",
+    "fhirCanonical": "https://github.com/ZoliQua/React-Advanced-Odontogram/fhir",
+    "localSystem": "https://github.com/ZoliQua/React-Advanced-Odontogram/fhir/CodeSystem/odontogram"
+  },
+  "counts": {
+    "axes": 44,
+    "geometryTemplates": 40,
+    "terminology": 35,
+    "conformance": 2
+  },
+  "undigested": ["MANIFEST.json", "README.md"],
+  "vendored": ["LICENSE", "axes.json", "conformance/fhir-golden.json", "conformance/roundtrip-golden.json", "payload.schema.json", "perio-classification-vectors.json", "terminology/CodeSystem-odontogram.json", "terminology/ValueSet-odontogram-all.json", "terminology/ValueSet-odontogram-apicalDx.json", "terminology/ValueSet-odontogram-caries.json", "terminology/ValueSet-odontogram-cejVisibility.json", "terminology/ValueSet-odontogram-discoloration.json", "terminology/ValueSet-odontogram-endo.json", "terminology/ValueSet-odontogram-fillingDefect.json", "terminology/ValueSet-odontogram-fillingMaterial.json", "terminology/ValueSet-odontogram-fillingSurfaces.json", "terminology/ValueSet-odontogram-finding-types.json", "terminology/ValueSet-odontogram-gingivalThickness.json", "terminology/ValueSet-odontogram-millerClass.json", "terminology/ValueSet-odontogram-mobility.json", "terminology/ValueSet-odontogram-mods.json", "terminology/ValueSet-odontogram-orthoAppliance.json", "terminology/ValueSet-odontogram-orthoDrift.json", "terminology/ValueSet-odontogram-orthoVertical.json", "terminology/ValueSet-odontogram-periImplant.json", "terminology/ValueSet-odontogram-periapicalType.json", "terminology/ValueSet-odontogram-prosthesis.json", "terminology/ValueSet-odontogram-pulpDx.json", "terminology/ValueSet-odontogram-pulpLatin.json", "terminology/ValueSet-odontogram-radiographicDepth.json", "terminology/ValueSet-odontogram-resorptionType.json", "terminology/ValueSet-odontogram-restorationMaterial.json", "terminology/ValueSet-odontogram-restorationType.json", "terminology/ValueSet-odontogram-rootCaries.json", "terminology/ValueSet-odontogram-rootConcavity.json", "terminology/ValueSet-odontogram-toothSelection.json", "terminology/ValueSet-odontogram-toothSubstrate.json", "terminology/ValueSet-odontogram-wearCervical.json", "terminology/ValueSet-odontogram-wearEdge.json", "terminology/package.json"],
+  "omitted": [
+    {
+      "prefix": "geometry/",
+      "paths": ["geometry/11.json", "geometry/12.json", "geometry/13.json", "geometry/14.json", "geometry/14_occl.json", "geometry/15.json", "geometry/15_occl.json", "geometry/16.json", "geometry/16_occl.json", "geometry/17.json", "geometry/17_occl.json", "geometry/18.json", "geometry/18_occl.json", "geometry/31.json", "geometry/32.json", "geometry/33.json", "geometry/34.json", "geometry/34_occl.json", "geometry/35.json", "geometry/35_occl.json", "geometry/36.json", "geometry/36_occl.json", "geometry/37.json", "geometry/37_occl.json", "geometry/38.json", "geometry/38_occl.json", "geometry/51.json", "geometry/52.json", "geometry/53.json", "geometry/54.json", "geometry/54_occl.json", "geometry/55.json", "geometry/55_occl.json", "geometry/71.json", "geometry/72.json", "geometry/73.json", "geometry/74.json", "geometry/74_occl.json", "geometry/75.json", "geometry/75_occl.json", "geometry/index.json"],
+      "reason": "Deferred to Phase 3 (graphics). 8.3 MiB of flattened polygon rings; the shipping format is an open decision (verbatim JSON vs a compressed serialized object), so it is not vendored until the drawing code needs it."
+    },
+    {
+      "prefix": "terminology/.index.json",
+      "paths": "terminology/.index.json",
+      "reason": "Hidden file. It is the FHIR package format's generated content index, which this package never reads, and `R CMD check` reports any hidden file as probably included in error. Take the terminology package from an engine release if you need it complete."
+    }
+  ]
+}

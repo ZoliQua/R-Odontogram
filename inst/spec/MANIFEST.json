@@ -1,0 +1,437 @@
+{
+  "name": "odontogram-spec",
+  "specVersion": "2.9.1",
+  "license": "MIT",
+  "engine": {
+    "package": "react-advanced-odontogram",
+    "version": "2.9.1",
+    "repository": "https://github.com/ZoliQua/React-Advanced-Odontogram",
+    "commit": "1cee62715cc4d7a129c515befa47d88b6b458812"
+  },
+  "contract": {
+    "axisSpecVersion": "1.0.0",
+    "payloadVersion": "2.22",
+    "geometryVersion": "1.0.0",
+    "fhirVersion": "4.0.1",
+    "fhirCanonical": "https://github.com/ZoliQua/React-Advanced-Odontogram/fhir",
+    "localSystem": "https://github.com/ZoliQua/React-Advanced-Odontogram/fhir/CodeSystem/odontogram"
+  },
+  "counts": {
+    "axes": 44,
+    "geometryTemplates": 40,
+    "terminology": 35,
+    "conformance": 2
+  },
+  "files": [
+    {
+      "path": "LICENSE",
+      "bytes": 1068,
+      "sha256": "80a105c3d0e6933ce86a1d2c81b02ffc30e265382a041188ede661cc7e3ea956"
+    },
+    {
+      "path": "axes.json",
+      "bytes": 37390,
+      "sha256": "0058edf9e001a6c6dee5e31e6ecd8ccf4364958b25f01a1486b2af42da9188b9"
+    },
+    {
+      "path": "conformance/fhir-golden.json",
+      "bytes": 247183,
+      "sha256": "2c3b4b2c9c615ada760c155ff3c22ec29cbfc509aa02f18498bcd27b821ebe9f"
+    },
+    {
+      "path": "conformance/roundtrip-golden.json",
+      "bytes": 2068,
+      "sha256": "7c484d2ce2f164bc2f774f8a71436dcb1e0be0c8088c4cad7d5550653527029b"
+    },
+    {
+      "path": "geometry/11.json",
+      "bytes": 237921,
+      "sha256": "7e0b839caecdf7471208dac22fb7abf2b5dab86009148d748bbbee8b5fc79229"
+    },
+    {
+      "path": "geometry/12.json",
+      "bytes": 230272,
+      "sha256": "d18e384b8807b09de62eaac65ac203bcbd34a78031e009a2a203a6bd5c484048"
+    },
+    {
+      "path": "geometry/13.json",
+      "bytes": 239964,
+      "sha256": "c7d2402459d49f08a9ecb1f1a1b6f8cc0b473643e1b9329eecdb445be1f61d4c"
+    },
+    {
+      "path": "geometry/14.json",
+      "bytes": 255838,
+      "sha256": "8d0b27ef46dc063cadec5602bdfc01fdc913817e5e6d97f3f975c7e64edf4765"
+    },
+    {
+      "path": "geometry/14_occl.json",
+      "bytes": 158264,
+      "sha256": "15fd6e04680961cc8c4a9defea33af2a43bd166f2c4a6993dda92747699a0b75"
+    },
+    {
+      "path": "geometry/15.json",
+      "bytes": 264390,
+      "sha256": "1e5a9b8c9a23af3e9ac0d1a30e0059629e620ebdb3cdbd2fb304b25f8e88efc2"
+    },
+    {
+      "path": "geometry/15_occl.json",
+      "bytes": 156925,
+      "sha256": "5ee4c91268ff72e9d68cc253eb20c19077cf96a37782ce115ed7d94fa39cfe19"
+    },
+    {
+      "path": "geometry/16.json",
+      "bytes": 259440,
+      "sha256": "def6098d2e28629e7d719faaaabde4c659b5f1f061860da9ec40c7790a1ee0a6"
+    },
+    {
+      "path": "geometry/16_occl.json",
+      "bytes": 165838,
+      "sha256": "875e8e3e52cc5a5fdfd0f4b130d39c42763c3bb00edc0a1990d6d0e9f50bc528"
+    },
+    {
+      "path": "geometry/17.json",
+      "bytes": 254094,
+      "sha256": "82988596605d31b0725a041e53e88cdb4e5c1de5c6f77fc3cc0944765aa082b4"
+    },
+    {
+      "path": "geometry/17_occl.json",
+      "bytes": 165648,
+      "sha256": "e242e4e7722f74d0f5cbd1dc06ad8ff33acd2c05c148cc09dd48d299fd056fda"
+    },
+    {
+      "path": "geometry/18.json",
+      "bytes": 251357,
+      "sha256": "eee5697f3d805e814e970e5b38aa2d0708c1781c2acf56753881b80917c3f627"
+    },
+    {
+      "path": "geometry/18_occl.json",
+      "bytes": 163494,
+      "sha256": "6fde5c8de3a5c7cc97c2fc4a51f60849f9d1adf57ff3b538a5311ca7eae8e326"
+    },
+    {
+      "path": "geometry/31.json",
+      "bytes": 223660,
+      "sha256": "6eb385e563d92e1d96f840c9a8f3e6344f7732665811ffad2da770827fcc43ac"
+    },
+    {
+      "path": "geometry/32.json",
+      "bytes": 225724,
+      "sha256": "75d277900fa32dccfcbcce7683e3a76a1cd44ab38806823c28f941e5e7398675"
+    },
+    {
+      "path": "geometry/33.json",
+      "bytes": 237324,
+      "sha256": "2b035b3da54a6d8fb99abdb5d77d7e8d54cdff368b3048b5170b94b27e457232"
+    },
+    {
+      "path": "geometry/34.json",
+      "bytes": 267510,
+      "sha256": "111b2d3d5925562a3578d4393fc06db522091b726fd58943aff5a301af036ab5"
+    },
+    {
+      "path": "geometry/34_occl.json",
+      "bytes": 161418,
+      "sha256": "2961d31a1a98f778a29b6f553342d5f300d505cb897f1a48f81a333ac548f062"
+    },
+    {
+      "path": "geometry/35.json",
+      "bytes": 268371,
+      "sha256": "a9086f002b413a644a79cc60f0f9085a6fb56cb2b0dcbea744d98f3f57b52a7e"
+    },
+    {
+      "path": "geometry/35_occl.json",
+      "bytes": 162080,
+      "sha256": "84d9a4adba820e92d77a0ae7d31ab979532265de7a572e947cfd39933e8aa8d6"
+    },
+    {
+      "path": "geometry/36.json",
+      "bytes": 254214,
+      "sha256": "2b3e04e4eda447cef9d520343c52b5056e6fdd43dce1fdda6c9c9ef6efcfaa2d"
+    },
+    {
+      "path": "geometry/36_occl.json",
+      "bytes": 169888,
+      "sha256": "4f286c65a42a94af7cef878b8e136ace2275df0298b320254928fe1d79efc33c"
+    },
+    {
+      "path": "geometry/37.json",
+      "bytes": 251140,
+      "sha256": "d1e962dc41b854aa6e9cde747149a8982d65cd47471934264925a5ff868d0175"
+    },
+    {
+      "path": "geometry/37_occl.json",
+      "bytes": 169424,
+      "sha256": "510029745410147e26d3f5dd00507e2308dc382db127a541447e995c24e6fae2"
+    },
+    {
+      "path": "geometry/38.json",
+      "bytes": 249749,
+      "sha256": "fa817b8a61ea379ce327b669e11929a3c8b64df0f88a80d024409256110ac2d2"
+    },
+    {
+      "path": "geometry/38_occl.json",
+      "bytes": 168246,
+      "sha256": "e69e67cb05887b8304098724411c441ed257c8f52428adb20505f211e5b39b33"
+    },
+    {
+      "path": "geometry/51.json",
+      "bytes": 227078,
+      "sha256": "fe26ccdcb6947d8832d75ebbbce73dbd1ec729c5c07742ff9506a980463fe291"
+    },
+    {
+      "path": "geometry/52.json",
+      "bytes": 220933,
+      "sha256": "29c96b3ea0495ead18a09ccd67c8b4bc7871f620b047881e3de47dbb717c8703"
+    },
+    {
+      "path": "geometry/53.json",
+      "bytes": 227228,
+      "sha256": "6171616da2534eeb0d36c55f7b63d8604cdff221a2b958b4d768705a24049e00"
+    },
+    {
+      "path": "geometry/54.json",
+      "bytes": 259329,
+      "sha256": "d3016806a28795301333f2425aacb4f21c305b68b2d82ba03a13adc81ed954e0"
+    },
+    {
+      "path": "geometry/54_occl.json",
+      "bytes": 162033,
+      "sha256": "189208b053ad6d8327d90b262a28a8341f90c2ff0d6f4b12edf00295078a5e5d"
+    },
+    {
+      "path": "geometry/55.json",
+      "bytes": 248064,
+      "sha256": "e895cc617b7fef5fedb3b844b28cd532c3c4fa05d38956c5467b5375a49c8889"
+    },
+    {
+      "path": "geometry/55_occl.json",
+      "bytes": 161816,
+      "sha256": "82a39416b442fce436e3c485d103c8adbc8984ab54b6683ffd532f4489689c23"
+    },
+    {
+      "path": "geometry/71.json",
+      "bytes": 214271,
+      "sha256": "9154ccfca7f8b4082fa540c77bc9e3f357e4bde2bccc2ff9d74e8a5e7b017c4d"
+    },
+    {
+      "path": "geometry/72.json",
+      "bytes": 217405,
+      "sha256": "290ee59531a9c62e4f79ac70a55332fb48ebbb81e307d1f9c62377f3cc9bdf7e"
+    },
+    {
+      "path": "geometry/73.json",
+      "bytes": 223451,
+      "sha256": "2e169a524dde022462cf63975aa6350eeffa64a801feda72005f54de13deb640"
+    },
+    {
+      "path": "geometry/74.json",
+      "bytes": 237913,
+      "sha256": "8d16b619a80ae9d8d159d9a8767ddde8e859c89e8368f0e231e1c7337d00d12f"
+    },
+    {
+      "path": "geometry/74_occl.json",
+      "bytes": 167779,
+      "sha256": "96c9038d2230e258b66367a7a7e986d22dfa70755a0bf5b720c36781ac480316"
+    },
+    {
+      "path": "geometry/75.json",
+      "bytes": 247302,
+      "sha256": "6cfc190eed65c2db98e675999f0bac5b4ef4b1c290ff792de8d68497113767a2"
+    },
+    {
+      "path": "geometry/75_occl.json",
+      "bytes": 169215,
+      "sha256": "c2663d6f3da52ef10e8913ad95703ec4098127208d36bea761939fbf4589339a"
+    },
+    {
+      "path": "geometry/index.json",
+      "bytes": 21089,
+      "sha256": "e12df26aef1c01073ac760300dff3e41449a8536c9aa4c088d3823428365cd3c"
+    },
+    {
+      "path": "payload.schema.json",
+      "bytes": 47772,
+      "sha256": "76156110177f2a8106853e4d6eb7db4ce00758892d49f97df7ccb3e6ff4ebbe8"
+    },
+    {
+      "path": "perio-classification-vectors.json",
+      "bytes": 90268,
+      "sha256": "2efd2825a2694ad8a5097985c71c8f4581aa549f6dc81432e15d2c3a4d18a114"
+    },
+    {
+      "path": "terminology/.index.json",
+      "bytes": 9096,
+      "sha256": "503702ef864b89547e0d9ced118a03768d62e5e612a2c671bf772c572749eb12"
+    },
+    {
+      "path": "terminology/CodeSystem-odontogram.json",
+      "bytes": 37674,
+      "sha256": "8037d866c0685b8af313690c5149bbea2d1506d804beebe4aa9cbc675d980f19"
+    },
+    {
+      "path": "terminology/ValueSet-odontogram-all.json",
+      "bytes": 616,
+      "sha256": "602d49194d027f3670cc6c879d9976f3ae99657b3dfc8ff05823d56322f5300f"
+    },
+    {
+      "path": "terminology/ValueSet-odontogram-apicalDx.json",
+      "bytes": 1390,
+      "sha256": "dde43dad8f769e361c23aec6b503a943da40b67d4278cb4ab9758ec3d0947747"
+    },
+    {
+      "path": "terminology/ValueSet-odontogram-caries.json",
+      "bytes": 1269,
+      "sha256": "5c611d6ebbf5a33681893ba51c946a15eeea87c3a455235a1f823581de2f8c1a"
+    },
+    {
+      "path": "terminology/ValueSet-odontogram-cejVisibility.json",
+      "bytes": 1000,
+      "sha256": "d6821498d059cd8706e1e4588bd650e00cd10db6fe48bf8baf57f92d5ad9da20"
+    },
+    {
+      "path": "terminology/ValueSet-odontogram-discoloration.json",
+      "bytes": 1317,
+      "sha256": "2a403ccf88a55935be3ad653336fb2098d59fea0b166a23ff4fc85039287ae84"
+    },
+    {
+      "path": "terminology/ValueSet-odontogram-endo.json",
+      "bytes": 1302,
+      "sha256": "2af9b08c6bb936536ea62aa2df276e6aab9b1e752e3671fddc095a64c64dfd27"
+    },
+    {
+      "path": "terminology/ValueSet-odontogram-fillingDefect.json",
+      "bytes": 1134,
+      "sha256": "1199d729c8775cbc07835b33a0602c9eb2c6eec27da42b84ee7cbcd3562826ae"
+    },
+    {
+      "path": "terminology/ValueSet-odontogram-fillingMaterial.json",
+      "bytes": 1192,
+      "sha256": "d5ff4808492095130cd4f135292deec66a0de4e52f6594945973cd3f99eb1838"
+    },
+    {
+      "path": "terminology/ValueSet-odontogram-fillingSurfaces.json",
+      "bytes": 1179,
+      "sha256": "3c8a642b06f1048b3f58456f6e83d4528a333b54ce4f3e1983d487c2dde5a719"
+    },
+    {
+      "path": "terminology/ValueSet-odontogram-finding-types.json",
+      "bytes": 5945,
+      "sha256": "be22e3f3191d5dc8307fdd845e8a1a0851c89698cc59d94f46b1b64526410fbe"
+    },
+    {
+      "path": "terminology/ValueSet-odontogram-gingivalThickness.json",
+      "bytes": 1133,
+      "sha256": "e52059510de92dff33828917c7b95bd3feb38cc62cdaf0ed96092fa82abf769e"
+    },
+    {
+      "path": "terminology/ValueSet-odontogram-millerClass.json",
+      "bytes": 1152,
+      "sha256": "933487d7de061c0531934bf05e647d975177faa7ea5e6b88d4d39a6217994138"
+    },
+    {
+      "path": "terminology/ValueSet-odontogram-mobility.json",
+      "bytes": 1032,
+      "sha256": "7f026664dd8a9af5d7b79b5bb1157e7e29f5381247170bbe5812735cfdb0cae4"
+    },
+    {
+      "path": "terminology/ValueSet-odontogram-mods.json",
+      "bytes": 941,
+      "sha256": "db0c352711279e13871ab54ed3e7097cdc4ce12a2aa97f3bc4bb0e477b2b8fff"
+    },
+    {
+      "path": "terminology/ValueSet-odontogram-orthoAppliance.json",
+      "bytes": 986,
+      "sha256": "e3eb269861f0c8d64e284f43b4100bb038f5eb4c0167677c8cd0807642ce75d7"
+    },
+    {
+      "path": "terminology/ValueSet-odontogram-orthoDrift.json",
+      "bytes": 946,
+      "sha256": "334c4d8a88ee0fb8978b402fee87fd6447f43a4c72814ec676829aeb5d71d5cf"
+    },
+    {
+      "path": "terminology/ValueSet-odontogram-orthoVertical.json",
+      "bytes": 976,
+      "sha256": "a9f57fd93a6b3b259ce371cc51f99fc509f0a8069fbbeff9abd2ce810a5aef24"
+    },
+    {
+      "path": "terminology/ValueSet-odontogram-periImplant.json",
+      "bytes": 1278,
+      "sha256": "5b3a3eca59a3a33916eda7c756a18feac9f89d4d7656b5a431edb3e540ed375a"
+    },
+    {
+      "path": "terminology/ValueSet-odontogram-periapicalType.json",
+      "bytes": 1089,
+      "sha256": "55d6b8a81f1345aa0392e4a6d58b7380b2a46b7bbb254ff653b77f02c6fe122e"
+    },
+    {
+      "path": "terminology/ValueSet-odontogram-prosthesis.json",
+      "bytes": 1502,
+      "sha256": "df99724e3d92abface41544da612a63eabcae88e0fc3628e0f8945af03f43d70"
+    },
+    {
+      "path": "terminology/ValueSet-odontogram-pulpDx.json",
+      "bytes": 1071,
+      "sha256": "39ff5a00159b3ed1fad33029ec7bc1abf87f8155b90d330620606b9436f0da13"
+    },
+    {
+      "path": "terminology/ValueSet-odontogram-pulpLatin.json",
+      "bytes": 1834,
+      "sha256": "a44b93f7b5002c23ff9eedd461236cbb4f749902e55e4ebea7b6c60c88aadcc8"
+    },
+    {
+      "path": "terminology/ValueSet-odontogram-radiographicDepth.json",
+      "bytes": 1328,
+      "sha256": "d514bcebbd7dd8480d75bcffa802c5967ea3779e4276d93b217e0a6c8a16428a"
+    },
+    {
+      "path": "terminology/ValueSet-odontogram-resorptionType.json",
+      "bytes": 1022,
+      "sha256": "ba7e2286cd04a164bf517f6a869ad30fbf22da880b4f13b8d31cd878efa8fbd4"
+    },
+    {
+      "path": "terminology/ValueSet-odontogram-restorationMaterial.json",
+      "bytes": 1588,
+      "sha256": "f4318f90bac3e5ee270b35bb10b6acefe57e7496d5a19c73312d7b6489b92006"
+    },
+    {
+      "path": "terminology/ValueSet-odontogram-restorationType.json",
+      "bytes": 1225,
+      "sha256": "113ce350f5cce54138324b65d02f2469530d0dfe1fbfb1276364ba48d94f5456"
+    },
+    {
+      "path": "terminology/ValueSet-odontogram-rootCaries.json",
+      "bytes": 1087,
+      "sha256": "2c3e68d6ce59f12194754a4ddda2ffb89debd569a4900aeb6855c6b5cd3d4d90"
+    },
+    {
+      "path": "terminology/ValueSet-odontogram-rootConcavity.json",
+      "bytes": 980,
+      "sha256": "ba4c0b5306f373b0b085caa0bac589a2b8371ace3125e6973819ec88217a6f19"
+    },
+    {
+      "path": "terminology/ValueSet-odontogram-toothSelection.json",
+      "bytes": 1319,
+      "sha256": "1664a231882ba8964ea4ed309e93caff0f6cce5a546491649fa6baea8f524dc1"
+    },
+    {
+      "path": "terminology/ValueSet-odontogram-toothSubstrate.json",
+      "bytes": 1087,
+      "sha256": "bd3a9a599f91ff6a816e03f67190136a848d800d6073f9fb8dd8819cb40abec2"
+    },
+    {
+      "path": "terminology/ValueSet-odontogram-wearCervical.json",
+      "bytes": 1126,
+      "sha256": "9e13026f561a4cc1d2c9e7111d6889f2b71d3b6e081a86bc0a37d3bc160a41fd"
+    },
+    {
+      "path": "terminology/ValueSet-odontogram-wearEdge.json",
+      "bytes": 991,
+      "sha256": "fe12bb75ea2f0dd350686ee2dc81107a2e068f0a8a54aecaba64c882dbe12f5f"
+    },
+    {
+      "path": "terminology/package.json",
+      "bytes": 627,
+      "sha256": "d1b77fa3dd73a19f316a8b1063a0ec63268666adcdbcc1c83036aabf1bdf4650"
+    }
+  ]
+}

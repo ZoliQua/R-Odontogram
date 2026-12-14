@@ -34,7 +34,7 @@ is deliberately blocked, is in
 | Phase | What it delivers | State |
 |---|---|---|
 | 0 | The published specification, in the engine repository | ✅ complete |
-| 1 | Core data model and I/O (engine JSON, FHIR R4, tidy frames) | 🚧 in progress |
+| 1 | Core data model and I/O (engine JSON, FHIR R4, tidy frames) | 🚧 in progress — the spec layer is in |
 | 2 | The indices | ⬜ not started |
 | 3 | Graphics (`grid`, with a ggplot2 adapter) | ⬜ not started |
 | 4 | Statistics and examiner reliability | ⬜ not started |
@@ -73,7 +73,12 @@ The engine publishes, on every release:
 | conformance goldens | a round-trip payload and a FHIR bundle, byte for byte |
 
 This package vendors a pinned version of that release under `inst/spec/` and
-treats it as read-only data. A clinical axis, an enum value or a bound is
+treats it as read-only data. `verify_spec()` checks it against the
+digests the engine published and requires every published file to be either
+vendored or **recorded as a deliberate omission** — so a hand-edited value set,
+a file lost in packaging, or a release that grew a file nobody noticed all fail
+a test by name rather than quietly changing what this package believes the
+contract to be. The currently pinned release is **engine 2.9.1, payload 2.22**. A clinical axis, an enum value or a bound is
 therefore **never retyped into R source** — it is read from the spec, which is
 also why adding an axis in the engine surfaces here without an R code change.
 
