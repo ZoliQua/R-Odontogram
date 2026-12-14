@@ -1,0 +1,13 @@
+# The vendored specification is byte-exact content, not source text. Every file
+# under inst/spec/ is digested by `verify_spec()` against the sha256 the engine
+# published, so ANY end-of-line conversion changes those bytes and the check
+# fails — correctly, because the bytes really are no longer the published ones.
+#
+# This is not hypothetical: the first push failed `R CMD check` on the Windows
+# runner, where git's autocrlf rewrote all 40 files on checkout and every single
+# digest mismatched. `-text` tells git never to convert them, on any platform.
+#
+# Do not "fix" that failure by normalising line endings before hashing. The
+# digest is of the published bytes; a check that hashes something else is not
+# checking anything.
+inst/spec/** -text

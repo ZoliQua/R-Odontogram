@@ -17,3 +17,6 @@ First development version. Nothing is released yet and no function is stable.
 * `tools/vendor-spec.R` is the only thing that writes `inst/spec/`. The tooth
   geometry and the FHIR package's hidden content index are recorded there as
   deliberate omissions, with reasons.
+* `.gitattributes` pins `inst/spec/**` to `-text`, so git never converts the
+  line endings of bytes that are digested. Without it the integrity check fails
+  on any platform that checks out CRLF.

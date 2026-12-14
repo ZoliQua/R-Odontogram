@@ -40,6 +40,11 @@ Therefore:
   repository. Open the issue there, and then bump the pinned spec version here.
 - If the two implementations disagree, that is **always** worth a conformance
   test, whichever side turns out to be right.
+- `.gitattributes` marks `inst/spec/**` as `-text`. Those bytes are digested, so
+  any end-of-line conversion breaks the integrity check — which is what happened
+  on the Windows runner the first time the spec was vendored. Do not remove it,
+  and do not make `verify_spec()` normalise line endings instead: the digest is
+  of the published bytes, and a check that hashes something else checks nothing.
 
 ## Before you open a pull request
 
