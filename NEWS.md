@@ -36,6 +36,22 @@ First development version. Nothing is released yet and no function is stable.
   loosely than it reads. Remember that the schema is a *producer* contract: the
   engine's importer is deliberately more tolerant, so a document that fails here
   is one the engine did not write, not necessarily one it cannot read.
+* `read_odontogram()` and `write_odontogram()` read and write the engine's own
+  chart document, and `odontogram_chart()` wraps a parsed one. What was read is
+  what is written: nothing is renamed, defaulted, coerced or filled in, because
+  an absent axis means *not charted* and writing a value for it would be
+  inventing a clinical finding. All four of the engine's roundtrip goldens
+  survive a read and a write unchanged, which is the conformance test for this.
+* A chart records what it could not take at face value. Tooth keys outside the
+  FDI permanent range are removed, as the specification requires a reader to do,
+  and kept in `chart_dropped()`; schema disagreements warn by default and stay
+  available from `chart_problems()`. `validate = "error"` refuses a document
+  outright and `validate = "none"` skips the check.
+* A payload 1.x document is refused, with the reason and where to convert it.
+  The 1.4 -> 2.x migration lives in the engine's importer, is not part of the
+  published specification and has no conformance vectors, so implementing it
+  here would mean reimplementing unpublished behaviour from guesswork -- which
+  is the divergence the vendored contract exists to prevent.
 * `.gitattributes` pins `inst/spec/**` to `-text`, so git never converts the
   line endings of bytes that are digested. Without it the integrity check fails
   on any platform that checks out CRLF.

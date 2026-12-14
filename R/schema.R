@@ -437,3 +437,57 @@ validate_payload <- function(x) {
   }
   schema_problems(x, spec_json("payload.schema.json"))
 }
+
+#' Mark empty containers as objects where the schema says they are objects
+#'
+#' A zero-length list is how R spells both `{}` and `[]`, and `jsonlite` writes
+#' it as `[]`. A chart assembled in R would therefore be written with
+#' `"globals": []` and no longer satisfy the contract it claims to. The schema
+#' already records which of the two each position is, so the answer is read
+#' from it rather than guessed from a hand-kept list of field names: a field
+#' added to a future spec release is handled without a change here.
+#'
+#' Only emptiness is touched. Nothing is added, removed, reordered or coerced.
+#'
+#' @param x A chart document.
+#' @param schema The subschema that applies to `x`.
+#' @param root The root schema, for resolving `$ref`.
+#' @return `x`, with every empty list in an object position given a names
+#'   attribute so that `jsonlite` writes it as `{}`.
+#' @noRd
+schema_shape_json <- function(x, schema, root = schema) {
+  if (is.null(schema) || isTRUE(schema) || isFALSE(schema) || !is.list(x)) {
+    return(x)
+  }
+  if (!is.null(schema[["$ref"]])) {
+    return(schema_shape_json(x, schema_resolve_ref(schema[["$ref"]], root), root))
+  }
+  declared <- if (is.null(schema$type)) character() else unlist(schema$type, use.names = FALSE)
+  if (length(x) == 0L) {
+    if ("object" %in% declared && is.null(names(x))) {
+      names(x) <- character()
+    }
+    return(x)
+  }
+  if (is.null(names(x))) {
+    if (!is.null(schema$items)) {
+      x <- lapply(x, schema_shape_json, schema$items, root)
+    }
+    return(x)
+  }
+  for (key in names(x)) {
+    sub <- schema$properties[[key]]
+    if (is.null(sub)) {
+      additional <- schema$additionalProperties
+      if (!is.null(additional) && !isTRUE(additional) && !isFALSE(additional)) {
+        sub <- additional
+      }
+    }
+    if (!is.null(sub)) {
+      # `x[[key]] <- list()` deletes the element; `x[key] <- list(value)` is the
+      # only assignment that can store an empty list.
+      x[key] <- list(schema_shape_json(x[[key]], sub, root))
+    }
+  }
+  x
+}
