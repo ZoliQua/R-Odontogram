@@ -70,6 +70,24 @@ First development version. Nothing is released yet and no function is stable.
   severity is an ICDAS depth or a CARS score, which the surface's filling state
   decides and the number alone cannot tell you; and `cal` and `recession` follow
   the gingival margin's published sign convention, recession positive.
+* `read_fhir()` reads a HL7 FHIR R4 bundle -- from a file, a JSON string or an
+  already-parsed list, which is what a FHIR client hands you -- and rebuilds it
+  into a chart. What maps to what is read from the vendored axis registry, which
+  publishes the finding code each axis exports under and the value codes it
+  carries, so the mapping is a lookup rather than a table maintained here.
+  Derived Conditions are ignored, as the engine's own importer ignores them: a
+  diagnosis read back as a finding is a finding nobody charted. A finding code
+  the specification does not declare is reported, not dropped quietly.
+* All four published FHIR bundles rebuild into exactly the documents the
+  engine's own importer produced from them -- same fields, same values, same key
+  order. That pairing between the two golden files is asserted rather than
+  assumed.
+* Reading a bundle uncovered a rule that is in neither the schema nor the spec
+  bundle's README: the exporter renumbers a tooth charted as primary to its ISO
+  3950 primary number, so tooth 14 charted as `milktooth` leaves as body site
+  54, while the payload keys every tooth under its permanent slot. A valid
+  primary number is therefore mapped back and anything else is passed through to
+  be dropped, never renumbered into a tooth it is not.
 * `.gitattributes` pins `inst/spec/**` to `-text`, so git never converts the
   line endings of bytes that are digested. Without it the integrity check fails
   on any platform that checks out CRLF.
