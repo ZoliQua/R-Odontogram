@@ -1,0 +1,50 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+type: software
+title: "odontogram: Clinical Dental Charting, Scientific Indices and Graphics"
+abstract: >-
+  An R package for clinical dental charting. It reads and writes the versioned
+  charting document published by the React Advanced Odontogram engine, as engine
+  JSON or as an HL7 FHIR R4 bundle, exposes it at tooth, surface and
+  probing-site level, computes caries, periodontal, peri-implant and tooth-wear
+  indices together with examiner-reliability statistics, and draws per-patient
+  odontograms and periodontal charts from reference tooth anatomy. It is a
+  second, independently conformant implementation of the same published clinical
+  specification, verified against the engine's own conformance fixtures.
+version: 0.0.0.9000
+url: "https://github.com/ZoliQua/odontogram"
+repository-code: "https://github.com/ZoliQua/odontogram"
+license: MIT
+authors:
+  - family-names: Dul
+    given-names: Zoltán
+    orcid: "https://orcid.org/0000-0002-9523-3450"
+references:
+  - type: software
+    title: "React Advanced Odontogram"
+    abstract: >-
+      The original implementation and the home of the clinical specification
+      this package implements.
+    authors:
+      - family-names: Dul
+        given-names: Zoltán
+        orcid: "https://orcid.org/0000-0002-9523-3450"
+    repository-code: "https://github.com/ZoliQua/React-Advanced-Odontogram"
+    url: "https://react-advanced-odontogram.vercel.app/"
+    license: MIT
+    doi: "10.5281/zenodo.21156787"
+keywords:
+  - odontogram
+  - dental chart
+  - dental charting
+  - dentistry
+  - oral epidemiology
+  - periodontics
+  - periodontal chart
+  - DMFT
+  - ICDAS
+  - PISA
+  - HL7 FHIR
+  - FDI notation
+  - ISO 3950
+  - R

@@ -1,0 +1,29 @@
+Package: odontogram
+Title: Clinical Dental Charting, Scientific Indices and Graphics
+Version: 0.0.0.9000
+Authors@R: 
+    person("Zoltán", "Dul", , "ssdbtc@gmail.com", role = c("aut", "cre", "cph"),
+           comment = c(ORCID = "0000-0002-9523-3450"))
+Description: Reads, writes, analyses and draws clinical dental charts. Consumes
+    the versioned charting document and clinical-axis vocabulary published by
+    the React Advanced Odontogram engine, as engine JSON or as an HL7 FHIR R4
+    bundle, and exposes it at tooth, surface and probing-site level. Computes
+    caries indices (DMFT/DMFS and the deciduous forms, ICDAS II severity
+    distributions, Significant Caries Index, Root Caries Index), periodontal
+    indices and case definitions (2017 World Workshop staging, grading and
+    extent, CDC/AAP, periodontal inflamed surface area, bleeding on probing,
+    plaque and gingival indices, furcation and recession classification),
+    peri-implant and tooth-wear measures, and examiner-reliability statistics.
+    Draws per-patient odontograms and periodontal charts from reference tooth
+    anatomy, and population-level surface heatmaps.
+License: MIT + file LICENSE
+Encoding: UTF-8
+Roxygen: list(markdown = TRUE)
+RoxygenNote: 8.0.0
+URL: https://github.com/ZoliQua/odontogram
+BugReports: https://github.com/ZoliQua/odontogram/issues
+Depends: 
+    R (>= 4.1)
+Suggests: 
+    testthat (>= 3.0.0)
+Config/testthat/edition: 3

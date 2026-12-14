@@ -1,0 +1,16 @@
+^.*\.Rproj$
+^\.Rproj\.user$
+^\.github$
+^\.git$
+^LICENSE\.md$
+^README\.Rmd$
+^design$
+^_pkgdown\.yml$
+^docs$
+^pkgdown$
+^codecov\.yml$
+^CODE_OF_CONDUCT\.md$
+^CONTRIBUTING\.md$
+^SECURITY\.md$
+^CITATION\.cff$
+^\.DS_Store$

@@ -1,0 +1,22 @@
+# === R ===
+.Rproj.user
+.Rhistory
+.Rdata
+.RData
+.httr-oauth
+.Ruserdata
+*.Rproj
+*.o
+*.so
+*.dll
+..Rcheck/
+*.Rcheck/
+odontogram_*.tar.gz
+odontogram_*.tgz
+
+# === pkgdown ===
+docs/
+pkgdown/
+
+# === macOS ===
+.DS_Store

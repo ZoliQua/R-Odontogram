@@ -1,0 +1,343 @@
+# `odontogram` — an R package for clinical dental charting, scientific indices and graphics
+
+Draft plan, 2026-12-12. Written in English deliberately: the engine's docs are
+English-source-of-truth, and this package is aimed at CRAN and an
+English-language software paper.
+
+---
+
+## 0. What we are actually competing with
+
+`tooth` is NOT a toy. Verified from CRAN on 2026-12-12:
+
+| | `tooth` 0.5.0 |
+|---|---|
+| Published | 2026-07-22, MIT, DOI 10.32614/CRAN.package.tooth |
+| Authors | David Selvaraj, Suchitra Nelson (Case Western) |
+| Imports | dplyr, ggplot2, patchwork, purrr, rlang, tibble |
+| Indices | DMFT, DMFS, dmft, dmfs — with ICDAS-coded lesion thresholds (D3 default, D1 optional), root caries tallied separately |
+| Graphics | `build_odontogram()` — a ggplot2 **population heatmap** of tooth surfaces, stratified panels, t-test/Wilcoxon significance stars |
+| Numbering | FDI, Universal, internal quadrant. **No Palmer, no Zsigmondy** |
+| Data | `sim_exam`, 20 simulated patients |
+| Exports | 10 functions + 1 dataset |
+
+So the honest gap analysis is not "they do notation, we do medicine". They own
+**cohort-level caries epidemiology**. Where they have nothing at all:
+
+1. **Periodontics — zero.** No PD, CAL, BOP, recession, furcation, mobility,
+   plaque, no staging, no case definitions. This is roughly half of clinical
+   dentistry and all of the modern periodontal literature.
+2. **Everything that is not caries.** No endodontics, prosthetics, implants,
+   peri-implant disease, orthodontics, tooth wear, fluorosis, discoloration,
+   resorption.
+3. **Interoperability — none.** No FHIR, no LOINC, no SNOMED, no ICD-10, no
+   schema. Input is whatever columns you happen to have.
+4. **The individual patient.** `build_odontogram()` draws *proportions across a
+   cohort* onto an abstract 9-cell-per-tooth grid. There is no per-patient
+   clinical chart, and no real tooth anatomy.
+5. **Reliability statistics — none.** Examiner calibration (kappa, ICC) is a
+   methodological requirement of every WHO-style oral health survey, and the
+   package cannot do it.
+6. **Monolingual.**
+
+The name `odontogram` is free on CRAN (`/web/packages/odontogram/index.html`
+returns HTTP 404).
+
+## 1. What we already own — and why that is the whole argument
+
+This is not a greenfield project. The TypeScript engine already contains, today,
+tested and versioned:
+
+- **Payload 2.22** — a versioned clinical document covering ~40 clinical axes:
+  caries per surface with unified ICDAS/CARS severity and separate radiographic
+  depth (E1–D3), fillings with material and defect type, root caries graded,
+  endo + AAE pulp diagnosis + Latin pulp subtypes, apical diagnosis + periapical
+  lesion subtype, resorption, prosthetics and implants, peri-implant 2018
+  staging, orthodontic appliance/drift/vertical/rotation, typed edge and
+  cervical wear, discoloration cause, and a dual **status vs plan** chart with a
+  per-axis diff.
+- **A full periodontal record** — 6 sites per tooth (PD, GM signed, BOP,
+  suppuration), derived CAL and recession, Cairo RT1–3, Glickman furcation,
+  mobility, O'Leary plaque, Silness-Löe PI, Löe-Silness GI, Mombelli mPI/mBI,
+  keratinized gingiva width, gingival thickness phenotype, Miller class, CEJ
+  visibility, root concavity.
+- **2017 AAP/EFP staging, grading and extent** — a dependency-free pure
+  derivation (`perioClassification.ts`) with clinician overrides per axis, plus
+  case context (age, smoking, HbA1c, tooth loss, max RBL%).
+- **FHIR R4 export** — periodontal-panel Observations (LOINC 74029-0) with
+  per-site components (32910-2, 32911-0, 32912-8, 34015-8), ICD-10 Conditions
+  (K05.1/K05.2/K05.3) with typed stage entries and evidence references, plus a
+  **published terminology package**: 1 CodeSystem and ~30 ValueSets.
+- **40 generated anatomical tooth templates** carrying machine-readable
+  registration points (`data-cej-y`, crown/cervical extents, implant platform,
+  bridge anchors) and a declarative layer-id vocabulary (`caries-buccal`,
+  `caries-root`, `calculus`, `abscess`, `amalgam`, `composite`, …) switched by a
+  single `data-active` attribute. Provenance documented in
+  `THIRD-PARTY-NOTICES.md`; no external illustration is copied.
+- **A declarative axis registry** (`src/registry/axes.ts`) — the clinical
+  vocabulary is already data, not prose.
+- **A parity discipline** — SVG fingerprints, roundtrip goldens, API surface and
+  FHIR goldens that must stay byte-identical.
+- 14 UI languages.
+
+The R package is therefore not "write a dental package". It is **publish the
+contract we already have, and give it a second, statistical implementation.**
+
+## 2. The architecture decision
+
+The one real risk is **two implementations of the same clinical logic
+diverging.** This is not hypothetical: a periodontal staging bug (tooth loss of
+1–4 teeth must give at least stage III) was fixed in the engine on 2026-11-28.
+Had R carried its own copy of `deriveStage`, that bug would now need fixing
+twice, and nothing would have told us.
+
+Rejected options:
+
+- **Reimplement independently in R.** Fastest start, guaranteed divergence.
+- **Call the TypeScript engine from R via V8.** CRAN-hostile (system
+  dependency), and the engine's rendering is DOM-bound.
+
+**Chosen: one normative spec, two implementations, one conformance suite.**
+
+```
+React-Advanced-Odontogram (engine, TS)          odontogram (new repo, R)
+  src/registry/axes.ts  ──┐                       ┌── R implementation
+  perioClassification.ts  │                       │   of the same spec
+  fhir/*                  ├─► spec release ──────►│
+  teeth-svgs/measured/    │   (versioned tarball) │
+  parity + FHIR goldens ──┘                       └── runs the SAME goldens
+```
+
+The engine's CI emits `odontogram-spec-X.Y.Z.tar.gz` containing:
+
+- `axes.json` — every clinical axis, its value set, labels and FHIR mapping
+- `payload-2.22.schema.json` — JSON Schema for the document
+- `terminology/` — the CodeSystem and ValueSets already published
+- `geometry/` — tooth outlines flattened to polygon data (see §6)
+- `conformance/` — the golden fixtures, plus **new** derivation vectors: input
+  → expected stage/grade/extent, input → expected index values
+
+The R package **vendors** a pinned spec version into `inst/` and runs the
+conformance fixtures as ordinary `testthat` tests. No network, no system
+dependency, CRAN-clean, and a divergence becomes a failing test in CI rather
+than a silent disagreement between two published tools.
+
+This is also the publishable contribution: *a versioned, FHIR-mapped, open
+dental charting standard with two independently conformant implementations and
+reference anatomy.* That is a software paper. "Another DMFT function" is not.
+
+## 3. Repository layout
+
+New repo `ZoliQua/odontogram`, R package at the root (CRAN requires it):
+
+```
+DESCRIPTION  NAMESPACE  LICENSE        # MIT, matching the engine
+R/
+  spec.R          # load + validate the vendored spec
+  io-payload.R    # read/write engine JSON (2.x, with migration)
+  io-fhir.R       # read/write FHIR R4 bundles
+  chart.R         # the `odontogram_chart` S3 class
+  tidy.R          # as_tibble(): tooth-level, surface-level, site-level
+  idx-caries.R    idx-perio.R    idx-wear.R    idx-hygiene.R
+  idx-reliability.R
+  geometry.R      # vendored polygons -> grid grobs
+  plot-chart.R    plot-perio.R    plot-cohort.R
+  summary.R       report.R
+inst/
+  spec/           # the pinned spec release, vendored
+  extdata/        # example payloads + FHIR bundles
+tests/testthat/
+  test-conformance-*.R   # the engine's own goldens
+vignettes/
+  introduction.Rmd  periodontics.Rmd  cohort-analysis.Rmd  interop-fhir.Rmd
+```
+
+## 4. Phase 0 — extract the spec (in the ENGINE repo)
+
+This phase is worth doing **even if the R package never ships**: it closes the
+engine's own top open item (issue #36, a typed DOM-free payload contract) and
+removes the `type Any = any` boundary that already cost the host three
+silent-data-loss defects when it hand-wrote `types.ts`.
+
+1. Emit `axes.json` from `src/registry/axes.ts` at build time, with a test that
+   it round-trips the registry.
+2. Generate `payload-2.22.schema.json` and validate every existing golden
+   payload against it. Any golden that fails is a real finding.
+3. Add derivation conformance vectors: a table of
+   `PerioDerivationInput → {diagnosis, stage, grade, extent}` covering every
+   branch of `derivePerioClassification`, exported as JSON.
+4. Flatten the 40 measured templates to polygon geometry, reusing the existing
+   `tools/toothgen/svgpath.py` parser. Output one JSON per template: per layer
+   id, a list of closed rings in template coordinates, plus the registration
+   attributes verbatim.
+5. Bundle and attach to the `v*` release the GitHub Actions workflow already
+   builds.
+
+**Deliverable:** a spec tarball on every engine release. **Risk:** low —
+additive, generated, covered by the existing parity suite.
+
+## 5. Phase 1 — R core: data model and I/O
+
+- `read_odontogram(path|json)` → `odontogram_chart`, validating against the
+  vendored schema and migrating 1.4 → 2.22 the way the engine's importer does.
+- `read_fhir(bundle)` / `write_fhir(chart)` — R4, with the same LOINC/ICD-10
+  codings and the same R4 `component.bodySite` backport extension. This makes
+  the package usable against any FHIR server, not just our files.
+- `as_tibble(chart, level = c("tooth", "surface", "site"))` — the tidy bridge.
+  Site level is the one `tooth` cannot express at all.
+- `odontogram_chart()` constructor + validator so R users can build a chart from
+  their own data frames and still get schema-checked output.
+- Factor levels, labels and units all come from `axes.json`, so adding an axis
+  in the engine surfaces in R without an R code change.
+
+**Deliverable:** standards-based I/O. Already beyond `tooth`'s `pivot_to_long()`.
+
+## 6. Phase 2 — the indices
+
+The scope has to be **frozen**, or "every scientific metric" never ends. Two
+tiers, split by an honest criterion: whether the current payload already carries
+the data.
+
+### 6a. Computable from payload 2.22 today
+
+| Index | Reference |
+|---|---|
+| DMFT / dmft, DMFS / dmfs | Klein & Palmer 1938; WHO Oral Health Surveys 5th ed. 2013 |
+| ICDAS II severity distributions | Ismail et al. 2007; ICCMS (Pitts & Ekstrand 2013) |
+| SiC Index | Bratthall 2000 |
+| Root Caries Index | Katz 1980 |
+| Care Index, Restorative Index, Treatment Need | WHO 2013 |
+| 2017 staging / grading / extent | Tonetti, Greenwell & Kornman 2018 |
+| CDC/AAP case definitions | Page & Eke 2007; Eke et al. 2012 |
+| **PISA** — periodontal inflamed surface area | Nesse et al. 2008 |
+| %BOP | Ainamo & Bay 1975 |
+| O'Leary plaque control record | O'Leary et al. 1972 |
+| Silness-Löe PI | Silness & Löe 1964 |
+| Löe-Silness GI | Löe & Silness 1963 |
+| Mombelli mPI / mBI | Mombelli et al. 1987 |
+| Glickman furcation | Glickman 1953 |
+| Miller recession class; Cairo RT | Miller 1985; Cairo et al. 2011 |
+| Peri-implant disease staging | Berglundh et al. 2018 |
+| Tooth wear (attrition/erosion/abrasion/abfraction) distributions | — |
+
+PISA is the sharpest single addition: it is widely used in the
+periodontal-systemic literature, it is a pure function of PD, CAL and BOP, and
+nothing in R computes it.
+
+### 6b. Needs a new payload axis first (engine work, then R)
+
+| Index | What is missing |
+|---|---|
+| CPITN / BPE | sextant-level scoring; derivable from PD but the sextant reduction must be specified |
+| OHI-S | calculus is a boolean today; OHI-S needs graded DI-S/CI-S on six index teeth |
+| BEWE | wear is typed but not graded 0–3 per sextant |
+| Smith & Knight TWI | per-surface wear grading |
+| Dean's index / TFI | fluorosis is a discoloration *cause*, not a graded score |
+| DAI, IOTN | need occlusal measurements the chart does not hold |
+| PUFA / pufa | derivable in part from apical diagnosis; the U/F mapping needs a decision |
+
+Being explicit about 6b is the point. Claiming BEWE when the data model cannot
+represent it would be the kind of error that a reviewer catches and a clinician
+trusts.
+
+**Every index gets:** a cited Rd page, a test vector taken from the source
+publication where one is published, and an explicit `NA` policy for partial
+mouths — the standard silent-failure mode of every DMFT implementation.
+
+## 7. Phase 3 — graphics
+
+Three distinct plot families; `tooth` only has the third.
+
+1. **`plot_chart()` — the per-patient clinical odontogram.** Real anatomy from
+   the vendored geometry, every clinical layer, status/plan side by side.
+   Nothing like this exists in R.
+2. **`plot_perio()` — the periodontal chart.** Two arches (buccal aspect above,
+   lingual below, crowns facing a central index band), CEJ line, numbered mm
+   grid, pocket and margin curves — the design the engine already ships.
+3. **`plot_cohort()` — the population heatmap.** `tooth`'s territory, done on
+   real anatomy, with per-site rather than per-surface resolution, and defensible
+   statistics (see §8) in place of unadjusted t-tests.
+
+**Graphics engine decision: `grid`, with a ggplot2 adapter.** Not ggplot2 as the
+primary. Reasons: a clinical chart is a precise geometric drawing and ggplot2's
+coordinate system fights that; and `grImport2`/`gridSVG` would add a system
+dependency that CRAN users on Windows will hit. By flattening the SVG paths to
+polygon rings at spec-build time (§4.4) the R side needs only
+`grid::polygonGrob` and `grid::pathGrob` — **zero system dependencies** — while
+`geom_odontogram()` wraps the identical data for ggplot2/patchwork users.
+
+Both implementations drawing from the same flattened geometry means the R plot
+and the TypeScript chart are **identical by construction**, not by effort.
+
+## 8. Phase 4 — statistics and reliability
+
+The methodological layer, entirely absent from `tooth`:
+
+- **Examiner calibration:** Cohen's kappa, linearly and quadratically weighted
+  kappa, Fleiss kappa, ICC (Shrout & Fleiss 1979), Bland-Altman for mm
+  measurements. Required by WHO survey methodology.
+- **Clustered data done correctly.** Teeth are nested in mouths and sites in
+  teeth. `tooth` compares groups with a t-test on person-level DMFT, which is
+  fine there — but any *site*-level or *tooth*-level comparison needs GEE or a
+  mixed model. Provide `odontogram_model()` helpers that build the correct
+  formula and nesting for `lme4`/`geepack` (as `Suggests`, not `Imports`).
+- **Cohort summaries with confidence intervals**, and prevalence with exact
+  binomial CIs rather than bare proportions.
+- Zero-inflation awareness for DMFT — the canonical count-data trap in caries
+  epidemiology.
+
+## 9. Phase 5 — publication
+
+- Four vignettes (§3), `pkgdown` site, `NEWS.md`, `CITATION.cff` (the engine
+  already maintains one).
+- CRAN submission: the usual two to three rounds. `R CMD check --as-cran` with
+  zero NOTEs is the gate.
+- Paper: **JOSS** is the fastest fit for a software contribution with open
+  review. A dental-domain alternative is *Community Dentistry and Oral
+  Epidemiology* or *BMC Oral Health*, which reaches the clinical audience but
+  reviews slower. The *spec + two conformant implementations* framing is what
+  makes it a contribution rather than a package announcement.
+- Zenodo archiving is already wired for the engine; mirror it here.
+
+## 10. Risks
+
+| Risk | Mitigation |
+|---|---|
+| **Scope collapse** — "every scientific metric" is unbounded | §6 freezes the list into 6a / 6b with a stated criterion |
+| **Two implementations diverge** | §2 conformance fixtures, run in both CI pipelines |
+| **CRAN graphics dependencies** | §7 flattens geometry to data; `grid` only |
+| **Clinical correctness** | Every index cited; test vectors from the source papers; 6b blocked rather than approximated |
+| **Index definitions are genuinely contested** (CPITN sextant reduction, CDC/AAP thresholds) | Make the threshold an argument with a documented default, as `tooth` does for `decayed_codes` |
+| **Maintenance load** — a second language to keep green | The spec is generated; R consumes it. An engine axis addition is a data change in R, not a code change |
+| **Artwork provenance under academic scrutiny** | Already documented in `THIRD-PARTY-NOTICES.md`; one review pass before paper submission |
+
+## 11. Effort
+
+Part-time, honest ranges:
+
+| Phase | Effort |
+|---|---|
+| 0 — spec extraction (engine) | 1–2 weeks |
+| 1 — R core I/O | 2–3 weeks |
+| 2 — indices (6a only) | 4–6 weeks |
+| 3 — graphics | 3–4 weeks |
+| 4 — statistics | 2 weeks |
+| 5 — CRAN + paper | 3–4 weeks + review latency |
+
+**~4–6 months part-time** to a CRAN release with 6a. Phase 6b is a separate
+engine arc afterwards.
+
+The first genuinely shippable milestone is **Phase 0 + 1 + the periodontal half
+of 6a**, which is already a package that does something no R package does.
+
+## 12. Open decisions
+
+1. **R-only, or spec-shaped for Python too?** The nearest competitor to 6a
+   outside R is a Python project (`dentindices`). The spec-first architecture
+   makes a Python implementation mostly free later. Recommendation: R first,
+   spec kept language-neutral.
+2. **Does the R package re-derive the 2017 classification, or only read the
+   engine's result?** Recommendation: re-derive, conformance-tested — otherwise
+   R cannot analyse a cohort charted by anyone else's software.
+3. **CPITN sextant reduction** needs a clinical decision before 6b.
+4. **Journal target** — JOSS or a dental journal.
