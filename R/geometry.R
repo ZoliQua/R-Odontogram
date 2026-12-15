@@ -160,3 +160,108 @@ geometry_info <- function() {
     notice = index$notice
   )
 }
+
+# ---------------------------------------------------------------------------
+# Placement: which drawing goes where.
+#
+# `spec/geometry/` publishes forty drawings and deliberately says nothing about
+# which tooth uses which -- the engine draws one side of the mouth and mirrors
+# the other, so thirty-two positions are served by sixteen templates.
+# `spec/anatomy.json` carries that map, and is read here rather than
+# reconstructed: the quadrant rule looks obvious enough to retype and the
+# transform convention is not. Both parts of it are easy to get backwards and a
+# wrong one draws a plausible tooth in the wrong place.
+
+#' Which drawing goes where
+#'
+#' One row per tooth per view: the template that draws it, and how that drawing
+#' has to be turned to sit at that position. Four views are published -- the
+#' permanent dentition and its occlusal aspect, and the same two for the
+#' deciduous drawings.
+#'
+#' A deciduous row is keyed by the PERMANENT tooth the milk tooth occupies,
+#' because that is how a chart records one: a milk tooth is a `toothSelection`
+#' on a permanent position, never a 5x or 7x number. The template it names is
+#' still the deciduous drawing.
+#'
+#' @section Applying the transform:
+#' Both operations are taken about the TEMPLATE'S OWN viewBox centre -- not the
+#' drawing's bounding box, and not the plotting region -- and `rotate` is
+#' applied before `mirror`. `rotate` is degrees clockwise and is only ever 0 or
+#' 180. `mirror` is a left-right reflection, about the VERTICAL line through
+#' that centre. [anatomy_transform()] returns the published wording.
+#'
+#' @param view Which view to return: `"all"` (the default), or one of
+#'   `"permanent"`, `"permanent_occlusal"`, `"primary"`, `"primary_occlusal"`.
+#'
+#' @return A data frame with `view`, `tooth`, `template`, `rotate` and `mirror`.
+#'
+#' @examples
+#' placements <- tooth_placements("permanent")
+#' nrow(placements)
+#'
+#' # Teeth 16 and 26 are the same drawing, reflected.
+#' placements[placements$tooth %in% c(16, 26), ]
+#'
+#' @seealso [tooth_geometry()] for the drawing a row names,
+#'   [anatomy_transform()] for how to apply `rotate` and `mirror`.
+#' @export
+tooth_placements <- function(view = c("all", "permanent", "permanent_occlusal",
+                                      "primary", "primary_occlusal")) {
+  view <- match.arg(view)
+  published <- spec_json("anatomy.json")$views
+
+  # The published keys are camelCase; the R ones are not. Mapped explicitly
+  # rather than by a name transformation, so a renamed view fails here instead
+  # of returning an empty frame.
+  keys <- c(
+    permanent = "permanent",
+    permanent_occlusal = "permanentOcclusal",
+    primary = "primary",
+    primary_occlusal = "primaryOcclusal"
+  )
+  wanted <- if (identical(view, "all")) keys else keys[view]
+
+  rows <- lapply(names(wanted), function(name) {
+    entries <- published[[wanted[[name]]]]
+    if (length(entries) == 0L) {
+      return(NULL)
+    }
+    data.frame(
+      view = name,
+      tooth = vapply(entries, function(e) as.integer(e[["tooth"]]), integer(1L)),
+      template = vapply(entries, function(e) as.character(e[["template"]]), character(1L)),
+      rotate = vapply(entries, function(e) as.integer(e[["rotate"]]), integer(1L)),
+      mirror = vapply(entries, function(e) isTRUE(e[["mirror"]]), logical(1L)),
+      row.names = NULL,
+      stringsAsFactors = FALSE
+    )
+  })
+  do.call(rbind, rows)
+}
+
+#' How to orient a tooth drawing
+#'
+#' The convention [tooth_placements()]'s `rotate` and `mirror` are written in,
+#' as the specification states it. It is published in words because it cannot
+#' be inferred from the numbers: a reflection is a reflection whichever axis it
+#' is about, and the result is a plausible tooth in the wrong place.
+#'
+#' @return A list with `origin`, `order`, `rotate` and `mirror`, plus the
+#'   document's `profile` and `spec_version`.
+#'
+#' @examples
+#' anatomy_transform()$mirror
+#'
+#' @seealso [tooth_placements()].
+#' @export
+anatomy_transform <- function() {
+  spec <- spec_json("anatomy.json")
+  c(
+    spec$transform,
+    list(
+      profile = spec$profile,
+      spec_version = spec$specVersion
+    )
+  )
+}

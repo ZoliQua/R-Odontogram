@@ -6,12 +6,13 @@
     "package": "react-advanced-odontogram",
     "version": "2.9.1",
     "repository": "https://github.com/ZoliQua/React-Advanced-Odontogram",
-    "commit": "de07e2dfb9309ec40d468244b115ddb2a343988b"
+    "commit": "51064c0f305a8a7f1f1a23357dc0ec7adcaf05b5"
   },
   "contract": {
     "axisSpecVersion": "1.2.0",
     "payloadVersion": "2.22",
     "geometryVersion": "1.0.0",
+    "anatomyVersion": "1.0.0",
     "fhirVersion": "4.0.1",
     "fhirCanonical": "https://github.com/ZoliQua/React-Advanced-Odontogram/fhir",
     "localSystem": "https://github.com/ZoliQua/React-Advanced-Odontogram/fhir/CodeSystem/odontogram"
@@ -27,6 +28,11 @@
       "path": "LICENSE",
       "bytes": 1068,
       "sha256": "80a105c3d0e6933ce86a1d2c81b02ffc30e265382a041188ede661cc7e3ea956"
+    },
+    {
+      "path": "anatomy.json",
+      "bytes": 9715,
+      "sha256": "f953012bbc62223dea2199b252ffcbc58d8cb7a9b7ae28c07de88b68393b3c99"
     },
     {
       "path": "axes.json",

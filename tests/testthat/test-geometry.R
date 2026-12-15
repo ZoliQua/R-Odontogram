@@ -247,3 +247,78 @@ test_that("the geometry readers refuse bad input", {
   expect_error(tooth_geometry(c("11", "12")), "single template name", fixed = TRUE)
   expect_error(tooth_geometry(NA_character_), "single template name", fixed = TRUE)
 })
+
+# ---------------------------------------------------------------------------
+# Placement.
+
+test_that("every tooth the package charts has a drawing", {
+  # The point of the artifact. A position with no placement is a hole in a
+  # chart that only a human looking at the picture would notice.
+  permanent <- tooth_placements("permanent")
+  expect_identical(sort(as.character(permanent$tooth)), sort(fdi_teeth()))
+  expect_false(anyDuplicated(permanent$tooth) > 0L)
+})
+
+test_that("a deciduous placement is keyed by the position it sits on", {
+  # A chart records a milk tooth as a selection on a permanent position, never
+  # as a 5x or 7x number, so a lookup by 54 would find nothing. The template it
+  # names is still the deciduous drawing.
+  primary <- tooth_placements("primary")
+  expect_true(all(as.character(primary$tooth) %in% fdi_teeth()))
+  expect_true(all(primary$tooth %% 10 <= 5))
+  expect_true(all(as.integer(primary$template) >= 51))
+})
+
+test_that("every placement names a drawing that exists", {
+  # The join the drawing code will make. A name with no template behind it
+  # draws nothing at all.
+  placements <- tooth_placements()
+  expect_identical(setdiff(placements$template, tooth_templates()$template), character(0))
+  # ...and in the other direction: forty drawings shipped, forty used.
+  expect_identical(setdiff(tooth_templates()$template, placements$template), character(0))
+})
+
+test_that("a mirrored pair is one drawing seen twice", {
+  # Tooth 26 is tooth 16's drawing reflected. If the two ever named different
+  # templates the halves of a chart would stop matching each other.
+  permanent <- tooth_placements("permanent")
+  by_tooth <- split(permanent, permanent$tooth)
+  partner_quadrant <- c(`1` = 2L, `2` = 1L, `3` = 4L, `4` = 3L)
+
+  for (tooth in names(by_tooth)) {
+    row <- by_tooth[[tooth]]
+    quadrant <- as.integer(substr(tooth, 1L, 1L))
+    twin_no <- partner_quadrant[[as.character(quadrant)]] * 10L + as.integer(substr(tooth, 2L, 2L))
+    twin <- by_tooth[[as.character(twin_no)]]
+    expect_identical(twin$template, row$template, info = tooth)
+    expect_identical(twin$rotate, row$rotate, info = tooth)
+    expect_identical(twin$mirror, !row$mirror, info = tooth)
+  }
+})
+
+test_that("only the occlusal views cover the posterior positions", {
+  expect_identical(sort(unique(tooth_placements("permanent_occlusal")$tooth %% 10L)), 4:8)
+  expect_identical(sort(unique(tooth_placements("primary_occlusal")$tooth %% 10L)), 4:5)
+  expect_identical(nrow(tooth_placements("permanent_occlusal")), 20L)
+})
+
+test_that("the transform convention is published in words, not left to guess", {
+  # Which reflection it is cannot be read off the numbers: a reflection is a
+  # reflection either way, and the wrong one draws a plausible tooth in the
+  # wrong place.
+  transform <- anatomy_transform()
+  expect_identical(transform$order, c("rotate", "mirror"))
+  expect_match(transform$origin, "viewBox centre", fixed = TRUE)
+  expect_match(transform$mirror, "VERTICAL", fixed = TRUE)
+  expect_match(transform$mirror, "left-right", fixed = TRUE)
+  expect_identical(transform$profile, "measured")
+})
+
+test_that("rotation only takes the two values the convention describes", {
+  expect_identical(sort(unique(tooth_placements()$rotate)), c(0L, 180L))
+})
+
+test_that("the placement reader refuses a view it does not publish", {
+  expect_error(tooth_placements("buccal"), "'arg' should be one of")
+  expect_identical(nrow(tooth_placements()), 32L + 20L + 20L + 8L)
+})

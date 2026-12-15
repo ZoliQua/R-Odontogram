@@ -288,11 +288,11 @@ load-bearing for the drawing code):
   aspect or say that a lingual lesion is not shown — quietly dropping the shape
   would be a chart that disagrees with its own data.
 - A template's origin is not always 0: one drawing has a negative `minX`.
-- **Still unpublished, and needed before `plot_chart()`:** the FDI tooth ->
-  template mapping with its mirror and rotation. The engine stores 40 templates
-  and mirrors quadrants at render time (`mirror XOR rot180`); nothing in the
-  published contract states it. This is the next contract gap to close in the
-  engine, the same way `planService` was.
+- The FDI tooth -> template mapping with its mirror and rotation was the
+  seventh contract gap and is now CLOSED: engine `51064c0` publishes
+  `spec/anatomy.json` (document shape 1.0.0), read here by `tooth_placements()`
+  and `anatomy_transform()`. The transform convention is published in words
+  beside the data, because that is the half of it that cannot be inferred.
 
 ## 8. Phase 4 — statistics and reliability
 

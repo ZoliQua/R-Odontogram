@@ -2,6 +2,21 @@
 
 First development version. Nothing is released yet and no function is stable.
 
+* `tooth_placements()` and `anatomy_transform()` say which drawing goes where:
+  the template that draws each FDI tooth and how it has to be turned, over four
+  published views. With the geometry, that is everything a chart needs.
+* The map could not be read from the published contract before. The engine
+  draws one side of the mouth and mirrors the other, so thirty-two positions
+  are served by sixteen templates, and nothing in a drawing, a file name or an
+  axis said which. It is now published as `spec/anatomy.json` by engine
+  `51064c0`, generated from the profile that renders it, and the spec is
+  re-vendored from that release.
+* The transform convention is published in words beside the data and is read
+  rather than assumed: both operations are taken about the TEMPLATE'S viewBox
+  centre and not its bounding box, `rotate` comes before `mirror`, and `mirror`
+  is a left-right reflection. Each is a coin flip an implementation would have
+  had to guess, and the wrong guess draws a plausible tooth in the wrong place.
+
 * The reference tooth anatomy is vendored: 40 measured tooth drawings as
   flattened polygon rings, read with `tooth_templates()`, `tooth_geometry()`
   and `geometry_info()`. A shape's rings arrive as `x`/`y` matrices, ready for

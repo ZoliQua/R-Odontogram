@@ -41,6 +41,16 @@ test_that("it resolves and parses the files it does vendor", {
   axes <- spec_json("axes.json")
   expect_identical(axes$payloadVersion, spec_info()$contract$payloadVersion)
   expect_identical(axes$specVersion, spec_info()$contract$axisSpecVersion)
+
+  # Every published document declares its own shape version, and the manifest
+  # restates it. A vendored file from a different release would disagree here
+  # rather than much later, in a drawing.
+  expect_identical(
+    spec_json("anatomy.json")$specVersion, spec_info()$contract$anatomyVersion
+  )
+  expect_identical(
+    geometry_info()$geometry_version, spec_info()$contract$geometryVersion
+  )
   expect_length(axes$axes, spec_info()$counts$axes)
 
   # Cached: the spec is installed package data and cannot change under us.
