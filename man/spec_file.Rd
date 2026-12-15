@@ -21,6 +21,8 @@ Resolves a path inside the vendored spec release, such as \code{"axes.json"} or
 A path that the published release contains but this package deliberately does
 not vendor raises an error that says so, and why, rather than reporting a
 missing file -- the two are different problems and only one of them is a bug.
+A path that WAS vendored, but built into a derived file rather than copied --
+the tooth geometry -- says that instead, and names the reader to use.
 }
 \examples{
 spec_file("axes.json")

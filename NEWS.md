@@ -2,6 +2,31 @@
 
 First development version. Nothing is released yet and no function is stable.
 
+* The reference tooth anatomy is vendored: 40 measured tooth drawings as
+  flattened polygon rings, read with `tooth_templates()`, `tooth_geometry()`
+  and `geometry_info()`. A shape's rings arrive as `x`/`y` matrices, ready for
+  `grid::polygonGrob()` and needing no SVG renderer and no system dependency.
+* It is the one part of the published release this package does not ship
+  verbatim. The 41 JSON files are 8.3 MiB; `tools/vendor-spec.R` now verifies
+  each against the release manifest, parses it once, and writes a single
+  xz-compressed `geometry.rds` of 1.0 MiB. Nothing is renamed, reordered or
+  dropped on the way, so the object can be read against the published JSON by
+  eye.
+* `VENDORED.json` gained a `derived` section recording the digest of every file
+  the object was built from, so the derivation is auditable against the
+  published release rather than taken on trust. `verify_spec()` checks the
+  derived file is still the bytes the vendor script wrote, and `spec_file()`
+  now distinguishes three cases that used to collapse into two: a path dropped
+  on purpose, a path vendored into a derived file, and a path that does not
+  exist.
+* The conversion is tested against the PUBLISHER's own tally rather than
+  against itself: the engine recorded a layer, shape, ring and point count per
+  template when it generated the JSON, and all four are asserted for all 40.
+  Dropping a single point from one ring fails it.
+* Every `svgLayer` the axis spec names is asserted to exist in the published
+  anatomy — the drawing instructions and the drawing cannot disagree without a
+  test failing.
+
 * Seventeen published dental indices, each implemented from its source
   publication with a cited help page: `dmft()` and `dmfs()`, `sic_index()`,
   `care_index()`, `treatment_need()`, `icdas_distribution()`,

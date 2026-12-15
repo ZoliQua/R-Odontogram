@@ -8,8 +8,10 @@ spec_info()
 }
 \value{
 A list with elements \code{vendoredFrom}, \code{vendoredOn}, \code{engine},
-\code{contract}, \code{counts}, \code{vendored} (the vendored file paths) and \code{omitted}
-(the paths that were not vendored, each with the reason).
+\code{contract}, \code{counts}, \code{vendored} (the vendored file paths), \code{derived} (the
+files built from published ones rather than copied, each with the digest of
+every source it was built from) and \code{omitted} (the paths that were not
+vendored, each with the reason).
 }
 \description{
 Reports the provenance of the clinical specification this package

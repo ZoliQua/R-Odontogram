@@ -23,8 +23,10 @@
 #' it is never edited here.
 #'
 #' @return A list with elements `vendoredFrom`, `vendoredOn`, `engine`,
-#'   `contract`, `counts`, `vendored` (the vendored file paths) and `omitted`
-#'   (the paths that were not vendored, each with the reason).
+#'   `contract`, `counts`, `vendored` (the vendored file paths), `derived` (the
+#'   files built from published ones rather than copied, each with the digest of
+#'   every source it was built from) and `omitted` (the paths that were not
+#'   vendored, each with the reason).
 #'
 #' @examples
 #' info <- spec_info()
@@ -55,6 +57,8 @@ spec_root <- function() {
 #' A path that the published release contains but this package deliberately does
 #' not vendor raises an error that says so, and why, rather than reporting a
 #' missing file -- the two are different problems and only one of them is a bug.
+#' A path that WAS vendored, but built into a derived file rather than copied --
+#' the tooth geometry -- says that instead, and names the reader to use.
 #'
 #' @param path A path relative to the root of the spec release, as the release's
 #'   own `MANIFEST.json` spells it.
@@ -81,6 +85,19 @@ spec_file <- function(path) {
   full <- file.path(root, path)
   if (file.exists(full)) {
     return(normalizePath(full, winslash = "/"))
+  }
+  derived_from <- spec_derivation_for(path)
+  if (!is.null(derived_from)) {
+    stop(
+      sprintf(
+        paste0(
+          "`%s` is part of the published specification but is not shipped as a file here: ",
+          "it was built into `%s` at vendor time.\n%s\nRead it with `tooth_geometry()`."
+        ),
+        path, derived_from$file, derived_from$reason
+      ),
+      call. = FALSE
+    )
   }
   omitted_reason <- spec_omission_reason(path)
   if (!is.null(omitted_reason)) {
@@ -160,6 +177,38 @@ spec_json <- function(path, simplify_data_frame = FALSE) {
 #' @return The documented reason, or `NULL` when `path` was not deliberately
 #'   omitted (it may still be absent for some other reason).
 #' @noRd
+#' The derived artifact a published path went into, if any
+#'
+#' A path that is neither on disk nor omitted may still be part of the contract:
+#' the geometry is built into one compressed object at vendor time. Saying so is
+#' a different message from "not vendored" and from "no such file", because the
+#' caller's next move is different in each case.
+#'
+#' @param path A path relative to the root of the spec release.
+#' @return A list of `file` and `reason`, or `NULL`.
+#' @noRd
+spec_derivation_for <- function(path) {
+  derived <- spec_info()$derived
+  if (is.null(derived) || length(derived) == 0L) {
+    return(NULL)
+  }
+  groups <- if (is.data.frame(derived)) {
+    lapply(seq_len(nrow(derived)), function(i) as.list(derived[i, , drop = FALSE]))
+  } else {
+    derived
+  }
+  for (group in groups) {
+    sources <- vapply(group$builtFrom, function(entry) entry$path, character(1L))
+    if (path %in% sources) {
+      return(list(
+        file = unlist(group$file, use.names = FALSE)[[1]],
+        reason = unlist(group$reason, use.names = FALSE)[[1]]
+      ))
+    }
+  }
+  NULL
+}
+
 spec_omission_reason <- function(path) {
   omitted <- spec_info()$omitted
   if (is.null(omitted) || length(omitted) == 0L) {
@@ -249,9 +298,25 @@ verify_spec_at <- function(root) {
   )
   undigested <- unlist(info$undigested, use.names = FALSE)
 
+  # A derived artifact is neither vendored nor omitted: it is BUILT from
+  # published files that are themselves not shipped. It gets its own accounting
+  # -- its sources must be published and absent from disk, and the file it
+  # produced must still be the bytes the vendor script wrote.
+  derived <- if (is.data.frame(info$derived)) {
+    lapply(seq_len(nrow(info$derived)), function(i) as.list(info$derived[i, , drop = FALSE]))
+  } else {
+    info$derived
+  }
+  derived_sources <- unlist(
+    lapply(derived, function(group) {
+      vapply(group$builtFrom, function(entry) entry$path, character(1L))
+    }),
+    use.names = FALSE
+  )
+
   problems <- character()
 
-  unaccounted <- setdiff(published, c(vendored, omitted))
+  unaccounted <- setdiff(published, c(vendored, omitted, derived_sources))
   if (length(unaccounted)) {
     problems <- c(problems, sprintf(
       "published but neither vendored nor recorded as omitted: %s",
@@ -271,6 +336,31 @@ verify_spec_at <- function(root) {
       "recorded as omitted but present on disk: %s",
       paste(present_but_omitted, collapse = ", ")
     ))
+  }
+
+  unknown_sources <- setdiff(derived_sources, published)
+  if (length(unknown_sources)) {
+    problems <- c(problems, sprintf(
+      "a derived file was built from paths not in the published release: %s",
+      paste(unknown_sources, collapse = ", ")
+    ))
+  }
+  for (group in derived) {
+    # The recorded source digests are the engine's, so a reader can re-fetch the
+    # published release and confirm the derivation. What this check can prove on
+    # its own is narrower and worth being exact about: that the derived file is
+    # present and unchanged since it was built.
+    full <- file.path(root, group$file)
+    if (!file.exists(full)) {
+      problems <- c(problems, sprintf("derived but missing on disk: %s", group$file))
+      next
+    }
+    if (!identical(unname(tools::sha256sum(full)), group$sha256)) {
+      problems <- c(problems, sprintf(
+        "%s differs from the bytes the vendor script wrote (hand-edited, or corrupted in packaging)",
+        group$file
+      ))
+    }
   }
 
   # One pass over the vendored files, collecting every mismatch rather than

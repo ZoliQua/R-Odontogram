@@ -22,10 +22,15 @@ test_that("the manifest's counts are accounted for, on disk plus on the record",
 
   expect_identical(under("terminology"), info$counts$terminology)
   expect_identical(under("conformance"), info$counts$conformance)
+  # The geometry is vendored as one derived object rather than as files, so its
+  # accounting runs through `derived` -- and all the way through to the loaded
+  # object, which is what a consumer actually gets.
+  sources <- vapply(info$derived[[1]]$builtFrom, function(x) x$path, character(1L))
   expect_identical(
-    sum(startsWith(omitted, "geometry/")) - 1L, # index.json is not a template
+    length(sources) - 1L, # index.json is not a template
     info$counts$geometryTemplates
   )
+  expect_identical(nrow(tooth_templates()), info$counts$geometryTemplates)
 })
 
 test_that("the hidden FHIR package index is omitted on the record, not lost", {

@@ -23,12 +23,181 @@
   },
   "undigested": ["MANIFEST.json", "README.md"],
   "vendored": ["LICENSE", "axes.json", "conformance/fhir-golden.json", "conformance/roundtrip-golden.json", "dx-diagnoses.json", "payload.schema.json", "perio-classification-vectors.json", "terminology/CodeSystem-odontogram.json", "terminology/ValueSet-odontogram-all.json", "terminology/ValueSet-odontogram-apicalDx.json", "terminology/ValueSet-odontogram-caries.json", "terminology/ValueSet-odontogram-cejVisibility.json", "terminology/ValueSet-odontogram-discoloration.json", "terminology/ValueSet-odontogram-endo.json", "terminology/ValueSet-odontogram-fillingDefect.json", "terminology/ValueSet-odontogram-fillingMaterial.json", "terminology/ValueSet-odontogram-fillingSurfaces.json", "terminology/ValueSet-odontogram-finding-types.json", "terminology/ValueSet-odontogram-gingivalThickness.json", "terminology/ValueSet-odontogram-millerClass.json", "terminology/ValueSet-odontogram-mobility.json", "terminology/ValueSet-odontogram-mods.json", "terminology/ValueSet-odontogram-orthoAppliance.json", "terminology/ValueSet-odontogram-orthoDrift.json", "terminology/ValueSet-odontogram-orthoVertical.json", "terminology/ValueSet-odontogram-periImplant.json", "terminology/ValueSet-odontogram-periapicalType.json", "terminology/ValueSet-odontogram-prosthesis.json", "terminology/ValueSet-odontogram-pulpDx.json", "terminology/ValueSet-odontogram-pulpLatin.json", "terminology/ValueSet-odontogram-radiographicDepth.json", "terminology/ValueSet-odontogram-resorptionType.json", "terminology/ValueSet-odontogram-restorationMaterial.json", "terminology/ValueSet-odontogram-restorationType.json", "terminology/ValueSet-odontogram-rootCaries.json", "terminology/ValueSet-odontogram-rootConcavity.json", "terminology/ValueSet-odontogram-toothSelection.json", "terminology/ValueSet-odontogram-toothSubstrate.json", "terminology/ValueSet-odontogram-wearCervical.json", "terminology/ValueSet-odontogram-wearEdge.json", "terminology/package.json"],
-  "omitted": [
+  "derived": [
     {
-      "prefix": "geometry/",
-      "paths": ["geometry/11.json", "geometry/12.json", "geometry/13.json", "geometry/14.json", "geometry/14_occl.json", "geometry/15.json", "geometry/15_occl.json", "geometry/16.json", "geometry/16_occl.json", "geometry/17.json", "geometry/17_occl.json", "geometry/18.json", "geometry/18_occl.json", "geometry/31.json", "geometry/32.json", "geometry/33.json", "geometry/34.json", "geometry/34_occl.json", "geometry/35.json", "geometry/35_occl.json", "geometry/36.json", "geometry/36_occl.json", "geometry/37.json", "geometry/37_occl.json", "geometry/38.json", "geometry/38_occl.json", "geometry/51.json", "geometry/52.json", "geometry/53.json", "geometry/54.json", "geometry/54_occl.json", "geometry/55.json", "geometry/55_occl.json", "geometry/71.json", "geometry/72.json", "geometry/73.json", "geometry/74.json", "geometry/74_occl.json", "geometry/75.json", "geometry/75_occl.json", "geometry/index.json"],
-      "reason": "Deferred to Phase 3 (graphics). 8.3 MiB of flattened polygon rings; the shipping format is an open decision (verbatim JSON vs a compressed serialized object), so it is not vendored until the drawing code needs it."
-    },
+      "file": "geometry.rds",
+      "sha256": "8577d75ade0cc598a23f09650f7660808bffbd460ca22e09461902d725bc4492",
+      "bytes": 1080448,
+      "reason": "Built at vendor time from the published JSON rather than vendored verbatim: 41 files and 8.3 MiB of polygon rings, parsed once here into numeric matrices and xz-compressed. The digest of every source file is recorded under `builtFrom`, so the derivation is auditable against the published release.",
+      "builtFrom": [
+        {
+          "path": "geometry/11.json",
+          "sha256": "7e0b839caecdf7471208dac22fb7abf2b5dab86009148d748bbbee8b5fc79229"
+        },
+        {
+          "path": "geometry/12.json",
+          "sha256": "d18e384b8807b09de62eaac65ac203bcbd34a78031e009a2a203a6bd5c484048"
+        },
+        {
+          "path": "geometry/13.json",
+          "sha256": "c7d2402459d49f08a9ecb1f1a1b6f8cc0b473643e1b9329eecdb445be1f61d4c"
+        },
+        {
+          "path": "geometry/14.json",
+          "sha256": "8d0b27ef46dc063cadec5602bdfc01fdc913817e5e6d97f3f975c7e64edf4765"
+        },
+        {
+          "path": "geometry/14_occl.json",
+          "sha256": "15fd6e04680961cc8c4a9defea33af2a43bd166f2c4a6993dda92747699a0b75"
+        },
+        {
+          "path": "geometry/15.json",
+          "sha256": "1e5a9b8c9a23af3e9ac0d1a30e0059629e620ebdb3cdbd2fb304b25f8e88efc2"
+        },
+        {
+          "path": "geometry/15_occl.json",
+          "sha256": "5ee4c91268ff72e9d68cc253eb20c19077cf96a37782ce115ed7d94fa39cfe19"
+        },
+        {
+          "path": "geometry/16.json",
+          "sha256": "def6098d2e28629e7d719faaaabde4c659b5f1f061860da9ec40c7790a1ee0a6"
+        },
+        {
+          "path": "geometry/16_occl.json",
+          "sha256": "875e8e3e52cc5a5fdfd0f4b130d39c42763c3bb00edc0a1990d6d0e9f50bc528"
+        },
+        {
+          "path": "geometry/17.json",
+          "sha256": "82988596605d31b0725a041e53e88cdb4e5c1de5c6f77fc3cc0944765aa082b4"
+        },
+        {
+          "path": "geometry/17_occl.json",
+          "sha256": "e242e4e7722f74d0f5cbd1dc06ad8ff33acd2c05c148cc09dd48d299fd056fda"
+        },
+        {
+          "path": "geometry/18.json",
+          "sha256": "eee5697f3d805e814e970e5b38aa2d0708c1781c2acf56753881b80917c3f627"
+        },
+        {
+          "path": "geometry/18_occl.json",
+          "sha256": "6fde5c8de3a5c7cc97c2fc4a51f60849f9d1adf57ff3b538a5311ca7eae8e326"
+        },
+        {
+          "path": "geometry/31.json",
+          "sha256": "6eb385e563d92e1d96f840c9a8f3e6344f7732665811ffad2da770827fcc43ac"
+        },
+        {
+          "path": "geometry/32.json",
+          "sha256": "75d277900fa32dccfcbcce7683e3a76a1cd44ab38806823c28f941e5e7398675"
+        },
+        {
+          "path": "geometry/33.json",
+          "sha256": "2b035b3da54a6d8fb99abdb5d77d7e8d54cdff368b3048b5170b94b27e457232"
+        },
+        {
+          "path": "geometry/34.json",
+          "sha256": "111b2d3d5925562a3578d4393fc06db522091b726fd58943aff5a301af036ab5"
+        },
+        {
+          "path": "geometry/34_occl.json",
+          "sha256": "2961d31a1a98f778a29b6f553342d5f300d505cb897f1a48f81a333ac548f062"
+        },
+        {
+          "path": "geometry/35.json",
+          "sha256": "a9086f002b413a644a79cc60f0f9085a6fb56cb2b0dcbea744d98f3f57b52a7e"
+        },
+        {
+          "path": "geometry/35_occl.json",
+          "sha256": "84d9a4adba820e92d77a0ae7d31ab979532265de7a572e947cfd39933e8aa8d6"
+        },
+        {
+          "path": "geometry/36.json",
+          "sha256": "2b3e04e4eda447cef9d520343c52b5056e6fdd43dce1fdda6c9c9ef6efcfaa2d"
+        },
+        {
+          "path": "geometry/36_occl.json",
+          "sha256": "4f286c65a42a94af7cef878b8e136ace2275df0298b320254928fe1d79efc33c"
+        },
+        {
+          "path": "geometry/37.json",
+          "sha256": "d1e962dc41b854aa6e9cde747149a8982d65cd47471934264925a5ff868d0175"
+        },
+        {
+          "path": "geometry/37_occl.json",
+          "sha256": "510029745410147e26d3f5dd00507e2308dc382db127a541447e995c24e6fae2"
+        },
+        {
+          "path": "geometry/38.json",
+          "sha256": "fa817b8a61ea379ce327b669e11929a3c8b64df0f88a80d024409256110ac2d2"
+        },
+        {
+          "path": "geometry/38_occl.json",
+          "sha256": "e69e67cb05887b8304098724411c441ed257c8f52428adb20505f211e5b39b33"
+        },
+        {
+          "path": "geometry/51.json",
+          "sha256": "fe26ccdcb6947d8832d75ebbbce73dbd1ec729c5c07742ff9506a980463fe291"
+        },
+        {
+          "path": "geometry/52.json",
+          "sha256": "29c96b3ea0495ead18a09ccd67c8b4bc7871f620b047881e3de47dbb717c8703"
+        },
+        {
+          "path": "geometry/53.json",
+          "sha256": "6171616da2534eeb0d36c55f7b63d8604cdff221a2b958b4d768705a24049e00"
+        },
+        {
+          "path": "geometry/54.json",
+          "sha256": "d3016806a28795301333f2425aacb4f21c305b68b2d82ba03a13adc81ed954e0"
+        },
+        {
+          "path": "geometry/54_occl.json",
+          "sha256": "189208b053ad6d8327d90b262a28a8341f90c2ff0d6f4b12edf00295078a5e5d"
+        },
+        {
+          "path": "geometry/55.json",
+          "sha256": "e895cc617b7fef5fedb3b844b28cd532c3c4fa05d38956c5467b5375a49c8889"
+        },
+        {
+          "path": "geometry/55_occl.json",
+          "sha256": "82a39416b442fce436e3c485d103c8adbc8984ab54b6683ffd532f4489689c23"
+        },
+        {
+          "path": "geometry/71.json",
+          "sha256": "9154ccfca7f8b4082fa540c77bc9e3f357e4bde2bccc2ff9d74e8a5e7b017c4d"
+        },
+        {
+          "path": "geometry/72.json",
+          "sha256": "290ee59531a9c62e4f79ac70a55332fb48ebbb81e307d1f9c62377f3cc9bdf7e"
+        },
+        {
+          "path": "geometry/73.json",
+          "sha256": "2e169a524dde022462cf63975aa6350eeffa64a801feda72005f54de13deb640"
+        },
+        {
+          "path": "geometry/74.json",
+          "sha256": "8d16b619a80ae9d8d159d9a8767ddde8e859c89e8368f0e231e1c7337d00d12f"
+        },
+        {
+          "path": "geometry/74_occl.json",
+          "sha256": "96c9038d2230e258b66367a7a7e986d22dfa70755a0bf5b720c36781ac480316"
+        },
+        {
+          "path": "geometry/75.json",
+          "sha256": "6cfc190eed65c2db98e675999f0bac5b4ef4b1c290ff792de8d68497113767a2"
+        },
+        {
+          "path": "geometry/75_occl.json",
+          "sha256": "c2663d6f3da52ef10e8913ad95703ec4098127208d36bea761939fbf4589339a"
+        },
+        {
+          "path": "geometry/index.json",
+          "sha256": "e12df26aef1c01073ac760300dff3e41449a8536c9aa4c088d3823428365cd3c"
+        }
+      ]
+    }
+  ],
+  "omitted": [
     {
       "prefix": "terminology/.index.json",
       "paths": "terminology/.index.json",

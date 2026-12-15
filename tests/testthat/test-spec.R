@@ -20,12 +20,15 @@ test_that("it reports the engine release and contract it was pinned to", {
   expect_identical(info$contract$fhirVersion, "4.0.1")
 })
 
-test_that("asking for a file it deliberately does not vendor says why", {
-  # Geometry is published by the engine and omitted here on purpose. The error
-  # has to distinguish that from a file that is simply absent, because one is a
-  # documented decision and the other is a bug.
-  expect_error(spec_file("geometry/11.json"), "not vendored", fixed = TRUE)
-  expect_error(spec_file("geometry/11.json"), "Phase 3", fixed = TRUE)
+test_that("asking for a published file that is not on disk says which kind it is", {
+  # Three different situations, and the caller's next move differs in each. The
+  # terminology index is dropped on purpose; the geometry IS vendored but as one
+  # derived object rather than 41 files; and an unknown path is a mistake.
+  expect_error(spec_file("terminology/.index.json"), "not vendored", fixed = TRUE)
+  expect_error(spec_file("terminology/.index.json"), "Hidden file", fixed = TRUE)
+
+  expect_error(spec_file("geometry/11.json"), "built into `geometry.rds`", fixed = TRUE)
+  expect_error(spec_file("geometry/11.json"), "tooth_geometry()", fixed = TRUE)
 
   expect_error(spec_file("no-such-file.json"), "not part of the vendored specification", fixed = TRUE)
   expect_error(spec_file(c("a", "b")), "must be a single file path", fixed = TRUE)

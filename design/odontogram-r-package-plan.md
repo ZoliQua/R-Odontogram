@@ -269,6 +269,31 @@ polygon rings at spec-build time (§4.4) the R side needs only
 Both implementations drawing from the same flattened geometry means the R plot
 and the TypeScript chart are **identical by construction**, not by effort.
 
+**What the geometry turned out to be** (established while vendoring it, and
+load-bearing for the drawing code):
+
+- An `svgLayer` in `axes.json` may name a `<g>` LAYER or a single `<path>`
+  SHAPE. Eleven of the twenty-one name a shape — all the `endo-*` ones, three
+  of the caries surfaces, `parodontal`, `tooth-under-gum` and
+  `no-tooth-after-extraction`. A lookup that searches only layers finds half
+  the drawing instructions and silently skips the rest.
+- The render switch is `style.display`. An inactive element ships
+  `display: none` in its published style (80 of template 11's 276 shapes), so
+  activating a finding means overriding that declaration, not adding an
+  element. `data-active` is the engine's own switch and is deliberately not
+  published.
+- `caries-lingual` exists ONLY on the 14 occlusal templates. That is not a gap:
+  on a buccal-aspect drawing the lingual surface is behind the tooth and there
+  is nothing to paint. `plot_chart()` must therefore either draw the occlusal
+  aspect or say that a lingual lesion is not shown — quietly dropping the shape
+  would be a chart that disagrees with its own data.
+- A template's origin is not always 0: one drawing has a negative `minX`.
+- **Still unpublished, and needed before `plot_chart()`:** the FDI tooth ->
+  template mapping with its mirror and rotation. The engine stores 40 templates
+  and mirrors quadrants at render time (`mirror XOR rot180`); nothing in the
+  published contract states it. This is the next contract gap to close in the
+  engine, the same way `planService` was.
+
 ## 8. Phase 4 — statistics and reliability
 
 The methodological layer, entirely absent from `tooth`:
@@ -341,7 +366,7 @@ of 6a**, which is already a package that does something no R package does.
    R cannot analyse a cohort charted by anyone else's software.
 3. **CPITN sextant reduction** needs a clinical decision before 6b.
 4. **Journal target** — JOSS or a dental journal.
-5. **Geometry shipping format (Phase 3)** — DECIDED 2026-12-15: ship ONE
+5. **Geometry shipping format (Phase 3)** — DECIDED and IMPLEMENTED 2026-12-15: ship ONE
    format, a compressed `.rds` built at vendor time from the published
    `spec/geometry/` JSON, with the JSON's own digests kept in `VENDORED.json`.
    The engine publishes 41 JSON files totalling 8.2 MiB; vendoring them raw
