@@ -180,3 +180,33 @@ First development version. Nothing is released yet and no function is stable.
   own, which is the regression the engine's own PR #41 fixed.
 * %BOP is rounded half UP, matching the engine's `Math.round`. R rounds a half
   to even, which would have published 12.3 where the engine publishes 12.4.
+* `write_fhir()` writes a chart as a HL7 FHIR R4 bundle -- the inverse of
+  `read_fhir()`, and the half that makes the package usable against a FHIR
+  server in both directions. It reproduces what the engine's own exporter
+  produces for the same chart: all seven published golden bundles are rebuilt
+  from the payloads they were built from, resource for resource and value for
+  value. That is what the goldens' newly published inputs are for -- without
+  them a fixture can only hold a reader to account.
+* The one documented difference from the engine's own output is named, counted
+  and located rather than tolerated: a payload may carry tooth keys that are not
+  FDI permanent teeth, the specification requires a reader to IGNORE them, so
+  they are not in the chart and nothing about them can be written back. Of the
+  eight such keys in the `mixed` fixture exactly one carries a finding the
+  exporter wrote at all.
+* Every engine-local display the writer emits is read from the vendored
+  CodeSystem, which carries all 222 of them, and a test asserts that for every
+  local coding in every rebuilt bundle. The one vocabulary still retyped is the
+  seven ICDAS II score descriptions: ICDAS is an external standard, so its text
+  is in neither the engine's CodeSystem nor the axis spec. The first attempt at
+  that table was wrong in all seven entries and the goldens caught it.
+* A caries component names the SCALE its severity is on: the same 0-6 number is
+  an ICDAS depth on an unfilled surface and a CARS activity grade on a filled
+  one, published under different systems, and the filling's presence is the only
+  thing that tells them apart. No golden bundle has a surface that is both
+  carious and filled, so this has a test of its own.
+* `odontogram_axes()` gained a `plan_service` column -- whether a planned change
+  on that axis becomes a `ServiceRequest`. It comes from engine 2.9.1 commit
+  `de07e2d`, which publishes it: the plan chart can differ from the status chart
+  on any axis, and only an intervention is a service, but nothing in an axis's
+  own shape says which kind it is. Retyping the list of fourteen would have left
+  nine of them unchecked, since the `plan` fixture exercises only five.

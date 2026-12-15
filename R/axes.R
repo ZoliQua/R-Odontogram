@@ -57,10 +57,18 @@ spec_scalar <- function(x, name, default) {
 #' tooth*, and the two cannot be told apart from the document. Never read the
 #' absence of a gated axis as a negative finding.
 #'
+#' @section Planned interventions:
+#' `plan_service` marks an axis that describes an INTERVENTION, which is the
+#' only kind a planned change becomes a `ServiceRequest` for in [write_fhir()].
+#' A plan chart can differ from the status chart on any axis at all, but a
+#' difference on one of the others is an expected OUTCOME of some planned
+#' service rather than a service itself -- the pulp being normal again after
+#' endodontic treatment is not something to ask for.
+#'
 #' @return A data frame with one row per axis and the columns `axis`, `field`,
 #'   `kind`, `finding_code`, `finding_display`, `value_group`, `skip_value`,
-#'   `surfaces_field`, `svg_layer`, `gated`, `flag` and `n_values`. Columns
-#'   that an axis does not declare are `NA`.
+#'   `surfaces_field`, `svg_layer`, `gated`, `plan_service`, `flag` and
+#'   `n_values`. Columns that an axis does not declare are `NA`.
 #'
 #' @examples
 #' axes <- odontogram_axes()
@@ -91,6 +99,7 @@ odontogram_axes <- function() {
     surfaces_field = vapply(axes, spec_scalar, character(1), name = "surfacesField", default = NA_character_),
     svg_layer = vapply(axes, spec_scalar, character(1), name = "svgLayer", default = NA_character_),
     gated = vapply(axes, spec_scalar, logical(1), name = "gated", default = FALSE),
+    plan_service = vapply(axes, spec_scalar, logical(1), name = "planService", default = FALSE),
     flag = vapply(axes, spec_scalar, character(1), name = "flag", default = NA_character_),
     n_values = vapply(axes, function(a) length(a$values), integer(1)),
     stringsAsFactors = FALSE

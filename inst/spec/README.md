@@ -3,13 +3,13 @@
 The published clinical contract of [React Advanced Odontogram](https://github.com/ZoliQua/React-Advanced-Odontogram),
 as one versioned unit. MIT licensed, the same as the engine.
 
-Built from `react-advanced-odontogram` 2.9.1 (commit `c6e7b122c62aa05197e36431969c0cdedd7f1476`).
+Built from `react-advanced-odontogram` 2.9.1 (commit `de07e2dfb9309ec40d468244b115ddb2a343988b`).
 
 ## What is in here
 
 | Path | What it is |
 |---|---|
-| `axes.json` | The clinical-axis vocabulary: 44 axes, their value sets, labels and FHIR mappings. Document shape `1.1.0`. |
+| `axes.json` | The clinical-axis vocabulary: 44 axes, their value sets, labels and FHIR mappings. Document shape `1.2.0`. |
 | `payload.schema.json` | JSON Schema 2020-12 for the chart document the engine writes (payload `2.22`). |
 | `perio-classification-vectors.json` | The 2017 AAP/EFP classification in two halves: `reduction.cases` maps a whole chart payload to the derivation input, `cases` maps that input to staging, grading and extent — one vector per branch of each. |
 | `dx-diagnoses.json` | The per-tooth diagnosis contract: the ICD-10/SNOMED catalog, the WHO caries refinement, and input/output vectors for the derivation — one per branch. |

@@ -5,10 +5,10 @@
     "package": "react-advanced-odontogram",
     "version": "2.9.1",
     "repository": "https://github.com/ZoliQua/React-Advanced-Odontogram",
-    "commit": "c6e7b122c62aa05197e36431969c0cdedd7f1476"
+    "commit": "de07e2dfb9309ec40d468244b115ddb2a343988b"
   },
   "contract": {
-    "axisSpecVersion": "1.1.0",
+    "axisSpecVersion": "1.2.0",
     "payloadVersion": "2.22",
     "geometryVersion": "1.0.0",
     "fhirVersion": "4.0.1",

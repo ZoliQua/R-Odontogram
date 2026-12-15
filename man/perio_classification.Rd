@@ -54,10 +54,19 @@ fields exist precisely because the clinician's reading governs.
 }
 
 \examples{
-chart <- read_odontogram(system.file(
-  "spec", "conformance", "fhir-golden.json",
-  package = "odontogram"
-))
+# Deep interdental pockets at two non-adjacent teeth, in a heavy smoker.
+chart <- read_odontogram(
+  '{"version":"2.22","globals":{},"teeth":{
+     "16":{"perio":{"pd":{"MB":7},"gm":{"MB":2}}},
+     "26":{"perio":{"pd":{"MB":7},"gm":{"MB":2}}}},
+    "case":{"smokingStatus":"current","cigarettesPerDay":20}}'
+)
+classification <- perio_classification(chart)
+classification[c("diagnosis", "stage", "grade", "extent")]
+
+# What drove the grade, and whether the clinician pinned any axis:
+classification$buckets
+classification$overridden
 
 }
 \seealso{

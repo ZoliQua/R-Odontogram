@@ -9,8 +9,8 @@ odontogram_axes()
 \value{
 A data frame with one row per axis and the columns \code{axis}, \code{field},
 \code{kind}, \code{finding_code}, \code{finding_display}, \code{value_group}, \code{skip_value},
-\code{surfaces_field}, \code{svg_layer}, \code{gated}, \code{flag} and \code{n_values}. Columns
-that an axis does not declare are \code{NA}.
+\code{surfaces_field}, \code{svg_layer}, \code{gated}, \code{plan_service}, \code{flag} and
+\code{n_values}. Columns that an axis does not declare are \code{NA}.
 }
 \description{
 One row per clinical axis in the vendored specification: the vocabulary the
@@ -45,6 +45,16 @@ predicate is engine-only and is deliberately not published. So a gated axis
 missing from a tooth record may mean \emph{not charted} or \emph{did not apply to this
 tooth}, and the two cannot be told apart from the document. Never read the
 absence of a gated axis as a negative finding.
+}
+
+\section{Planned interventions}{
+
+\code{plan_service} marks an axis that describes an INTERVENTION, which is the
+only kind a planned change becomes a \code{ServiceRequest} for in \code{\link[=write_fhir]{write_fhir()}}.
+A plan chart can differ from the status chart on any axis at all, but a
+difference on one of the others is an expected OUTCOME of some planned
+service rather than a service itself -- the pulp being normal again after
+endodontic treatment is not something to ask for.
 }
 
 \examples{
