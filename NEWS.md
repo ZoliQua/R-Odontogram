@@ -2,6 +2,29 @@
 
 First development version. Nothing is released yet and no function is stable.
 
+* Seventeen published dental indices, each implemented from its source
+  publication with a cited help page: `dmft()` and `dmfs()`, `sic_index()`,
+  `care_index()`, `treatment_need()`, `icdas_distribution()`,
+  `root_caries_index()`, `bop_percent()`, `cdc_aap_case()`,
+  `plaque_control_record()`, `plaque_index()`, `gingival_index()`,
+  `peri_implant_indices()`, `furcation_involvement()`, `recession_classes()`,
+  `peri_implant_status()` and `tooth_wear_distribution()` — alongside the 2017
+  classification `perio_classification()` already provides.
+* Every one of them reports `NA` rather than 0 for a mouth with nothing
+  assessable. A DMFT of 0 is the clinical claim "caries-free", and an
+  unexamined mouth has made no such claim; that substitution is the standard
+  silent failure of index code and it is tested for in each index.
+* Where a definition asks something the chart cannot answer, the function says
+  so instead of substituting something close. `dmft()`'s M is *missing due to
+  caries* and a chart never records why a tooth is gone, so the assumption is
+  an argument and is reported in the result. `recession_classes()` derives the
+  Cairo type but READS the Miller class, which needs the mucogingival junction
+  and interdental bone. `peri_implant_status()` reads the 2018 status rather
+  than deriving it, which would need a radiographic baseline no chart holds.
+  `root_caries_index()` states that its numerator is a lower bound.
+  `tooth_wear_distribution()` counts causes and does not approximate a BEWE or
+  a Smith & Knight grade from them.
+
 * Repository set up: licence, contributor documents, the `R CMD check` workflow,
   and the implementation plan under `design/`.
 * The clinical specification published by the React Advanced Odontogram engine

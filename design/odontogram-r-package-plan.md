@@ -341,3 +341,15 @@ of 6a**, which is already a package that does something no R package does.
    R cannot analyse a cohort charted by anyone else's software.
 3. **CPITN sextant reduction** needs a clinical decision before 6b.
 4. **Journal target** — JOSS or a dental journal.
+5. **Geometry shipping format (Phase 3)** — DECIDED 2026-12-15: ship ONE
+   format, a compressed `.rds` built at vendor time from the published
+   `spec/geometry/` JSON, with the JSON's own digests kept in `VENDORED.json`.
+   The engine publishes 41 JSON files totalling 8.2 MiB; vendoring them raw
+   would make the installed package larger than everything else in it put
+   together, and parsing them at draw time would cost a second or two per
+   chart. The `.rds` is built, not authored — `verify_spec()` checks the
+   digests of the JSON it was built FROM, so the contract being verified stays
+   the engine's published artifact and not a derived file nobody can compare
+   against anything. Shipping both formats was offered and is not taken: two
+   copies of the same anatomy can drift, and the JSON's only advantage here is
+   being readable by hand, which the engine's own repository already provides.
