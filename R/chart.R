@@ -116,11 +116,43 @@ odontogram_chart <- function(x,
   )
 }
 
+#' A tooth map in the engine's own key order
+#'
+#' Ascending numeric tooth number. Not an arch order and not a choice: the
+#' engine's charts are JavaScript objects keyed by tooth number, and an
+#' integer-like object key is iterated in ascending numeric order whatever order
+#' it was inserted in. So every document the engine writes, and every payload its
+#' FHIR importer rebuilds, is in this order -- the published goldens record it --
+#' and it is the order its exporter emits per-tooth resources in.
+#'
+#' R preserves insertion order instead, so the order has to be applied here. It
+#' is applied once, on the way in, so that a chart always holds its teeth the way
+#' the reference implementation would: both writers then reproduce the engine's
+#' output without each having to remember to sort, and a document read and
+#' written back comes out byte-for-byte the same.
+#'
+#' Anatomical order is a separate, presentational thing: `tooth` in
+#' [odontogram_table()] is a factor whose levels are [fdi_teeth()], so ordering a
+#' frame by it sorts along the arch.
+#'
+#' @param teeth A tooth map, or `NULL`.
+#' @return The same map, reordered. Keys that are not numeric sort last, by
+#'   name, so a malformed key cannot silently take a position among real teeth.
+#' @noRd
+engine_tooth_order <- function(teeth) {
+  keys <- names(teeth)
+  if (is.null(keys) || length(keys) == 0L) {
+    return(teeth)
+  }
+  numeric_key <- suppressWarnings(as.numeric(keys))
+  teeth[order(is.na(numeric_key), numeric_key, keys)]
+}
+
 #' Keep only the FDI permanent tooth keys, remembering what was dropped
 #'
 #' @param teeth A tooth map from a chart document, or `NULL`.
-#' @return The map in chart order, with a `dropped` attribute naming the keys
-#'   that were removed.
+#' @return The map in [engine_tooth_order()], with a `dropped` attribute naming
+#'   the keys that were removed.
 #' @noRd
 select_fdi_teeth <- function(teeth) {
   if (is.null(teeth) || length(teeth) == 0L) {
@@ -132,8 +164,8 @@ select_fdi_teeth <- function(teeth) {
     # such; there is nothing here to salvage.
     return(structure(list(), dropped = character()))
   }
-  known <- intersect(fdi_teeth(), keys)
-  structure(teeth[known], dropped = setdiff(keys, known))
+  known <- keys[keys %in% fdi_teeth()]
+  structure(engine_tooth_order(teeth[known]), dropped = setdiff(keys, known))
 }
 
 #' Strip the bookkeeping attribute from a selected tooth map

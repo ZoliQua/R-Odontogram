@@ -34,10 +34,11 @@ test_that("every golden bundle rebuilds into the engine's own import output", {
     want <- payload[[i]]$parsed
     # The engine stamps an imported chart with a payload version hard-coded in
     # its importer rather than reading the contract's; that defect is pinned by
-    # its own test in test-conformance-spec.R, and is the one field here that
-    # is expected to differ.
+    # its own test in test-conformance-spec.R, and is the ONE field here that is
+    # expected to differ. Nothing else is normalised -- not even the tooth key
+    # order, and not the published golden's non-FDI `"50"` key, which this
+    # function passes through for `odontogram_chart()` to drop and record.
     want$version <- spec_json("axes.json")$payloadVersion
-    want$teeth <- want$teeth[intersect(c(fdi_teeth(), names(want$teeth)), names(want$teeth))]
     want <- schema_shape_json(want, schema)
 
     expect_identical(got$document, want, info = fhir[[i]]$name)

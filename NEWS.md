@@ -126,3 +126,14 @@ First development version. Nothing is released yet and no function is stable.
   threshold right; and `axes.json` publishes the complete value-group map,
   without which a coding belonging to several groups cannot be resolved to the
   right display.
+* A chart now holds its teeth in the engine's own key order -- ascending numeric
+  tooth number -- rather than being re-sorted into anatomical arch order. The
+  order is not a choice: the engine's charts are JavaScript objects keyed by
+  tooth number, and an integer-like object key is iterated in ascending numeric
+  order whatever order it was inserted in, so every document the engine writes
+  and every payload its FHIR importer rebuilds is in that order. Applying it
+  once on the way in is what lets a document read and written back come out the
+  same, and what will let `write_fhir()` reproduce a bundle it has just read.
+  Anatomical order is a presentation concern and stays one: `tooth` in
+  `odontogram_table()` is a factor whose levels run along the arch, so ordering
+  a frame by it sorts anatomically.

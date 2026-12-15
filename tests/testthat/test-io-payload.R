@@ -16,7 +16,10 @@ test_that("the engine's own goldens survive a read and a write unchanged", {
 
     expected <- case$parsed
     # The one documented exception: a reader must ignore non-FDI tooth keys.
-    expected$teeth <- expected$teeth[intersect(fdi_teeth(), names(expected$teeth))]
+    # Everything else comes back verbatim, the KEY ORDER included -- filtering
+    # here rather than re-sorting is the point, and it is what lets a chart
+    # reproduce the document it was read from.
+    expected$teeth <- expected$teeth[names(expected$teeth) %in% fdi_teeth()]
 
     expect_identical(written, expected, info = case$name)
     expect_identical(validate_payload(written), character(), info = case$name)

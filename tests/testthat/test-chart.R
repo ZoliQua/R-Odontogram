@@ -30,12 +30,27 @@ test_that("a chart keeps the document it was given", {
   expect_identical(chart_dropped(chart), character())
 })
 
-test_that("teeth are stored in chart order, whatever order they arrived in", {
+test_that("teeth are stored in the engine's own key order, whatever order they arrived in", {
+  # Ascending numeric, because the engine's charts are JavaScript objects keyed
+  # by tooth number and an integer-like object key iterates in ascending numeric
+  # order whatever order it was inserted in. Applying it once on the way in is
+  # what lets both writers reproduce the engine's output, and a document read
+  # and written back come out the same.
   chart <- odontogram_chart(list(
     version = "2.22", globals = list(),
     teeth = list(`36` = list(), `11` = list(), `18` = list())
   ))
-  expect_identical(names(chart$teeth), c("18", "11", "36"))
+  expect_identical(names(chart$teeth), c("11", "18", "36"))
+
+  # Anatomical order is a PRESENTATION concern and stays one: `tooth` is a
+  # factor whose levels are the canonical arch order, so ordering a frame by it
+  # sorts anatomically whatever order the document used.
+  # Anatomical order is a separate, PRESENTATIONAL thing: `tooth` is a factor
+  # whose levels run along the arch, so ordering a frame by it sorts
+  # anatomically -- which is a different sequence from the key order above.
+  table <- odontogram_table(chart, "tooth", complete = FALSE)
+  expect_identical(levels(table$tooth), fdi_teeth())
+  expect_identical(as.character(sort(table$tooth)), c("18", "11", "36"))
 })
 
 test_that("a non-FDI tooth key is dropped, and said to have been dropped", {

@@ -179,7 +179,12 @@ fhir_to_payload <- function(bundle) {
     # actually read against.
     version = spec_json("axes.json")$payloadVersion,
     globals = globals,
-    teeth = teeth[intersect(c(fdi_teeth(), names(teeth)), names(teeth))]
+    # Not bundle-encounter order: the engine's importer builds a JavaScript
+    # object keyed by tooth number, and such an object iterates in ascending
+    # numeric order however its keys were inserted. The published round-trip
+    # golden records exactly that, so reproducing it is reproducing the
+    # contract rather than tidying the output. See `engine_tooth_order()`.
+    teeth = engine_tooth_order(teeth)
   )
   if (length(perio$case)) {
     document$case <- perio$case
