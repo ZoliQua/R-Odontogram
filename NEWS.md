@@ -162,3 +162,21 @@ First development version. Nothing is released yet and no function is stable.
   two entries that have no ICD-10 code, and `record$caries` returns
   `cariesSeverity` on a record that has a severity score but no charted surface.
   Both were live cases, and both now have a regression test.
+* `perio_classification()` derives the 2017 World Workshop periodontal
+  classification -- diagnosis, stage, grade and extent -- from a chart, and
+  applies any per-axis override the clinician pinned. It reports which axes were
+  overridden, the derived values underneath, and the provenance of the grade.
+  Held to both halves of the published vectors: the 15 that reduce a whole chart
+  to the numbers the staging rules read, and the 45 that turn those numbers into
+  a classification. The two halves fail separately on purpose -- an
+  implementation can be exactly right about every threshold and still stage the
+  wrong mouth.
+* Four decisions a threshold table alone would not pin, each with its own test:
+  the four approximal and two mid sites reduce to TWO independent maxima, so a
+  buccal pocket is never reported as interdental attachment loss; an extraction
+  socket and an under-gum tooth count as PRESENT, which is also the extent
+  denominator; bleeding on a site nobody probed counts in neither half of %BOP;
+  and tooth loss attributable to periodontitis raises the stage to III on its
+  own, which is the regression the engine's own PR #41 fixed.
+* %BOP is rounded half UP, matching the engine's `Math.round`. R rounds a half
+  to even, which would have published 12.3 where the engine publishes 12.4.
