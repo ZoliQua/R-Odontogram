@@ -137,3 +137,28 @@ First development version. Nothing is released yet and no function is stable.
   Anatomical order is a presentation concern and stays one: `tooth` in
   `odontogram_table()` is a factor whose levels run along the arch, so ordering
   a frame by it sorts anatomically.
+* `odontogram_diagnoses()` derives the coded dental diagnoses a chart implies,
+  one row per tooth per diagnosis, with the WHO ICD-10 code refined by the
+  caries depth where the specification publishes a refinement.
+  `odontogram_diagnosis_codes()` returns the catalog behind it, read from the
+  vendored specification rather than retyped. The derivation RULES are
+  reimplemented here, because they are not a table -- they have an ordering, an
+  override that replaces a code rather than adding one, a three-way OR, and a
+  presence gate that applies to some findings and not others -- and they are
+  held to all 57 vectors the specification publishes, plus the diagnoses the
+  engine coded into the seven golden bundles.
+* Two of the diagnoses have no ICD-10 code at all: peri-implant mucositis and
+  peri-implantitis are not in ICD-10. They are derived and reported with an `NA`
+  code, which is the honest reading of "the disease exists and the
+  classification does not", and a FHIR export emits no `Condition` for them.
+* A caries row's depth is `NA` when the chart holds no depth evidence, which
+  includes the case where the only severity score sits on a FILLED surface:
+  there the number is a CARS activity grade, not an ICDAS depth, and reading it
+  as one would report "caries of dentine" from a number that never spoke about
+  depth. A radiograph is read either way.
+* Externally-supplied data -- a spec document, a tooth record -- is now read
+  with exact matching throughout. `$` on a list falls back to PARTIAL matching
+  when there is no exact match, so `entry$icd10` returned `icd10Display` on the
+  two entries that have no ICD-10 code, and `record$caries` returns
+  `cariesSeverity` on a record that has a severity score but no charted surface.
+  Both were live cases, and both now have a regression test.

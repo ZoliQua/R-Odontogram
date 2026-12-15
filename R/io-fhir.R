@@ -288,6 +288,31 @@ coding_code <- function(concept, system) {
   NA_character_
 }
 
+#' The ISO 3950 body-site code for a tooth
+#'
+#' The payload keys every tooth under its permanent slot, including one charted
+#' as primary. Outside the chart the number means what it says, so a primary
+#' tooth leaves under its own quadrant: tooth 14 charted as `milktooth` is body
+#' site 54. Only positions 1-5 have a primary equivalent; a primary molar slot
+#' (6-8) has none and keeps the permanent number.
+#'
+#' @param tooth The payload's tooth key.
+#' @param record The tooth record.
+#' @return The body-site code to write.
+#' @noRd
+iso3950_from_fdi <- function(tooth, record) {
+  if (length(tooth) != 1L) {
+    return(vapply(seq_along(tooth), function(i) iso3950_from_fdi(tooth[[i]], record[[tooth[[i]]]]), character(1L)))
+  }
+  if (!identical(json_scalar_chr(record[["toothSelection"]]), "milktooth")) {
+    return(tooth)
+  }
+  if (!grepl("^[1-4][1-5]$", tooth)) {
+    return(tooth)
+  }
+  paste0(as.integer(substr(tooth, 1L, 1L)) + 4L, substr(tooth, 2L, 2L))
+}
+
 #' The permanent tooth slot an ISO 3950 number is charted under
 #'
 #' The payload keys every tooth under its permanent slot, including a tooth
