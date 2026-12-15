@@ -6,10 +6,10 @@
     "package": "react-advanced-odontogram",
     "version": "2.9.1",
     "repository": "https://github.com/ZoliQua/React-Advanced-Odontogram",
-    "commit": "ddac89730b928de8ce21920b686a3d253d7ab357"
+    "commit": "c6e7b122c62aa05197e36431969c0cdedd7f1476"
   },
   "contract": {
-    "axisSpecVersion": "1.0.0",
+    "axisSpecVersion": "1.1.0",
     "payloadVersion": "2.22",
     "geometryVersion": "1.0.0",
     "fhirVersion": "4.0.1",
@@ -30,18 +30,23 @@
     },
     {
       "path": "axes.json",
-      "bytes": 37390,
-      "sha256": "0058edf9e001a6c6dee5e31e6ecd8ccf4364958b25f01a1486b2af42da9188b9"
+      "bytes": 53369,
+      "sha256": "f69940348df352cac25a2c200922154706467a498c5f42b5020e29752c09ec4e"
     },
     {
       "path": "conformance/fhir-golden.json",
-      "bytes": 789858,
-      "sha256": "ad11f7bf5095bf79b1155c90e815d160b6022632b6a6bfb70ed253586eee4e81"
+      "bytes": 803925,
+      "sha256": "a05d7e55e283a42d603845140e973b866fecb8a8cec2fc4749eb40d83c2d8e28"
     },
     {
       "path": "conformance/roundtrip-golden.json",
       "bytes": 8850,
       "sha256": "bdd6689f9f165954a08c49d95f59f925ff46258826ee72cad2b50992e0603247"
+    },
+    {
+      "path": "dx-diagnoses.json",
+      "bytes": 40766,
+      "sha256": "a89fa2ea30bc591a2ebcdec9abc2eee2691bdc365a126339c20bec6eeccc46e9"
     },
     {
       "path": "geometry/11.json",
@@ -255,8 +260,8 @@
     },
     {
       "path": "perio-classification-vectors.json",
-      "bytes": 90268,
-      "sha256": "2efd2825a2694ad8a5097985c71c8f4581aa549f6dc81432e15d2c3a4d18a114"
+      "bytes": 196086,
+      "sha256": "922ec8a939440c0054250ad1c7cf9c3c36ac01feec062849571885b2f1d8f621"
     },
     {
       "path": "terminology/.index.json",

@@ -112,3 +112,17 @@ First development version. Nothing is released yet and no function is stable.
 * `.gitattributes` pins `inst/spec/**` to `-text`, so git never converts the
   line endings of bytes that are digested. Without it the integrity check fails
   on any platform that checks out CRLF.
+* The author metadata matches the form the maintainer's CRAN packages use: a
+  single `aut`/`cre` person with an ORCID, and `Language: en-US` declared so
+  `R CMD check`'s spell check knows which dictionary to use.
+* The spec is re-vendored from engine commit `c6e7b12`, which closes five gaps
+  that would each have forced this package to retype or guess at a clinical
+  fact: the golden bundles now publish the PAYLOAD beside each bundle, so a
+  fixture holds a writer to account and not only a reader; `dx-diagnoses.json`
+  is new and publishes the per-tooth diagnosis catalog, the one WHO caries
+  refinement, the case-level condition catalog and 57 derivation vectors; the
+  periodontal vectors gained the payload-to-derivation-input reduction, so an
+  implementation can no longer stage the wrong mouth while getting every
+  threshold right; and `axes.json` publishes the complete value-group map,
+  without which a coding belonging to several groups cannot be resolved to the
+  right display.

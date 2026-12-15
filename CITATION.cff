@@ -18,6 +18,7 @@ license: MIT
 authors:
   - family-names: Dul
     given-names: Zoltán
+    email: "zoltan.dul@gmail.com"
     orcid: "https://orcid.org/0000-0002-9523-3450"
 references:
   - type: software

@@ -33,11 +33,11 @@ Useful links:
 
 }
 \author{
-\strong{Maintainer}: Zoltán Dul \email{ssdbtc@gmail.com} (\href{https://orcid.org/0000-0002-9523-3450}{ORCID}) [copyright holder]
+\strong{Maintainer}: Zoltán Dul \email{zoltan.dul@gmail.com} (\href{https://orcid.org/0000-0002-9523-3450}{ORCID})
 
 Authors:
 \itemize{
-  \item Zoltán Dul \email{ssdbtc@gmail.com} (\href{https://orcid.org/0000-0002-9523-3450}{ORCID}) [copyright holder]
+  \item Zoltán Dul \email{zoltan.dul@gmail.com} (\href{https://orcid.org/0000-0002-9523-3450}{ORCID})
 }
 
 }

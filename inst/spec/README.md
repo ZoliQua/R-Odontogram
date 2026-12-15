@@ -3,18 +3,19 @@
 The published clinical contract of [React Advanced Odontogram](https://github.com/ZoliQua/React-Advanced-Odontogram),
 as one versioned unit. MIT licensed, the same as the engine.
 
-Built from `react-advanced-odontogram` 2.9.1 (commit `ddac89730b928de8ce21920b686a3d253d7ab357`).
+Built from `react-advanced-odontogram` 2.9.1 (commit `c6e7b122c62aa05197e36431969c0cdedd7f1476`).
 
 ## What is in here
 
 | Path | What it is |
 |---|---|
-| `axes.json` | The clinical-axis vocabulary: 44 axes, their value sets, labels and FHIR mappings. Document shape `1.0.0`. |
+| `axes.json` | The clinical-axis vocabulary: 44 axes, their value sets, labels and FHIR mappings. Document shape `1.1.0`. |
 | `payload.schema.json` | JSON Schema 2020-12 for the chart document the engine writes (payload `2.22`). |
-| `perio-classification-vectors.json` | Input/output vectors for the 2017 AAP/EFP staging, grading and extent derivation — one per branch. |
+| `perio-classification-vectors.json` | The 2017 AAP/EFP classification in two halves: `reduction.cases` maps a whole chart payload to the derivation input, `cases` maps that input to staging, grading and extent — one vector per branch of each. |
+| `dx-diagnoses.json` | The per-tooth diagnosis contract: the ICD-10/SNOMED catalog, the WHO caries refinement, and input/output vectors for the derivation — one per branch. |
 | `geometry/` | The 40 measured tooth templates flattened to polygon rings (41 files incl. `index.json`). Document shape `1.0.0`. |
 | `terminology/` | The engine's FHIR R4 CodeSystem and ValueSets (35 files), canonical base `https://github.com/ZoliQua/React-Advanced-Odontogram/fhir`. |
-| `conformance/` | Golden fixtures a second implementation can be held to. |
+| `conformance/` | Golden fixtures a second implementation can be held to, in both directions. |
 | `MANIFEST.json` | Every file above with its size and sha256. |
 
 ## How to use it
@@ -41,6 +42,23 @@ as the engine's own `var(--odon-*, #fallback)` theme tokens, and gradient fills
 keep their `url(#id)` reference with the gradient under `paints`. Fill a
 shape's several rings as ONE path under the nonzero rule, or holes stop being
 holes; a ring with `"closed": false` is a stroke and must not be closed.
+
+## Using the conformance fixtures
+
+Both files are arrays of the same seven cases, positionally aligned and
+identified by `name`. Take them as a matched set:
+
+| Direction | Assertion |
+|---|---|
+| Writing | `yourBuildBundle(fhir-golden[i].payload)` equals `fhir-golden[i].bundle` |
+| Reading | `yourParseBundle(fhir-golden[i].bundle)` equals `roundtrip-golden[i].parsed` |
+
+The reading expectation is deliberately NOT the writing input: parsing is
+lossy, and the fixtures publish exactly where. Suppuration is exported nowhere,
+so it cannot come back. Of the case-level fields only the four with evidence
+Observations survive. The plan chart has no import representation at all, so a
+payload carrying one parses back without it. And `parsed.version` is the
+version the importer stamps, not the version the input declared.
 
 ## Known defects in the conformance fixtures
 
