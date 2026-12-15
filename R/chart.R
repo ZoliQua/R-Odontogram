@@ -138,7 +138,7 @@ select_fdi_teeth <- function(teeth) {
 
 #' Strip the bookkeeping attribute from a selected tooth map
 #'
-#' @param teeth The result of [select_fdi_teeth()], or `NULL`.
+#' @param teeth The result of `select_fdi_teeth()`, or `NULL`.
 #' @return The same map with no `dropped` attribute.
 #' @noRd
 unclass_dropped <- function(teeth) {

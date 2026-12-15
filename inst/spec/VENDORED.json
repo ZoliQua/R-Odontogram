@@ -1,11 +1,11 @@
 {
   "vendoredFrom": "odontogram-spec-2.9.1",
-  "vendoredOn": "2026-12-14",
+  "vendoredOn": "2026-12-15",
   "engine": {
     "package": "react-advanced-odontogram",
     "version": "2.9.1",
     "repository": "https://github.com/ZoliQua/React-Advanced-Odontogram",
-    "commit": "1cee62715cc4d7a129c515befa47d88b6b458812"
+    "commit": "ddac89730b928de8ce21920b686a3d253d7ab357"
   },
   "contract": {
     "axisSpecVersion": "1.0.0",

@@ -119,20 +119,49 @@ test_that("every periodontal vector carries a complete input", {
 })
 
 test_that("the conformance goldens parse and are shaped as the suites expect", {
+  # Asserted by NAME, not by count. The two files are indexed positionally
+  # against the engine's fixture list, so what matters is which fixtures are
+  # there and in what order -- a count would pass a file whose cases had been
+  # reordered, which is the one way these fixtures can be wrong without any
+  # individual case being wrong.
+  expected_cases <- c("empty", "edentulous", "mixed", "branches", "perio", "perio-staged", "plan")
+
   roundtrip <- spec_json("conformance/roundtrip-golden.json")
-  expect_length(roundtrip, 4L)
+  expect_identical(vapply(roundtrip, function(case) case$name, character(1)), expected_cases)
   for (case in roundtrip) {
-    expect_true(nzchar(case$name))
     expect_match(case$parsed$version, "^\\d+\\.\\d+$")
     expect_true(is.list(case$parsed$teeth))
   }
 
   fhir <- spec_json("conformance/fhir-golden.json")
-  expect_length(fhir, 4L)
-  expect_identical(
-    vapply(fhir, function(case) case$name, character(1)),
-    vapply(roundtrip, function(case) case$name, character(1))
+  expect_identical(vapply(fhir, function(case) case$name, character(1)), expected_cases)
+})
+
+test_that("the goldens cover the periodontal record, the case block and the plan", {
+  # Until the engine added these three fixtures the goldens exercised 13 of the
+  # 60 per-tooth fields: no periodontal record, no case-level block and no plan
+  # chart appeared anywhere, so this package could have conformed to every
+  # published fixture while reading all three completely wrong. This asserts the
+  # coverage still exists rather than trusting that it does.
+  fhir <- spec_json("conformance/fhir-golden.json")
+  resources <- function(name, type) {
+    bundle <- Filter(function(case) identical(case$name, name), fhir)[[1L]]$bundle
+    Filter(function(entry) identical(entry$resource$resourceType, type), bundle$entry)
+  }
+
+  expect_gt(length(resources("perio", "Observation")), 10L)
+  expect_length(resources("plan", "ServiceRequest"), 5L)
+
+  # The periodontitis Condition, with its 2017 stage, grade and extent.
+  conditions <- resources("perio-staged", "Condition")
+  expect_length(conditions, 1L)
+  expect_identical(coding_code(conditions[[1L]]$resource$code, "http://hl7.org/fhir/sid/icd-10"), "K05.3")
+  stages <- vapply(
+    conditions[[1L]]$resource$stage,
+    function(one) coding_code(one$summary, spec_json("axes.json")$localSystem),
+    character(1)
   )
+  expect_true(all(c("stage-III", "grade-C") %in% stages))
 })
 
 test_that("the round-trip golden still carries the stale version the engine writes", {

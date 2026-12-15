@@ -96,12 +96,24 @@ perio_chart <- function(pd = list(MB = 5L), gm = list(MB = 0L), bop = list(), su
   )))
 }
 
-test_that("a periodontal record has to carry all four site maps", {
-  # The engine always writes the four together; a record missing one is not a
-  # document the engine wrote.
+test_that("a periodontal record has to carry the depths, and nothing else", {
+  # `pd` is what makes a site charted, so a record without it says nothing and is
+  # refused. The other three are omit-when-empty: the engine's serializer writes
+  # all four together, but its FHIR importer emits only the parts the bundle
+  # expressed, and both are chart documents.
+  #
+  # This test asserted the opposite -- that all four were required -- because
+  # the published schema said so. Adding a periodontal conformance fixture to
+  # the engine showed that the engine's own round-trip output failed its own
+  # published schema, and the requirement was corrected upstream to `pd` alone.
+  # The wrong version of this test had encoded that defect as truth.
   expect_identical(
     validate_payload(minimal_chart(teeth = list(`16` = list(perio = list(pd = list(MB = 5L)))))),
-    "/teeth/16/perio: missing required gm, bop, sup"
+    character()
+  )
+  expect_identical(
+    validate_payload(minimal_chart(teeth = list(`16` = list(perio = list(gm = list(MB = 1L)))))),
+    "/teeth/16/perio: missing required pd"
   )
   expect_identical(validate_payload(perio_chart()), character())
 })

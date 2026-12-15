@@ -14,6 +14,14 @@ First development version. Nothing is released yet and no function is stable.
   digests the engine published and requires every published file to be either
   vendored or recorded as a deliberate omission, so a hand-edited value set or a
   file lost in packaging fails a test by name.
+* The spec is re-vendored from engine commit `ddac897`, which adds three
+  conformance fixtures covering the periodontal record, the case block and the
+  plan — the three largest parts of the contract that had no published fixture.
+  Their first run found a defect in the published payload schema, now corrected
+  upstream: a periodontal record was required to carry all four site maps, which
+  the engine's own round-trip output does not. The test here that asserted the
+  same thing had encoded that defect as truth.
+
 * `tools/vendor-spec.R` is the only thing that writes `inst/spec/`. The tooth
   geometry and the FHIR package's hidden content index are recorded there as
   deliberate omissions, with reasons.

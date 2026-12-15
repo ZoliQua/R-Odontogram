@@ -3,7 +3,7 @@
 The published clinical contract of [React Advanced Odontogram](https://github.com/ZoliQua/React-Advanced-Odontogram),
 as one versioned unit. MIT licensed, the same as the engine.
 
-Built from `react-advanced-odontogram` 2.9.1 (commit `1cee62715cc4d7a129c515befa47d88b6b458812`).
+Built from `react-advanced-odontogram` 2.9.1 (commit `ddac89730b928de8ce21920b686a3d253d7ab357`).
 
 ## What is in here
 
