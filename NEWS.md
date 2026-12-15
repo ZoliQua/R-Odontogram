@@ -14,6 +14,19 @@ First development version. Nothing is released yet and no function is stable.
   digests the engine published and requires every published file to be either
   vendored or recorded as a deliberate omission, so a hand-edited value set or a
   file lost in packaging fails a test by name.
+* `read_fhir()` reads the periodontal half of a bundle too: the LOINC 74029-0
+  panel Observation per tooth — six probing sites, furcation, the O'Leary plaque
+  record, the Silness-Löe and Löe-Silness indices, keratinized gingiva and the
+  two Mombelli peri-implant indices — and the three patient-level evidence
+  Observations into the case block. The gingival margin is reconstructed from
+  CAL rather than from the recession component, so a pseudopocket survives; a
+  reconstructed 0 is left absent rather than written back as a measured zero.
+  HbA1c reported in IFCC mmol/mol is converted to NGSP percent, and a unit the
+  package cannot interpret is refused rather than guessed at.
+* Three periodontal asymmetries are now tested rather than merely documented:
+  suppuration is exported nowhere and cannot come back; of the seven case fields
+  only the four with evidence Observations do; and the plan chart does not come
+  back at all.
 * The spec is re-vendored from engine commit `ddac897`, which adds three
   conformance fixtures covering the periodontal record, the case block and the
   plan — the three largest parts of the contract that had no published fixture.

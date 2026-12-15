@@ -140,11 +140,15 @@ fhir_to_payload <- function(bundle) {
     site <- coding_code(resource$bodySite, "urn:iso:std:iso:3950")
 
     if (is.na(site)) {
-      # A chart-wide finding. `edentulous` is the only one the engine exports;
-      # anything else here is from a system this package does not know.
+      # A chart-wide finding. `edentulous` is the only GLOBAL one the engine
+      # exports; the periodontal path's patient-level evidence is also
+      # chart-wide and also locally coded, but belongs to the case block, which
+      # `fhir_read_perio()` reads below -- reporting it here would name a code
+      # this package does in fact understand. Anything else is from a system it
+      # does not.
       if (identical(finding, "edentulous")) {
         globals$edentulous <- isTRUE(resource$valueBoolean[[1L]])
-      } else {
+      } else if (!finding %in% .perio_case_evidence_codes) {
         unmapped <- c(unmapped, finding)
       }
       next
@@ -162,6 +166,13 @@ fhir_to_payload <- function(bundle) {
     teeth[[tooth]] <- record
   }
 
+  # The periodontal record is read in a SECOND pass over the same entries, after
+  # every registry axis is in place. That is the engine's own order, and it is
+  # what puts `perio` and the graded indices after the axis fields on a tooth
+  # record rather than interleaved with them.
+  perio <- fhir_read_perio(bundle, teeth)
+  teeth <- perio$teeth
+
   document <- list(
     # The engine's FHIR importer stamps an imported chart with a payload version
     # hard-coded in its own source; this package reports the contract it was
@@ -170,6 +181,9 @@ fhir_to_payload <- function(bundle) {
     globals = globals,
     teeth = teeth[intersect(c(fdi_teeth(), names(teeth)), names(teeth))]
   )
+  if (length(perio$case)) {
+    document$case <- perio$case
+  }
   # The same empty-container ambiguity as on the way out: an empty `globals` or
   # `teeth` has to be an object, and the schema is what says so.
   document <- schema_shape_json(document, spec_json("payload.schema.json"))

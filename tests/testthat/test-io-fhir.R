@@ -220,3 +220,172 @@ test_that("a rebuilt chart satisfies the payload schema", {
     )
   }
 })
+
+# --- the periodontal half ------------------------------------------------
+
+test_that("every LOINC and local component code this package looks for is really used", {
+  # None of these codes are published: `axes.json` carries the axis vocabulary,
+  # not the wire format of the bespoke periodontal path, so they are read from
+  # the goldens and written down in `io-fhir-perio.R`. A code mistyped there
+  # imports nothing and fails nothing -- the panel simply yields no measure --
+  # which is exactly the kind of silence this asserts against.
+  wire <- jsonlite::toJSON(spec_json("conformance/fhir-golden.json"), auto_unbox = TRUE)
+  for (code in unlist(.loinc_perio)) {
+    expect_true(grepl(paste0('"', code, '"'), wire, fixed = TRUE), info = code)
+  }
+  for (code in names(.local_perio_components)) {
+    expect_true(grepl(paste0('"', code, '"'), wire, fixed = TRUE), info = code)
+  }
+  expect_true(grepl(.component_bodysite_url, wire, fixed = TRUE))
+})
+
+test_that("suppuration does not survive a FHIR round trip", {
+  # The specification's one deliberate periodontal loss: `sup` is exported
+  # nowhere, so a reader cannot invent it. The `perio` fixture charts it on two
+  # teeth precisely so that this is published rather than merely true.
+  charted <- payload_goldens()
+  fixture <- Filter(function(case) identical(case$name, "perio"), charted)[[1L]]$parsed
+  expect_false(any(grepl('"sup"', jsonlite::toJSON(fixture, auto_unbox = TRUE), fixed = TRUE)))
+
+  bundle <- Filter(function(case) identical(case$name, "perio"), fhir_goldens())[[1L]]$bundle
+  document <- fhir_to_payload(bundle)$document
+  for (record in document$teeth) {
+    expect_null(record$perio$sup)
+  }
+})
+
+test_that("the gingival margin comes back signed, and a margin of zero stays absent", {
+  bundle <- Filter(function(case) identical(case$name, "perio"), fhir_goldens())[[1L]]$bundle
+  perio <- fhir_to_payload(bundle)$document$teeth$`16`$perio
+
+  # Charted as MB +2, B -1, DB +3, ML 0, L 0, DL +1. The margin is reconstructed
+  # from CAL, which is signed, so the pseudopocket at B survives; the two zeros
+  # are indistinguishable from "never recorded" and are left out rather than
+  # written back as measured zeros.
+  expect_identical(perio$gm$MB, 2L)
+  expect_identical(perio$gm$B, -1L)
+  expect_identical(perio$gm$DB, 3L)
+  expect_identical(perio$gm$DL, 1L)
+  expect_null(perio$gm$ML)
+  expect_null(perio$gm$L)
+  # Every site keeps its depth, zeros included.
+  expect_identical(unlist(perio$pd[.perio_sites]), c(MB = 5L, B = 3L, DB = 6L, ML = 4L, L = 3L, DL = 5L))
+})
+
+test_that("bleeding is kept only for sites that were probed", {
+  # A site cannot bleed if it was never probed. The engine ignores such a site
+  # on the way out, so a bundle never carries one -- this asserts the reader
+  # would not accept it either.
+  bundle <- list(entry = list(list(resource = list(
+    resourceType = "Observation", status = "final",
+    code = list(coding = list(list(system = .loinc_system, code = .loinc_perio$panel))),
+    bodySite = list(coding = list(list(system = "urn:iso:std:iso:3950", code = "16"))),
+    component = list(
+      perio_component(.loinc_perio$pd, "perio-site:MB", quantity = 4),
+      perio_component(NULL, "perio-site:DB", boolean = TRUE, local = "perio-bop"),
+      perio_component(NULL, "perio-site:MB", boolean = TRUE, local = "perio-bop")
+    )
+  ))))
+  perio <- fhir_to_payload(bundle)$document$teeth$`16`$perio
+  expect_identical(perio$bop, list("MB"))
+})
+
+test_that("the case block comes back only as far as FHIR carries it", {
+  # Four of the seven case fields have evidence Observations; age, teeth lost to
+  # periodontitis and maximum bone loss have none, and are lost. A consumer that
+  # re-derives the 2017 grade from an imported bundle is therefore working from
+  # less than the chart was staged with -- which is worth publishing, not
+  # discovering.
+  bundle <- Filter(function(case) identical(case$name, "perio-staged"), fhir_goldens())[[1L]]$bundle
+  case <- fhir_to_payload(bundle)$document$case
+
+  expect_identical(names(case), c("smokingStatus", "cigarettesPerDay", "hba1c", "diabetesStatus"))
+  expect_identical(case$smokingStatus, "current")
+  expect_identical(case$cigarettesPerDay, 15L)
+  expect_identical(case$diabetesStatus, "present")
+  expect_identical(case$hba1c, 7.8)
+})
+
+test_that("HbA1c is converted from IFCC and refused when the unit is unreadable", {
+  # A normal IFCC 42 mmol/mol read as 42 % is a healthy patient turned grade C.
+  expect_identical(hba1c_percent(list(value = 42, code = "mmol/mol")), 6.0)
+  expect_identical(hba1c_percent(list(value = 7.8, code = "%")), 7.8)
+  expect_identical(hba1c_percent(list(value = 7.8, unit = "percent")), 7.8)
+  # Unlabelled: taken as percent only where a percentage can be.
+  expect_identical(hba1c_percent(list(value = 7.8)), 7.8)
+  expect_identical(hba1c_percent(list(value = 42)), NA_real_)
+  # A unit we cannot interpret is never guessed at.
+  expect_identical(hba1c_percent(list(value = 7.8, code = "mg/dL")), NA_real_)
+  expect_identical(hba1c_percent(list(value = NULL)), NA_real_)
+})
+
+test_that("an Observation marked entered-in-error is not read as a measurement", {
+  panel <- list(resource = list(
+    resourceType = "Observation", status = "entered-in-error",
+    code = list(coding = list(list(system = .loinc_system, code = .loinc_perio$panel))),
+    bodySite = list(coding = list(list(system = "urn:iso:std:iso:3950", code = "16"))),
+    component = list(perio_component(.loinc_perio$pd, "perio-site:MB", quantity = 4))
+  ))
+  expect_length(fhir_to_payload(list(entry = list(panel)))$document$teeth, 0L)
+
+  panel$resource$status <- "final"
+  expect_identical(fhir_to_payload(list(entry = list(panel)))$document$teeth$`16`$perio$pd$MB, 4L)
+})
+
+test_that("a panel carrying nothing readable creates no tooth record", {
+  # An empty record would claim the tooth was charted when nothing about it came
+  # through -- the difference between "probed and healthy" and "not probed",
+  # which is the one distinction this whole specification is built on.
+  bundle <- list(entry = list(list(resource = list(
+    resourceType = "Observation", status = "final",
+    code = list(coding = list(list(system = .loinc_system, code = .loinc_perio$panel))),
+    bodySite = list(coding = list(list(system = "urn:iso:std:iso:3950", code = "16"))),
+    component = list(perio_component("99999-9", "perio-site:MB", quantity = 4))
+  ))))
+  expect_length(fhir_to_payload(bundle)$document$teeth, 0L)
+})
+
+test_that("a tooth split across several panels is merged, not overwritten", {
+  # The engine writes one panel per tooth. Nothing in FHIR stops an exporter
+  # from writing one per site, and overwriting would keep only the last.
+  panel <- function(site, depth) list(resource = list(
+    resourceType = "Observation", status = "final",
+    code = list(coding = list(list(system = .loinc_system, code = .loinc_perio$panel))),
+    bodySite = list(coding = list(list(system = "urn:iso:std:iso:3950", code = "16"))),
+    component = list(perio_component(.loinc_perio$pd, paste0("perio-site:", site), quantity = depth))
+  ))
+  perio <- fhir_to_payload(list(entry = list(panel("MB", 4), panel("DB", 6))))$document$teeth$`16`$perio
+  expect_identical(unlist(perio$pd), c(MB = 4L, DB = 6L))
+})
+
+test_that("a half-millimetre probing depth is rounded, not dropped", {
+  # Forwarding 3.5 verbatim makes the engine refuse the site, which takes its
+  # margin and its bleeding with it: a site has no parts without a depth.
+  bundle <- list(entry = list(list(resource = list(
+    resourceType = "Observation", status = "final",
+    code = list(coding = list(list(system = .loinc_system, code = .loinc_perio$panel))),
+    bodySite = list(coding = list(list(system = "urn:iso:std:iso:3950", code = "16"))),
+    component = list(perio_component(.loinc_perio$pd, "perio-site:MB", quantity = 3.5))
+  ))))
+  expect_identical(fhir_to_payload(bundle)$document$teeth$`16`$perio$pd$MB, 4L)
+})
+
+test_that("CAL decides the margin even when a recession component disagrees", {
+  # On a bundle the engine wrote the two can never disagree, so this rule is
+  # invisible there -- and a reader that preferred the recession component would
+  # pass every golden. It matters on a foreign bundle: recession is emitted only
+  # for a positive margin, so preferring it silently turns a pseudopocket into a
+  # recession and inflates the attachment loss the site really has.
+  bundle <- list(entry = list(list(resource = list(
+    resourceType = "Observation", status = "final",
+    code = list(coding = list(list(system = .loinc_system, code = .loinc_perio$panel))),
+    bodySite = list(coding = list(list(system = "urn:iso:std:iso:3950", code = "16"))),
+    component = list(
+      perio_component(.loinc_perio$pd, "perio-site:MB", quantity = 5),
+      perio_component(.loinc_perio$cal, "perio-site:MB", quantity = 3),
+      perio_component(.loinc_perio$recession, "perio-site:MB", quantity = 2)
+    )
+  ))))
+  # CAL 3 against a depth of 5 is a 2 mm pseudopocket, not 2 mm of recession.
+  expect_identical(fhir_to_payload(bundle)$document$teeth$`16`$perio$gm$MB, -2L)
+})
