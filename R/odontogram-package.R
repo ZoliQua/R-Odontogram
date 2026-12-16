@@ -16,5 +16,16 @@
 #' See `vignette("introduction", package = "odontogram")` once it exists, and
 #' the engine at <https://github.com/ZoliQua/React-Advanced-Odontogram>.
 #'
+#' @importFrom grid makeContent
 #' @keywords internal
 "_PACKAGE"
+
+.onLoad <- function(libname, pkgname) {
+  # The ggplot2 layer is built here rather than at build time: `ggplot2` is a
+  # suggested dependency, and `ggproto()` cannot be called while byte-compiling
+  # a namespace that may be installed without it.
+  if (requireNamespace("ggplot2", quietly = TRUE)) {
+    assign("GeomOdontogram", make_geom_odontogram(), envir = asNamespace(pkgname))
+  }
+  invisible()
+}

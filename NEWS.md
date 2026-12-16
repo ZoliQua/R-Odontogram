@@ -2,6 +2,52 @@
 
 First development version. Nothing is released yet and no function is stable.
 
+* `plot_chart()` draws a charted mouth as a clinical odontogram: the engine's
+  own measured anatomy, every finding the chart carries, both arches, from the
+  patient's right. `odontogram_grob()` returns the same drawing as a grob, one
+  `gTree` per tooth and one grob per shape, named after the published element
+  so a particular finding can be found and restyled. Nothing about it is this
+  package's invention — the outlines, the placement, the visibility rules and
+  the colours are all read from the vendored contract, so the R chart and the
+  chart the engine draws on screen are the same chart rather than two drawings
+  of the same idea.
+* An **uncharted tooth is drawn, as a sound tooth**. A chart records findings;
+  leaving out the teeth nobody wrote anything about would turn an unexamined
+  mouth into a toothless one.
+* `plot_perio()` draws the periodontal record the way a perio chart is read:
+  one band per aspect of each arch, teeth in silhouette, the CEJ line, a
+  numbered millimetre grid running apically from it, and the gingival margin
+  and pocket-base curves with the attachment loss shaded between them. A site
+  nobody probed leaves a GAP — absence is "not charted", never "measured zero",
+  and a curve drawn through the gap would invent a healthy site at every tooth
+  the examiner skipped.
+* The periodontal grid is scaled to the teeth and says so. The reference
+  anatomy is published without a millimetre scale, so the drawing makes no
+  claim to be life-size: the numbers are the measurement and the teeth are a
+  backdrop.
+* `plot_cohort()` and `cohort_prevalence()` put a population on the arch:
+  how often each tooth position met a condition, over the charts in which it
+  was at risk of meeting it. A measure returns `NA` for a tooth that was not at
+  risk, which keeps it out of both sides of the fraction, and a position nobody
+  put at risk is drawn in its own colour rather than at the pale end of the
+  ramp — "nobody had caries here" and "nobody had a tooth here" are different
+  findings.
+* `geom_odontogram()` and `coord_odontogram()` make the same arches available
+  in a ggplot, mapping one data row per tooth with `fill` on an ordinary scale.
+  `ggplot2` is suggested, not required; every chart this package draws is drawn
+  with `grid` and no system dependency at all.
+* `odontogram_tokens()` publishes the artwork's own themable colours, read back
+  out of the vendored drawings, and `plot_chart(tokens = )` re-colours a chart
+  with them. `perio_colours()` does the same for the periodontal chart's own
+  colours, which are this package's drawing and not the engine's.
+* `tooth_layers()`, `render_convention()` and `render_info()` read the new
+  `spec/render.json`: which parts of a drawing each finding shows. It closes the
+  eighth and last contract gap — `axes.json` carried an `svgLayer` for only 21
+  of 39 activations, and restorations, fillings, substrates, pulp glyphs and
+  the per-surface markers were decided in engine code by naming conventions
+  written down nowhere. It is derived by running the engine's own renderer, and
+  its published rules are held to its published vectors on both sides.
+
 * `tooth_placements()` and `anatomy_transform()` say which drawing goes where:
   the template that draws each FDI tooth and how it has to be turned, over four
   published views. With the geometry, that is everything a chart needs.

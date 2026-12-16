@@ -3,7 +3,7 @@
 The published clinical contract of [React Advanced Odontogram](https://github.com/ZoliQua/React-Advanced-Odontogram),
 as one versioned unit. MIT licensed, the same as the engine.
 
-Built from `react-advanced-odontogram` 2.9.1 (commit `51064c0f305a8a7f1f1a23357dc0ec7adcaf05b5`).
+Built from `react-advanced-odontogram` 2.9.1 (commit `93b774b11b37ce0a7621643d093325525e197c37`).
 
 ## What is in here
 
@@ -15,6 +15,7 @@ Built from `react-advanced-odontogram` 2.9.1 (commit `51064c0f305a8a7f1f1a23357d
 | `dx-diagnoses.json` | The per-tooth diagnosis contract: the ICD-10/SNOMED catalog, the WHO caries refinement, and input/output vectors for the derivation — one per branch. |
 | `geometry/` | The 40 measured tooth templates flattened to polygon rings (41 files incl. `index.json`). Document shape `1.0.0`. |
 | `anatomy.json` | Which template draws each FDI tooth, and how it is oriented — the map `geometry/` deliberately does not carry. Document shape `1.0.0`. |
+| `render.json` | Which parts of a drawing each finding shows: per-finding rules to compose, and complete vectors to check the composition against. Derived by running the engine's own renderer. Document shape `1.0.0`. |
 | `terminology/` | The engine's FHIR R4 CodeSystem and ValueSets (35 files), canonical base `https://github.com/ZoliQua/React-Advanced-Odontogram/fhir`. |
 | `conformance/` | Golden fixtures a second implementation can be held to, in both directions. |
 | `MANIFEST.json` | Every file above with its size and sha256. |

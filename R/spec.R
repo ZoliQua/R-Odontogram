@@ -130,6 +130,12 @@ spec_file <- function(path) {
 #'   objects into data frames. The default, `FALSE`, keeps the document's own
 #'   shape, which is what the clinical files need; the few callers that want a
 #'   rectangle ask for one explicitly.
+#' @param simplify_vector Whether `jsonlite` should collapse JSON arrays of
+#'   scalars into R vectors. The default, `TRUE`, is the convenient reading. It
+#'   is WRONG for any document that distinguishes a one-element array from a
+#'   scalar -- the render contract matches a pattern by containment where it is
+#'   a list and by equality where it is a value, and simplified, the two become
+#'   the same thing and every single-surface finding matches the wrong rule.
 #'
 #' @return The parsed document.
 #'
@@ -139,8 +145,8 @@ spec_file <- function(path) {
 #' length(axes$axes)
 #'
 #' @export
-spec_json <- function(path, simplify_data_frame = FALSE) {
-  key <- paste0(path, "|", isTRUE(simplify_data_frame))
+spec_json <- function(path, simplify_data_frame = FALSE, simplify_vector = TRUE) {
+  key <- paste0(path, "|", isTRUE(simplify_data_frame), "|", isTRUE(simplify_vector))
   if (!is.null(.spec_cache[[key]])) {
     return(.spec_cache[[key]])
   }
@@ -163,7 +169,7 @@ spec_json <- function(path, simplify_data_frame = FALSE) {
   }
   parsed <- jsonlite::fromJSON(
     full,
-    simplifyVector = TRUE,
+    simplifyVector = isTRUE(simplify_vector),
     simplifyDataFrame = isTRUE(simplify_data_frame),
     simplifyMatrix = FALSE
   )
@@ -171,12 +177,6 @@ spec_json <- function(path, simplify_data_frame = FALSE) {
   parsed
 }
 
-#' Why a published spec file is not vendored, or `NULL` if it is
-#'
-#' @param path A path relative to the root of the spec release.
-#' @return The documented reason, or `NULL` when `path` was not deliberately
-#'   omitted (it may still be absent for some other reason).
-#' @noRd
 #' The derived artifact a published path went into, if any
 #'
 #' A path that is neither on disk nor omitted may still be part of the contract:
@@ -208,6 +208,13 @@ spec_derivation_for <- function(path) {
   }
   NULL
 }
+
+#' Why a published spec file is not vendored, or `NULL` if it is
+#'
+#' @param path A path relative to the root of the spec release.
+#' @return The documented reason, or `NULL` when `path` was not deliberately
+#'   omitted (it may still be absent for some other reason).
+#' @noRd
 
 spec_omission_reason <- function(path) {
   omitted <- spec_info()$omitted

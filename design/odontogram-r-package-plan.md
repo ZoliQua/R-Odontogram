@@ -294,6 +294,70 @@ load-bearing for the drawing code):
   and `anatomy_transform()`. The transform convention is published in words
   beside the data, because that is the half of it that cannot be inferred.
 
+### 7.1 What Phase 3 turned out to be — COMPLETE 2026-12-16
+
+All three plot families are implemented, on `grid`, with the ggplot2 adapter.
+`R/paint.R`, `R/plot-chart.R`, `R/plot-perio.R`, `R/plot-cohort.R` and
+`R/geom-odontogram.R`; 130-odd assertions over four test files, mutation-probed.
+
+**The eighth contract gap had to be closed first.** `axes.json` publishes an
+`svgLayer` for only 21 of the 39 activations, and only where the activation is
+a clean id. Restorations, fillings, broken/radix/crownprep substrates, the pulp
+glyphs and the per-surface recurrent-caries and defect markers were decided in
+engine code by naming conventions written down nowhere. Engine `93b774b`
+publishes `spec/render.json`, derived by RUNNING the renderer over probe
+states; `R/render.R` reads it and `tooth_layers()` resolves a record to the ids
+it shows. The drawing code therefore holds no clinical knowledge at all.
+
+What the drawing work established, beyond §7's list:
+
+- **`clearLayers` is load-bearing and not a convenience.** Twenty-odd elements
+  per template ship VISIBLE and must be hidden unless a finding activates them
+  — the implant body, the milk-tooth crown, one layer per restoration material.
+  Falling back to the published `display` for those draws every sound tooth as
+  an implant wearing six crowns at once. The fallback is still needed for ids
+  no rule ever names, which is what makes a contract derived from ONE probe
+  template safe on the other thirty-nine.
+- **Orientation is the one thing a drawing cannot be wrong about, and it is
+  not published.** An SVG counts y downwards; `grid` counts it upwards. The
+  published coordinates go in as they stand and the VIEWPORT is reversed, once,
+  which puts the maxilla's roots above its crowns where they belong. Reversing
+  it in the data instead — or forgetting to — yields a plausible-looking chart
+  of an impossible mouth, and no test of layer resolution catches it. Two tests
+  now pin it, against the artwork's own `bone-base` and published crown width.
+- **The chart's column order is NOT `fdi_teeth()`.** A chart document stores
+  the lower arch from the patient's LEFT; drawn in that order the two arches sit
+  diagonally opposite each other. The arches are each CENTRED rather than
+  aligned column by column, because a lower incisor is not the width of the
+  upper one it occludes with.
+- **There is no published millimetre scale.** No registration point, no
+  `index.json` field, nothing. The perio chart's grid is therefore fitted to the
+  teeth — `mm_max` millimetres reach the mean root apex — and documented as a
+  drawing scale rather than a measurement. Deriving one from a textbook cervical
+  width would have been a clinical constant retyped into R, which is the thing
+  this package does not do.
+- **An SVG root clips to its viewBox, so each tooth is clipped to its own.**
+  Without it the bone-and-gum backdrop, which every template draws wider than
+  its box, paints over its neighbours in whatever order they happen to be drawn.
+- **Stroke widths are published in template units and `grid`'s `lwd` is in
+  1/96 inch**, so the conversion happens in `makeContent()` at draw time. Frozen
+  into the grob it would be right at exactly one figure size.
+- **Gradient fills are flattened to the mean of their stops.** `grid` can draw
+  a real gradient, but only on a device that supports patterns and at the cost
+  of a fill that silently disappears on one that does not. A gradient on a tooth
+  is shading, not information; `tooth_geometry()` still publishes it in full.
+- **`odontogram_tokens()` reads the themable colour table back out of the
+  artwork** rather than restating `tools/toothgen/palette.py`. 69 tokens, each
+  with the default written beside it in the drawings, so a colour the engine
+  changes arrives here by re-vendoring.
+
+**The ggplot2 adapter is a GEOM, not an annotation.** `geom_odontogram()` maps
+a data frame of teeth to the arch — one row is a tooth, `fill` is a scale —
+which is exactly what a cohort heatmap is, so every ggplot2 scale, palette and
+facet works on a dental arch for free. `ggplot2` stays in `Suggests` and the
+`ggproto` object is built in `.onLoad()`, because a suggested package cannot be
+relied on while the namespace is byte-compiled.
+
 ## 8. Phase 4 — statistics and reliability
 
 The methodological layer, entirely absent from `tooth`:

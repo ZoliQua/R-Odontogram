@@ -6,13 +6,14 @@
     "package": "react-advanced-odontogram",
     "version": "2.9.1",
     "repository": "https://github.com/ZoliQua/React-Advanced-Odontogram",
-    "commit": "51064c0f305a8a7f1f1a23357dc0ec7adcaf05b5"
+    "commit": "93b774b11b37ce0a7621643d093325525e197c37"
   },
   "contract": {
     "axisSpecVersion": "1.2.0",
     "payloadVersion": "2.22",
     "geometryVersion": "1.0.0",
     "anatomyVersion": "1.0.0",
+    "renderVersion": "1.0.0",
     "fhirVersion": "4.0.1",
     "fhirCanonical": "https://github.com/ZoliQua/React-Advanced-Odontogram/fhir",
     "localSystem": "https://github.com/ZoliQua/React-Advanced-Odontogram/fhir/CodeSystem/odontogram"
@@ -268,6 +269,11 @@
       "path": "perio-classification-vectors.json",
       "bytes": 196086,
       "sha256": "922ec8a939440c0054250ad1c7cf9c3c36ac01feec062849571885b2f1d8f621"
+    },
+    {
+      "path": "render.json",
+      "bytes": 535402,
+      "sha256": "bc130f14acef345ea877a81d1abbc94a772a43a18fbc1e220c8b8bbff02184a9"
     },
     {
       "path": "terminology/.index.json",

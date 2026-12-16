@@ -151,7 +151,7 @@ engine_tooth_order <- function(teeth) {
 #' Keep only the FDI permanent tooth keys, remembering what was dropped
 #'
 #' @param teeth A tooth map from a chart document, or `NULL`.
-#' @return The map in [engine_tooth_order()], with a `dropped` attribute naming
+#' @return The map in the engine's own tooth order, with a `dropped` attribute naming
 #'   the keys that were removed.
 #' @noRd
 select_fdi_teeth <- function(teeth) {

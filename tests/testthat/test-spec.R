@@ -51,6 +51,9 @@ test_that("it resolves and parses the files it does vendor", {
   expect_identical(
     geometry_info()$geometry_version, spec_info()$contract$geometryVersion
   )
+  expect_identical(
+    render_convention()$spec_version, spec_info()$contract$renderVersion
+  )
   expect_length(axes$axes, spec_info()$counts$axes)
 
   # Cached: the spec is installed package data and cannot change under us.

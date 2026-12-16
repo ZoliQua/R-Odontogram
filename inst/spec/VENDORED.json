@@ -1,17 +1,18 @@
 {
   "vendoredFrom": "odontogram-spec-2.9.1",
-  "vendoredOn": "2026-12-15",
+  "vendoredOn": "2026-12-16",
   "engine": {
     "package": "react-advanced-odontogram",
     "version": "2.9.1",
     "repository": "https://github.com/ZoliQua/React-Advanced-Odontogram",
-    "commit": "51064c0f305a8a7f1f1a23357dc0ec7adcaf05b5"
+    "commit": "93b774b11b37ce0a7621643d093325525e197c37"
   },
   "contract": {
     "axisSpecVersion": "1.2.0",
     "payloadVersion": "2.22",
     "geometryVersion": "1.0.0",
     "anatomyVersion": "1.0.0",
+    "renderVersion": "1.0.0",
     "fhirVersion": "4.0.1",
     "fhirCanonical": "https://github.com/ZoliQua/React-Advanced-Odontogram/fhir",
     "localSystem": "https://github.com/ZoliQua/React-Advanced-Odontogram/fhir/CodeSystem/odontogram"
@@ -23,7 +24,7 @@
     "conformance": 2
   },
   "undigested": ["MANIFEST.json", "README.md"],
-  "vendored": ["LICENSE", "anatomy.json", "axes.json", "conformance/fhir-golden.json", "conformance/roundtrip-golden.json", "dx-diagnoses.json", "payload.schema.json", "perio-classification-vectors.json", "terminology/CodeSystem-odontogram.json", "terminology/ValueSet-odontogram-all.json", "terminology/ValueSet-odontogram-apicalDx.json", "terminology/ValueSet-odontogram-caries.json", "terminology/ValueSet-odontogram-cejVisibility.json", "terminology/ValueSet-odontogram-discoloration.json", "terminology/ValueSet-odontogram-endo.json", "terminology/ValueSet-odontogram-fillingDefect.json", "terminology/ValueSet-odontogram-fillingMaterial.json", "terminology/ValueSet-odontogram-fillingSurfaces.json", "terminology/ValueSet-odontogram-finding-types.json", "terminology/ValueSet-odontogram-gingivalThickness.json", "terminology/ValueSet-odontogram-millerClass.json", "terminology/ValueSet-odontogram-mobility.json", "terminology/ValueSet-odontogram-mods.json", "terminology/ValueSet-odontogram-orthoAppliance.json", "terminology/ValueSet-odontogram-orthoDrift.json", "terminology/ValueSet-odontogram-orthoVertical.json", "terminology/ValueSet-odontogram-periImplant.json", "terminology/ValueSet-odontogram-periapicalType.json", "terminology/ValueSet-odontogram-prosthesis.json", "terminology/ValueSet-odontogram-pulpDx.json", "terminology/ValueSet-odontogram-pulpLatin.json", "terminology/ValueSet-odontogram-radiographicDepth.json", "terminology/ValueSet-odontogram-resorptionType.json", "terminology/ValueSet-odontogram-restorationMaterial.json", "terminology/ValueSet-odontogram-restorationType.json", "terminology/ValueSet-odontogram-rootCaries.json", "terminology/ValueSet-odontogram-rootConcavity.json", "terminology/ValueSet-odontogram-toothSelection.json", "terminology/ValueSet-odontogram-toothSubstrate.json", "terminology/ValueSet-odontogram-wearCervical.json", "terminology/ValueSet-odontogram-wearEdge.json", "terminology/package.json"],
+  "vendored": ["LICENSE", "anatomy.json", "axes.json", "conformance/fhir-golden.json", "conformance/roundtrip-golden.json", "dx-diagnoses.json", "payload.schema.json", "perio-classification-vectors.json", "render.json", "terminology/CodeSystem-odontogram.json", "terminology/ValueSet-odontogram-all.json", "terminology/ValueSet-odontogram-apicalDx.json", "terminology/ValueSet-odontogram-caries.json", "terminology/ValueSet-odontogram-cejVisibility.json", "terminology/ValueSet-odontogram-discoloration.json", "terminology/ValueSet-odontogram-endo.json", "terminology/ValueSet-odontogram-fillingDefect.json", "terminology/ValueSet-odontogram-fillingMaterial.json", "terminology/ValueSet-odontogram-fillingSurfaces.json", "terminology/ValueSet-odontogram-finding-types.json", "terminology/ValueSet-odontogram-gingivalThickness.json", "terminology/ValueSet-odontogram-millerClass.json", "terminology/ValueSet-odontogram-mobility.json", "terminology/ValueSet-odontogram-mods.json", "terminology/ValueSet-odontogram-orthoAppliance.json", "terminology/ValueSet-odontogram-orthoDrift.json", "terminology/ValueSet-odontogram-orthoVertical.json", "terminology/ValueSet-odontogram-periImplant.json", "terminology/ValueSet-odontogram-periapicalType.json", "terminology/ValueSet-odontogram-prosthesis.json", "terminology/ValueSet-odontogram-pulpDx.json", "terminology/ValueSet-odontogram-pulpLatin.json", "terminology/ValueSet-odontogram-radiographicDepth.json", "terminology/ValueSet-odontogram-resorptionType.json", "terminology/ValueSet-odontogram-restorationMaterial.json", "terminology/ValueSet-odontogram-restorationType.json", "terminology/ValueSet-odontogram-rootCaries.json", "terminology/ValueSet-odontogram-rootConcavity.json", "terminology/ValueSet-odontogram-toothSelection.json", "terminology/ValueSet-odontogram-toothSubstrate.json", "terminology/ValueSet-odontogram-wearCervical.json", "terminology/ValueSet-odontogram-wearEdge.json", "terminology/package.json"],
   "derived": [
     {
       "file": "geometry.rds",

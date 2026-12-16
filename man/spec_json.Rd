@@ -4,7 +4,7 @@
 \alias{spec_json}
 \title{Read a JSON file from the vendored specification}
 \usage{
-spec_json(path, simplify_data_frame = FALSE)
+spec_json(path, simplify_data_frame = FALSE, simplify_vector = TRUE)
 }
 \arguments{
 \item{path}{A path relative to the root of the spec release, as in
@@ -14,6 +14,13 @@ spec_json(path, simplify_data_frame = FALSE)
 objects into data frames. The default, \code{FALSE}, keeps the document's own
 shape, which is what the clinical files need; the few callers that want a
 rectangle ask for one explicitly.}
+
+\item{simplify_vector}{Whether \code{jsonlite} should collapse JSON arrays of
+scalars into R vectors. The default, \code{TRUE}, is the convenient reading. It
+is WRONG for any document that distinguishes a one-element array from a
+scalar -- the render contract matches a pattern by containment where it is
+a list and by equality where it is a value, and simplified, the two become
+the same thing and every single-surface finding matches the wrong rule.}
 }
 \value{
 The parsed document.
