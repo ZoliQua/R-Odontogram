@@ -339,7 +339,7 @@ PERIO_INDEX_SURFACES <- c("mesial", "distal", "buccal", "lingual")
 #' @param record The tooth's record.
 #' @param id An index id.
 #' @param graded Whether the index is graded (1-3) or a presence set.
-#' @return A named numeric vector over [PERIO_INDEX_SURFACES], `NA` where the
+#' @return A named numeric vector over `PERIO_INDEX_SURFACES`, `NA` where the
 #'   surface was not charted. `NA` rather than 0 throughout: absence is "not
 #'   charted", which is the whole convention the payload is written in.
 #' @noRd
@@ -369,7 +369,7 @@ perio_index_scores <- function(record, id, graded) {
 #'
 #' @param teeth The arch's FDI numbers.
 #' @param records The chart's tooth records.
-#' @return The rows of [PERIO_INDEX_ROWS] worth drawing.
+#' @return The rows of `PERIO_INDEX_ROWS` worth drawing.
 #' @noRd
 perio_index_rows <- function(teeth, records) {
   has_implant <- any(vapply(teeth, function(tooth) {
@@ -394,7 +394,7 @@ perio_index_rows <- function(teeth, records) {
 #' numbers, and one row per whole-tooth index. Each tooth's score is an
 #' anatomical tile -- a square split on its diagonals, buccal on top, lingual
 #' below, mesial and distal to the sides, mesial always pointing at the midline
-#' (see [mesial_on_left()]) so the tile reads the same way round in all four
+#' (see `mesial_on_left()`) so the tile reads the same way round in all four
 #' quadrants.
 #'
 #' @param row The arch's row layout.

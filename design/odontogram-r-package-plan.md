@@ -423,6 +423,67 @@ The methodological layer, entirely absent from `tooth`:
 - Zero-inflation awareness for DMFT — the canonical count-data trap in caries
   epidemiology.
 
+### 8.1 Examiner calibration — DONE 2026-12-16
+
+`R/agreement.R` and `R/calibrate.R`. The statistics are `cohen_kappa()`,
+`weighted_kappa()`, `fleiss_kappa()`, `icc()` (all six Shrout & Fleiss forms)
+and `bland_altman()`; `calibrate_examiners()` is the layer that takes the
+scores off charts. `DESCRIPTION` had promised "examiner-reliability
+statistics" since the first commit, so this was a debt rather than a feature.
+
+**What the contract decides, and what it refuses to.** Three separate
+questions, three different answers, all read from `axes.json` at run time:
+
+| Question | Published? | Consequence |
+|---|---|---|
+| What values may an axis take? | **Yes**, as a closed set per axis | `levels` can default from the contract for a nominal kappa |
+| Are those values *ordered*? | **No.** `kind` is `enum`/`set`/`boolean`/`restoration`; `values` is a list in presentation order, which `restorationMaterial` has as much as `mobility` | `weighted_kappa()` has no `levels` default and will not guess |
+| What does an empty field mean? | **Yes for ungated axes** (`skipValue`), **explicitly not for gated ones** (`gatingNote`: absence "may mean either 'not charted' or 'did not apply' — never assume the former") | drives which observations are comparable at all |
+
+**The gated-axis rule, refined once during implementation.** The first version
+dropped every tooth either examiner left silent, which threw away exactly the
+disagreements calibration exists to find. The rule that shipped: if ANY
+examiner charted the axis on a tooth, the field demonstrably applied to that
+tooth, so the examiners who wrote nothing scored it at the skip value; only a
+tooth NO examiner charted is unreadable. The residual assumption — that the
+gate does not differ between two examiners' records of the same position — is
+documented, and the answer to it is to calibrate `toothSelection` first.
+
+Reading those silences as agreement instead is not a rounding error: on the
+suite's own data it turns kappa 0.00 into 0.72, a verdict of "substantial
+agreement" assembled from 27 teeth nobody examined.
+
+**Two defects found by probing claims rather than by testing code.**
+
+1. The `weighted_kappa()` refusal **leaked through `calibrate_examiners()`**,
+   which defaulted `levels` from the contract before the refusal could fire —
+   the guard was bypassed by the layer that most needed it. Caught by a test
+   written to assert the refusal survives the wrapper.
+2. The **kappa standard errors were all wrong by a factor of `1 / (1 - pe)`** —
+   the Fleiss, Cohen & Everitt variance written in its kappa form with
+   observed-agreement terms, which needs a `(1 - pe)^4` divisor. A wrong
+   variance never moves an estimate and no test about an estimate can see it;
+   it just widens every interval, plausibly. Found by checking the analytic
+   standard errors against a bootstrap, which is now a test.
+
+Three structural claims are mutation-probed in each file, and every mutation is
+caught by the test named for the property it breaks.
+
+**One documented claim turned out to be false and was corrected rather than
+kept.** The docs had said a weighted kappa computed on a scale cut down to the
+observed grades is not comparable with anyone else's. Grades dropped from the
+*ends* change nothing at all — the linear and quadratic weights scale
+uniformly, so the ratio is identical, exactly. What does change it is a grade
+missing from the *middle*, which is the common case in a small calibration
+sample and inflates the result.
+
+### 8.2 Still open in Phase 4
+
+- Clustered data: `odontogram_model()` formula/nesting helpers for
+  `lme4`/`geepack` as `Suggests`.
+- Cohort summaries with exact binomial CIs for prevalence.
+- Zero-inflation awareness for DMFT.
+
 ## 9. Phase 5 — publication
 
 - Four vignettes (§3), `pkgdown` site, `NEWS.md`, `CITATION.cff` (the engine

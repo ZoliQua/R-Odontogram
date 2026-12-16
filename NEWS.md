@@ -2,6 +2,31 @@
 
 First development version. Nothing is released yet and no function is stable.
 
+* **Examiner calibration**, which WHO survey methodology requires before a
+  survey and repeats during it. `cohen_kappa()` and `weighted_kappa()` for two
+  examiners, `fleiss_kappa()` for more, `icc()` for a measurement in
+  millimetres in all six Shrout & Fleiss forms, and `bland_altman()` for the
+  limits of agreement. `DESCRIPTION` has promised these since the first commit
+  and they were not there.
+* `weighted_kappa()` **will not guess which axes are graded**, and takes the
+  ordered scale as an argument with no default. `axes.json` publishes each
+  axis's values in a fixed order, but that is the engine's presentation order
+  and it exists just as much for `restorationMaterial`, which is nominal, as
+  for `mobility`, which is graded; nothing in the contract separates them.
+  Weighting a nominal axis by its list position turns a vocabulary into a
+  ruler. `calibrate_examiners()` enforces the same refusal rather than quietly
+  passing the presentation order down.
+* `calibrate_examiners()` pairs examiners' charts tooth by tooth, and reads
+  from the contract what an empty field means. On an axis that always applies,
+  silence is the published `skipValue` -- `mobility` absent is `none` -- so the
+  teeth both examiners found healthy are counted. On one of the eighteen
+  **gated** axes the contract says absence may mean "not charted" or "did not
+  apply" and refuses to distinguish them, so a tooth NO examiner charted is
+  dropped and counted in `dropped`, while a tooth somebody charted is scored
+  for everyone -- one examiner finding calculus where another found none is a
+  real disagreement, not a missing observation. Reading those silences as
+  agreement instead turns no evidence of agreement into kappa 0.72 on the
+  package's own test data.
 * `plot_chart()` draws a charted mouth as a clinical odontogram: the engine's
   own measured anatomy, every finding the chart carries, both arches, from the
   patient's right. `odontogram_grob()` returns the same drawing as a grob, one
