@@ -4,7 +4,12 @@
 \alias{cohort_prevalence}
 \title{How often each tooth meets a condition across a cohort}
 \usage{
-cohort_prevalence(charts, measure = "decayed", view = c("front", "occlusal"))
+cohort_prevalence(
+  charts,
+  measure = "decayed",
+  view = c("front", "occlusal"),
+  conf_level = 0.95
+)
 }
 \arguments{
 \item{charts}{A list of \code{odontogram_chart} objects, from
@@ -15,11 +20,15 @@ cohort_prevalence(charts, measure = "decayed", view = c("front", "occlusal"))
 record and returning \code{TRUE}, \code{FALSE} or \code{NA} for "not at risk".}
 
 \item{view}{\code{"front"} or \code{"occlusal"}; decides which positions are reported.}
+
+\item{conf_level}{The confidence level for the interval on each position's
+prevalence.}
 }
 \value{
 A data frame with one row per tooth position: \code{tooth}, \code{n} (the
-charts that contributed), \code{k} (how many met the condition) and
-\code{prevalence} (\code{k / n}, \code{NA} when \code{n} is zero).
+charts that contributed), \code{k} (how many met the condition), \code{prevalence}
+(\code{k / n}, \code{NA} when \code{n} is zero) and \code{conf_low}/\code{conf_high}, the exact
+interval around it.
 }
 \description{
 Reduces many charts to one number per tooth position: the proportion of the
@@ -35,6 +44,26 @@ positions examined", and the two diverge sharply in an older cohort. The \code{n
 column is reported for exactly this reason: a position with three
 contributing charts and a position with three hundred must not look alike.
 }
+\section{The interval is the exact one, and that is not pedantry}{
+
+Each position gets one observation per chart, so within a position the
+observations really are independent and a binomial interval is exactly
+right -- the clustering of teeth inside mouths does not bite here, because
+no mouth contributes twice to the same row.
+
+What does bite is the usual approximation. A Wald interval,
+\verb{p +/- 1.96 * sqrt(p(1 - p) / n)}, has \strong{zero width} at \code{p = 0} and at
+\code{p = 1}, and a tooth position on which nobody had decay is the single
+commonest result in a caries survey. It would report a prevalence of 0 with
+no uncertainty from forty patients, which is a stronger claim than forty
+patients can support. The exact (Clopper-Pearson) interval reported here
+gives 0 to 0.088 for 0 of 40.
+
+Thirty-two positions means thirty-two intervals, so about one or two will
+exclude the truth at 95\% by construction. They are intervals for reading a
+position, not for picking the worst one out of the arch and testing it.
+}
+
 \examples{
 charts <- list(
   odontogram_chart(list(version = "2.22", globals = list(),

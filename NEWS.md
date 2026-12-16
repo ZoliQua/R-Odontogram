@@ -2,6 +2,34 @@
 
 First development version. Nothing is released yet and no function is stable.
 
+* `cohort_prevalence()` now reports an **exact (Clopper-Pearson) interval**
+  around each position's prevalence. Within a tooth position every patient
+  contributes exactly one observation, so a binomial interval is exactly right
+  there -- but the usual Wald approximation has **zero width** at `p = 0`, and a
+  position nobody had decay on is the commonest single result in a caries
+  survey. It would report a prevalence of 0 with no uncertainty from forty
+  patients; the exact interval gives 0 to 0.088.
+* `dmft_distribution()` reports the shape of a population's caries experience:
+  the distribution itself, the mean with its interval, the variance-to-mean
+  ratio, the observed zeros against the number a Poisson of the same mean
+  implies, and van den Broek's (1995) score test.
+* That test is **not named for zero inflation, because it does not test for
+  it.** On purely overdispersed counts with no structural zeros at all -- a
+  negative binomial -- it rejects essentially always, since a long tail
+  produces excess zeros by itself; the package's own tests demonstrate this.
+  Read a rejection as "a Poisson does not describe this" and use `dispersion`
+  to choose: near 1 with excess zeros is a genuine caries-free subpopulation
+  and wants a zero-inflated model, well above 1 wants a negative binomial
+  first.
+* `odontogram_model()` builds the data frame and the formula for comparing
+  groups below mouth level, with the clustering already in it. One mouth gives
+  up to 192 probing sites and they agree with each other, so counting them as
+  192 independent observations multiplies the effective sample size by the
+  sites per mouth and shrinks every standard error accordingly -- the commonest
+  statistical error in the dental literature. A GEE clusters on the mouth; a
+  mixed model nests teeth inside it below tooth level. `lme4` and `geepack` are
+  `Suggests`: the frame and the formula are built without either, and
+  `call_text` is the exact call to run.
 * **Examiner calibration**, which WHO survey methodology requires before a
   survey and repeats during it. `cohen_kappa()` and `weighted_kappa()` for two
   examiners, `fleiss_kappa()` for more, `icc()` for a measurement in

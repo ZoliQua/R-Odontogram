@@ -477,12 +477,52 @@ uniformly, so the ratio is identical, exactly. What does change it is a grade
 missing from the *middle*, which is the common case in a small calibration
 sample and inflates the result.
 
-### 8.2 Still open in Phase 4
+### 8.2 Cohort statistics and clustering — DONE 2026-12-16
 
-- Clustered data: `odontogram_model()` formula/nesting helpers for
-  `lme4`/`geepack` as `Suggests`.
-- Cohort summaries with exact binomial CIs for prevalence.
-- Zero-inflation awareness for DMFT.
+`R/cohort-stats.R` and `R/model.R`, closing the remaining three bullets.
+
+**Prevalence.** `cohort_prevalence()` gained an exact (Clopper-Pearson)
+interval. The clustering argument does NOT bite within a position — each
+patient contributes one observation to one row, so the binomial model is
+exactly right there. What bites is the approximation: a Wald interval has zero
+width at `p = 0`, and a position nobody had decay on is the commonest single
+result in a caries survey.
+
+**Zero inflation — the plan's own framing was too generous.** §8 called
+zero-inflation "the canonical count-data trap", and it is, but the trap is one
+level deeper than that: the standard score test for it (van den Broek 1995)
+rejects on purely overdispersed negative-binomial counts with no structural
+zeros whatsoever, at a rate of 0.994 to 1.000 in this package's own
+simulations. A function named `zero_inflation_test()` reporting "zero
+inflation detected" would therefore mislead every user who ran it. So
+`dmft_distribution()` reports the test as a test of the POISSON assumption and
+pairs it with `dispersion`, which is what separates a caries-free
+subpopulation (dispersion near 1) from a long tail (dispersion well above 1).
+The score test's nominal 5% size was verified by simulation across mu in
+{0.5, 1.5, 3} and n in {50, 200, 1000} before anything was built on it.
+
+**Clustering.** `odontogram_model()` assembles the long frame and the formula
+and does not fit anything by itself: `lme4` and `geepack` are `Suggests`, and
+`call_text` carries the exact call. A GEE clusters on the mouth; a mixed model
+nests teeth inside the mouth below tooth level. A tooth charted at an axis's
+skip value is an observation here too, for the same reason as in §8.1 — the
+first implementation dropped them and a mouth charted as entirely healthy
+contributed nothing.
+
+**Not verified, and said so rather than implied:** `lme4` and `geepack` are not
+installed in the development environment, so no fit has ever been executed. The
+tests cover the frame, the formula, the nesting, the `lmer`-versus-`glmer`
+routing and the refusal when the package is absent. They do not cover a fitted
+model.
+
+Four mutations probed; each caught by the test named for the property it
+breaks. The score-test variance mutation was caught by the size simulation and
+by nothing else — the same lesson as §8.1's standard errors: a wrong variance
+is invisible to every test about an estimate.
+
+### 8.3 Still open in Phase 4
+
+Nothing. Phase 4 is complete; Phase 5 (§9) is next.
 
 ## 9. Phase 5 — publication
 

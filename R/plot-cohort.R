@@ -85,10 +85,31 @@ tooth_is_present <- function(record) {
 #'   `"missing"`, `"filled"` or `"treated"` -- or a function taking one tooth
 #'   record and returning `TRUE`, `FALSE` or `NA` for "not at risk".
 #' @param view `"front"` or `"occlusal"`; decides which positions are reported.
+#' @param conf_level The confidence level for the interval on each position's
+#'   prevalence.
 #'
 #' @return A data frame with one row per tooth position: `tooth`, `n` (the
-#'   charts that contributed), `k` (how many met the condition) and
-#'   `prevalence` (`k / n`, `NA` when `n` is zero).
+#'   charts that contributed), `k` (how many met the condition), `prevalence`
+#'   (`k / n`, `NA` when `n` is zero) and `conf_low`/`conf_high`, the exact
+#'   interval around it.
+#'
+#' @section The interval is the exact one, and that is not pedantry:
+#' Each position gets one observation per chart, so within a position the
+#' observations really are independent and a binomial interval is exactly
+#' right -- the clustering of teeth inside mouths does not bite here, because
+#' no mouth contributes twice to the same row.
+#'
+#' What does bite is the usual approximation. A Wald interval,
+#' `p +/- 1.96 * sqrt(p(1 - p) / n)`, has **zero width** at `p = 0` and at
+#' `p = 1`, and a tooth position on which nobody had decay is the single
+#' commonest result in a caries survey. It would report a prevalence of 0 with
+#' no uncertainty from forty patients, which is a stronger claim than forty
+#' patients can support. The exact (Clopper-Pearson) interval reported here
+#' gives 0 to 0.088 for 0 of 40.
+#'
+#' Thirty-two positions means thirty-two intervals, so about one or two will
+#' exclude the truth at 95% by construction. They are intervals for reading a
+#' position, not for picking the worst one out of the arch and testing it.
 #'
 #' @examples
 #' charts <- list(
@@ -102,8 +123,13 @@ tooth_is_present <- function(record) {
 #'
 #' @seealso [plot_cohort()], which draws this on the arch.
 #' @export
-cohort_prevalence <- function(charts, measure = "decayed", view = c("front", "occlusal")) {
+cohort_prevalence <- function(charts, measure = "decayed", view = c("front", "occlusal"),
+                              conf_level = 0.95) {
   view <- match.arg(view)
+  if (!is.numeric(conf_level) || length(conf_level) != 1L ||
+      is.na(conf_level) || conf_level <= 0 || conf_level >= 1) {
+    stop("`conf_level` must be a single number strictly between 0 and 1.", call. = FALSE)
+  }
   if (!is.list(charts) || length(charts) == 0L) {
     stop("`charts` must be a non-empty list of `odontogram_chart` objects.", call. = FALSE)
   }
@@ -148,9 +174,11 @@ cohort_prevalence <- function(charts, measure = "decayed", view = c("front", "oc
     }, logical(1L))
     n <- sum(!is.na(values))
     k <- sum(values, na.rm = TRUE)
+    interval <- exact_binomial_ci(k, n, conf_level)
     data.frame(
       tooth = tooth, n = n, k = k,
       prevalence = if (n == 0L) NA_real_ else k / n,
+      conf_low = interval[[1L]], conf_high = interval[[2L]],
       row.names = NULL, stringsAsFactors = FALSE
     )
   })
