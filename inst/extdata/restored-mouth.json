@@ -1,0 +1,149 @@
+{
+  "version": "2.22",
+  "globals": {},
+  "teeth": {
+    "18": {
+      "toothSelection": "no-tooth-after-extraction"
+    },
+    "17": {
+      "fillingMaterial": "amalgam",
+      "fillingSurfaces": [
+        "occlusal",
+        "mesial"
+      ],
+      "fillingSurfaceMaterials": {
+        "occlusal": "amalgam",
+        "mesial": "amalgam"
+      }
+    },
+    "16": {
+      "caries": [
+        "caries-occlusal"
+      ],
+      "cariesSeverity": {
+        "occlusal": 4
+      },
+      "fillingMaterial": "amalgam",
+      "fillingSurfaces": [
+        "distal"
+      ],
+      "fillingSurfaceMaterials": {
+        "distal": "amalgam"
+      }
+    },
+    "15": {
+      "endo": "endo-filling",
+      "restorationType": "crown",
+      "restorationMaterial": "metal-ceramic"
+    },
+    "14": {
+      "fillingMaterial": "composite",
+      "fillingSurfaces": [
+        "occlusal"
+      ],
+      "fillingSurfaceMaterials": {
+        "occlusal": "composite"
+      }
+    },
+    "13": [],
+    "12": {
+      "fillingMaterial": "composite",
+      "fillingSurfaces": [
+        "mesial"
+      ],
+      "fillingSurfaceMaterials": {
+        "mesial": "composite"
+      }
+    },
+    "11": [],
+    "21": [],
+    "22": [],
+    "23": [],
+    "24": {
+      "fillingMaterial": "composite",
+      "fillingSurfaces": [
+        "occlusal"
+      ],
+      "fillingSurfaceMaterials": {
+        "occlusal": "composite"
+      }
+    },
+    "25": [],
+    "26": {
+      "caries": [
+        "caries-occlusal",
+        "caries-buccal"
+      ],
+      "cariesSeverity": {
+        "occlusal": 5,
+        "buccal": 3
+      }
+    },
+    "27": {
+      "fillingMaterial": "amalgam",
+      "fillingSurfaces": [
+        "occlusal"
+      ],
+      "fillingSurfaceMaterials": {
+        "occlusal": "amalgam"
+      }
+    },
+    "28": {
+      "toothSelection": "no-tooth-after-extraction"
+    },
+    "38": {
+      "toothSelection": "no-tooth-after-extraction"
+    },
+    "37": {
+      "fillingMaterial": "amalgam",
+      "fillingSurfaces": [
+        "occlusal"
+      ],
+      "fillingSurfaceMaterials": {
+        "occlusal": "amalgam"
+      }
+    },
+    "36": {
+      "endo": "endo-filling",
+      "restorationType": "crown",
+      "restorationMaterial": "zircon"
+    },
+    "35": [],
+    "34": [],
+    "33": [],
+    "32": [],
+    "31": [],
+    "41": [],
+    "42": [],
+    "43": [],
+    "44": [],
+    "45": {
+      "fillingMaterial": "gic",
+      "fillingSurfaces": [
+        "occlusal"
+      ],
+      "fillingSurfaceMaterials": {
+        "occlusal": "gic"
+      }
+    },
+    "46": {
+      "caries": [
+        "caries-mesial"
+      ],
+      "cariesSeverity": {
+        "mesial": 4
+      },
+      "fillingMaterial": "amalgam",
+      "fillingSurfaces": [
+        "occlusal"
+      ],
+      "fillingSurfaceMaterials": {
+        "occlusal": "amalgam"
+      }
+    },
+    "47": [],
+    "48": {
+      "toothSelection": "no-tooth-after-extraction"
+    }
+  }
+}

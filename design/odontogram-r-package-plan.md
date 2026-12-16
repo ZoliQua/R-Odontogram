@@ -526,6 +526,46 @@ Nothing. Phase 4 is complete; Phase 5 (§9) is next.
 
 ## 9. Phase 5 — publication
 
+### 9.1 Vignettes and example data — DONE 2026-12-16
+
+Four vignettes, `inst/extdata/`, `data-raw/make-extdata.R`, `_pkgdown.yml`.
+`R CMD check --as-cran` rebuilds all four vignettes: OK.
+
+Three decisions worth keeping:
+
+- **The conformance fixtures are not example data.** They are deliberately
+  synthetic probes — `mixed` carries fourteen teeth with exactly one axis each
+  plus an invalid FDI key `"50"`, which exists to exercise the ignore-this-key
+  rule. Only `perio-staged` is a usable example, and the periodontal vignette
+  uses it precisely because it is engine output: a periodontal record composed
+  by hand can stage differently from anything real software would write.
+- **The composed example is schema-validated before it is written.** The
+  generator's first run failed on nine teeth, which is the point of validating:
+  `fillingMaterial` is a per-tooth string, the surfaces live in
+  `fillingSurfaces`, and the schema requires that array to be exactly the key
+  set of `fillingSurfaceMaterials`. A plausible-looking nested object would
+  have shipped as the package's headline example.
+- **The FHIR example is generated, never hand-written**, and round-tripped
+  back with a site-level identity assertion. A hand-written bundle drifts from
+  the writer the moment either changes.
+
+### 9.2 Still open in Phase 5
+
+- **GitHub Pages is not enabled on the repository** (`has_pages: false`), so the
+  pkgdown site has no home yet. The workflow is written and the `url:` is in
+  `_pkgdown.yml`, but the `URL:` field in DESCRIPTION was reverted and the
+  workflow held back: advertising `https://zoliqua.github.io/odontogram/` while
+  it 404s is a self-inflicted `R CMD check` NOTE, and a deploy job on a
+  Pages-less repository fails on every push. Both land together once Pages is
+  enabled — that is a repository setting, and publishing a public site is the
+  maintainer's call.
+- `CITATION.cff`, the JOSS paper, Zenodo archiving, CRAN submission.
+- The remaining `R CMD check` NOTE is "New submission" plus "Version contains
+  large components", both expected for an unreleased `0.0.0.9000`.
+
+### 9.3 Original scope
+
+
 - Four vignettes (§3), `pkgdown` site, `NEWS.md`, `CITATION.cff` (the engine
   already maintains one).
 - CRAN submission: the usual two to three rounds. `R CMD check --as-cran` with

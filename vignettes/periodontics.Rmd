@@ -1,0 +1,172 @@
+---
+title: "The periodontal record"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{The periodontal record}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 9, fig.height = 6)
+library(odontogram)
+```
+
+A periodontal examination is six measurements per tooth, not one. This vignette
+is about the site level: what the chart records there, what has to be derived
+from it, and what the 2017 World Workshop classification makes of the result.
+
+```{r read}
+chart <- read_odontogram(
+  system.file("extdata", "periodontal-record.json", package = "odontogram")
+)
+chart
+```
+
+This record is the engine's own conformance fixture, not a composed example:
+it is output the engine actually produced, which matters here because a
+periodontal record composed by hand can easily stage differently from anything
+real software would write.
+
+## The site level
+
+```{r sites}
+sites <- odontogram_table(chart, "site", complete = FALSE)
+head(sites[!is.na(sites$pd), c("tooth", "site", "aspect", "pd", "gm", "cal", "bop")], 8)
+```
+
+Two columns there are derived rather than recorded.
+
+**`cal`, the clinical attachment level**, is the measurement periodontics
+actually reasons about, and no one records it directly. It is the pocket depth
+plus the distance from the gingival margin to the cement-enamel junction, and
+its sign convention is the thing to get right: recession adds to attachment
+loss, overgrowth subtracts from it. A 4 mm pocket on a tooth with 2 mm of
+recession has lost 6 mm of attachment; the same pocket under 2 mm of swollen
+gingiva has lost 2 mm. Reporting pocket depth where attachment level is meant
+understates the second case and overstates the first.
+
+**`interdental`** marks the four approximal sites. The 2017 staging rules are
+written in terms of interdental attachment loss specifically, because a buccal
+recession from toothbrushing is not periodontitis.
+
+### An unprobed site is not a healthy site
+
+```{r absence}
+all_sites <- odontogram_table(chart, "site", complete = TRUE)
+c(
+  sites_in_mouth = nrow(all_sites),
+  probed = sum(!is.na(all_sites$pd)),
+  never_probed = sum(is.na(all_sites$pd))
+)
+```
+
+A site absent from the record was not probed. It is not a pocket depth of
+zero, and a mean taken over all 192 positions rather than over the probed ones
+reports a healthier mouth than was examined. Every index in this package takes
+its denominator from what was measured and reports that denominator back.
+
+## Bleeding, plaque and the whole-mouth indices
+
+```{r indices}
+bop_percent(chart)
+plaque_control_record(chart)
+```
+
+`plaque_control_record()` and `plaque_index()` answer different questions --
+presence against a graded amount -- and neither reduces to one number alone.
+The record above has no plaque charted anywhere, so the percentage is 0 out of
+128 available surfaces: the denominator is reported precisely because a 0 here
+means "nothing was recorded", and a mouth nobody scored for plaque looks
+identical to a spotless one. The chart stores a grade of 0 by not storing it,
+which is why the two cannot be separated.
+
+## The 2017 classification
+
+```{r classification}
+case <- perio_classification(chart)
+case[c("diagnosis", "stage", "grade", "extent")]
+```
+
+Stage III, grade C, molar-incisor distribution. Three things about this result
+are worth more than the four words:
+
+```{r derivation}
+# What the data say, before any clinician override is applied.
+case$derived
+
+# Which of the four a clinician overrode. None, here.
+case$overridden
+
+# Why the grade came out as it did: the fastest of the three grade routes wins.
+case$buckets
+```
+
+The grade is the clearest example of why the derivation is reported and not
+just the answer. Grade is meant to express the rate of progression, and in the
+absence of historical radiographs it is assigned from risk factors instead --
+smoking and glycaemic control. Here both independently push the case to grade
+C, and the case block carries the smoking and HbA1c values that did it.
+
+```{r cdc}
+# The CDC/AAP definition, for comparability with the surveillance literature,
+# which does not use the 2017 stages.
+cdc_aap_case(chart)
+```
+
+Running both is not redundant. They disagree by design -- CDC/AAP is a
+surveillance case definition tuned for population prevalence, 2017 is a
+clinical staging system -- and a study that cites one should not quietly be
+compared with a study that cites the other.
+
+## Recession, furcation and implants
+
+This record carries none of the three, which is worth showing rather than
+hiding: each returns a frame with no rows.
+
+```{r other}
+nrow(recession_classes(chart))
+nrow(furcation_involvement(chart))
+nrow(peri_implant_status(chart))
+```
+
+**No rows means nothing was charted, not that nothing is wrong.** The
+distinction is the same one as the unprobed site above, and it is the reason
+these return a frame per finding rather than a count per mouth: a count of
+zero would be indistinguishable from a count nobody took. Peri-implant disease
+in particular has its own case definitions and its own indices -- a bleeding
+index around an implant is not the same measurement as around a tooth -- so
+`peri_implant_status()` reports only the positions that actually are implants.
+
+## Drawing it
+
+```{r perio-plot, fig.alt = "A periodontal chart: for each arch the buccal aspect above and the lingual below, both facing a central band carrying the tooth numbers."}
+plot_perio(chart)
+```
+
+The layout follows the engine's: per arch, the buccal aspect above and the
+lingual below, both facing a central index band. The orientation follows the
+**aspect**, not the arch, so it is the same way round in the upper and the
+lower -- a chart drawn the other way up measures pockets into the crown, which
+is a plausible-looking chart of an impossible mouth.
+
+## What is not here: PISA
+
+The package does not compute the Periodontal Inflamed Surface Area (Nesse et
+al. 2008), and the reason is worth stating since the inputs are all present
+above. PISA converts attachment loss into a surface area in square
+millimetres, and that conversion is **tooth-specific** -- a lower incisor's
+root circumference is not a first molar's. Those per-tooth constants are
+published data, not arithmetic: they cannot be derived from the engine's
+anatomy, and inventing them would put a number in square millimetres in front
+of a clinician who would read it as a measurement.
+
+This is the same policy as the graded wear indices in
+`tooth_wear_distribution()`: where the data or the constants are not available,
+the index is absent rather than approximated.
+
+## See also
+
+* `vignette("cohort-analysis")` -- many mouths, and why a site-level comparison
+  needs the clustering modelled.
+* `vignette("interop-fhir")` -- this record as a FHIR R4 bundle.

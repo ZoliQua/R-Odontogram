@@ -15,3 +15,4 @@
 ^CITATION\.cff$
 ^\.DS_Store$
 ^tools$
+^data-raw$

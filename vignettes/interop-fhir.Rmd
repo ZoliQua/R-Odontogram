@@ -1,0 +1,155 @@
+---
+title: "The same chart as FHIR"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{The same chart as FHIR}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(odontogram)
+```
+
+A dental chart only has research value if it leaves the software that recorded
+it. This package reads and writes the engine's own JSON, and it reads and writes
+the same chart as an HL7 FHIR R4 bundle -- which is the format a hospital
+information system will actually accept.
+
+```{r versions}
+info <- spec_info()
+c(fhir = info$contract$fhirVersion, payload = info$contract$payloadVersion)
+```
+
+## Reading a bundle
+
+```{r read}
+bundle_path <- system.file(
+  "extdata", "periodontal-record-fhir.json", package = "odontogram"
+)
+from_fhir <- read_fhir(bundle_path)
+from_fhir
+```
+
+That bundle was written by this package from the engine payload shipped beside
+it, which is the only honest way to ship an example bundle: one written by hand
+would drift from the writer the moment either changed.
+
+## The round trip
+
+```{r roundtrip}
+from_json <- read_odontogram(
+  system.file("extdata", "periodontal-record.json", package = "odontogram")
+)
+
+json_sites <- odontogram_table(from_json, "site", complete = FALSE)
+fhir_sites <- odontogram_table(from_fhir, "site", complete = FALSE)
+
+identical(
+  json_sites[, c("tooth", "site", "pd", "gm", "cal", "bop")],
+  fhir_sites[, c("tooth", "site", "pd", "gm", "cal", "bop")]
+)
+```
+
+The site-level readings survive the trip exactly. So does the classification,
+which matters more, because staging is where a lost measurement would show up
+as a changed diagnosis rather than as a missing number:
+
+```{r classification}
+identical(
+  perio_classification(from_json)[c("diagnosis", "stage", "grade", "extent")],
+  perio_classification(from_fhir)[c("diagnosis", "stage", "grade", "extent")]
+)
+```
+
+## Writing one
+
+```{r write}
+out <- tempfile(fileext = ".json")
+write_fhir(from_json, out)
+
+bundle <- jsonlite::fromJSON(out, simplifyVector = FALSE)
+c(resourceType = bundle$resourceType,
+  type = bundle$type,
+  entries = length(bundle$entry))
+```
+
+```{r resources}
+types <- vapply(bundle$entry, function(e) e$resource$resourceType, character(1))
+sort(table(types), decreasing = TRUE)
+```
+
+## Conformance, not resemblance
+
+The writer is not "compatible with" the engine's exporter -- it reproduces it.
+All seven of the engine's published golden bundles are rebuilt from the
+payloads they were built from, resource for resource and value for value, as
+part of this package's test suite.
+
+```{r goldens}
+goldens <- jsonlite::fromJSON(
+  spec_file("conformance/roundtrip-golden.json"), simplifyVector = FALSE
+)
+vapply(goldens, function(g) g$name, character(1))
+```
+
+Two consequences are worth knowing before you trust a bundle this package
+wrote.
+
+**Every engine-local display comes from the vendored CodeSystem**, all 222 of
+them, rather than from text in this package. The one vocabulary still retyped
+is the seven ICDAS II score descriptions, because ICDAS is an external standard
+and its text is in neither the CodeSystem nor the axis spec. The first attempt
+at that table was wrong in all seven entries, and the golden bundles caught it.
+
+**A caries severity names the scale it is on.** The same 0-6 number is an ICDAS
+depth on an unfilled surface and a CARS activity grade on a filled one,
+published under different systems, and the presence of a filling is the only
+thing that distinguishes them.
+
+## The one documented difference
+
+```{r dropped}
+mixed <- Filter(function(g) identical(g$name, "mixed"), goldens)[[1]]$parsed
+setdiff(names(mixed$teeth), fdi_teeth())
+```
+
+A payload may carry tooth keys that are not FDI permanent teeth. The
+specification requires a reader to **ignore** them, so they are not in the
+chart and nothing about them can be written back. Rather than tolerate that
+silently, the chart warns when it is built and keeps a record of what it
+dropped:
+
+```{r reports}
+chart <- odontogram_chart(mixed)
+chart_dropped(chart)
+```
+
+An exporter difference you can name, count and locate is a different thing from
+one you discover later.
+
+## Validating a payload
+
+Validation is against the schema the engine publishes, not one written here.
+The `mixed` fixture has exactly the one problem discussed above -- deliberately,
+since exercising the ignore-this-key rule is what it is for:
+
+```{r validate}
+validate_payload(mixed)
+```
+
+Break something else and it is named by its JSON pointer and by the vocabulary
+it violated, with the permitted values spelled out:
+
+```{r broken}
+broken <- mixed
+broken$teeth[["16"]]$mobility <- "m9"
+validate_payload(broken)
+```
+
+## See also
+
+* `vignette("introduction")` -- the chart, the tidy views and the caries
+  indices.
+* `vignette("periodontics")` -- what the site-level readings above mean.

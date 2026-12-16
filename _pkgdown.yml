@@ -1,0 +1,157 @@
+url: https://zoliqua.github.io/odontogram/
+
+template:
+  bootstrap: 5
+
+home:
+  title: Clinical dental charting, scientific indices and graphics in R
+  description: >
+    A second, independently conformant implementation of a published clinical
+    charting specification. Reads and writes the React Advanced Odontogram
+    engine's document as engine JSON or HL7 FHIR R4, computes cited caries,
+    periodontal, peri-implant and wear indices, calibrates examiners, and draws
+    odontograms and periodontal charts from the engine's own measured anatomy.
+
+navbar:
+  structure:
+    left: [intro, reference, articles, news]
+    right: [search, github]
+
+articles:
+  - title: Using the package
+    navbar: ~
+    contents:
+      - introduction
+      - periodontics
+      - cohort-analysis
+      - interop-fhir
+
+reference:
+  - title: Reading and writing a chart
+    desc: >
+      The document, its two serialisations, and what the package does with a
+      key it is required to ignore.
+    contents:
+      - read_odontogram
+      - write_odontogram
+      - read_fhir
+      - write_fhir
+      - odontogram_chart
+      - is_odontogram_chart
+      - validate_payload
+      - chart_problems
+      - chart_dropped
+      - chart_source
+
+  - title: Tidy views
+    desc: >
+      One row per tooth, per surface or per probing site. An `NA` in these
+      tables is never a zero.
+    contents:
+      - odontogram_table
+      - fdi_teeth
+
+  - title: The published contract
+    desc: >
+      The clinical vocabulary, geometry and drawing rules are read from the
+      engine's own specification rather than restated here.
+    contents:
+      - spec_info
+      - spec_file
+      - spec_json
+      - verify_spec
+      - odontogram_axes
+      - axis_values
+      - axis_factor
+      - axis_labels
+      - render_info
+      - render_convention
+
+  - title: Caries
+    contents:
+      - dmft
+      - dmfs
+      - icdas_distribution
+      - sic_index
+      - care_index
+      - treatment_need
+      - root_caries_index
+
+  - title: Periodontics and peri-implant disease
+    contents:
+      - perio_classification
+      - cdc_aap_case
+      - bop_percent
+      - plaque_control_record
+      - plaque_index
+      - gingival_index
+      - recession_classes
+      - furcation_involvement
+      - peri_implant_status
+      - peri_implant_indices
+
+  - title: Tooth wear
+    contents:
+      - tooth_wear_distribution
+
+  - title: Diagnoses
+    contents:
+      - odontogram_diagnoses
+      - odontogram_diagnosis_codes
+
+  - title: Examiner calibration
+    desc: >
+      Required by WHO survey methodology before a survey and repeated during
+      it. `weighted_kappa()` will not guess which axes are graded, because the
+      contract does not publish that.
+    contents:
+      - calibrate_examiners
+      - cohen_kappa
+      - weighted_kappa
+      - fleiss_kappa
+      - icc
+      - bland_altman
+
+  - title: Populations
+    desc: >
+      Prevalence with an interval that survives a prevalence of zero, the shape
+      of a caries distribution, and models that do not pretend teeth are
+      independent.
+    contents:
+      - cohort_prevalence
+      - dmft_distribution
+      - odontogram_model
+
+  - title: Drawing
+    contents:
+      - plot_chart
+      - plot_perio
+      - plot_cohort
+      - odontogram_grob
+      - perio_grob
+      - cohort_grob
+      - perio_colours
+      - odontogram_tokens
+      - discoloration_tint
+
+  - title: Geometry
+    desc: >
+      The engine's measured tooth anatomy, flattened to data so that drawing it
+      needs nothing but `grid`.
+    contents:
+      - tooth_geometry
+      - tooth_templates
+      - tooth_placements
+      - tooth_layers
+      - geometry_info
+      - anatomy_transform
+
+  - title: ggplot2
+    desc: Optional; `ggplot2` is suggested, not required.
+    contents:
+      - geom_odontogram
+      - coord_odontogram
+
+  - title: The package
+    contents:
+      - odontogram-package

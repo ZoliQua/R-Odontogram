@@ -1,0 +1,219 @@
+---
+title: "Many mouths"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Many mouths}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 9, fig.height = 3.2)
+library(odontogram)
+set.seed(20261216)
+```
+
+Three things change when the unit of analysis stops being one mouth: a
+prevalence needs an interval that survives a prevalence of zero, a DMFT
+distribution is not Poisson, and anything measured below mouth level is not
+independent. This vignette is about those three.
+
+## A synthetic cohort
+
+```{r cohort}
+# Fifty patients. Caries concentrated in a minority, which is what a modern
+# population looks like -- most mouths sound, a few carrying the burden.
+# Every examined tooth carries a caries SET, empty where the tooth is sound.
+# The contract is explicit that a set which is present is exhaustive, so an
+# empty one is a positive statement: this tooth was examined and is sound.
+make_patient <- function(risk) {
+  carious <- if (risk) sample(fdi_teeth(), sample(2:6, 1)) else character()
+  teeth <- lapply(fdi_teeth(), function(fdi) {
+    if (fdi %in% carious) {
+      list(caries = list("caries-occlusal"),
+           cariesSeverity = list(occlusal = sample(3:6, 1)))
+    } else {
+      list(caries = list())
+    }
+  })
+  names(teeth) <- fdi_teeth()
+  odontogram_chart(list(version = "2.22", globals = list(), teeth = teeth))
+}
+
+cohort <- lapply(runif(50) < 0.3, make_patient)
+length(cohort)
+```
+
+## Prevalence, with an interval that survives zero
+
+```{r prevalence}
+prevalence <- cohort_prevalence(cohort, "decayed")
+head(prevalence[order(-prevalence$prevalence), ], 5)
+```
+
+Within a tooth position each patient contributes exactly one observation, so
+the clustering problem discussed below does not arise here and a binomial
+interval is exactly right. What would not be right is the usual approximation:
+
+```{r wald}
+# The least affected position in this cohort.
+sound <- prevalence[which.min(prevalence$prevalence), ]
+c(n = sound$n, k = sound$k, prevalence = sound$prevalence,
+  conf_low = sound$conf_low, conf_high = sound$conf_high)
+```
+
+A Wald interval, `p ± 1.96 * sqrt(p(1 - p)/n)`, has **zero width** at `p = 0`.
+It would report that position as a prevalence of 0 with no uncertainty from
+fifty patients, which is a stronger claim than fifty patients can make. The
+exact interval reported above has an upper bound.
+
+Thirty-two positions means thirty-two intervals, so one or two will exclude the
+truth at 95% by construction. They are for reading a position, not for picking
+the worst one out of the arch and testing it.
+
+```{r heatmap, fig.alt = "An arch diagram with each tooth shaded by how often it was decayed across the cohort, darker where more often."}
+plot_cohort(cohort, "decayed")
+```
+
+## The DMFT distribution is not Poisson
+
+```{r dmft-values}
+dmft_values <- vapply(cohort, function(chart) unname(dmft(chart)["DMFT"]), numeric(1))
+shape <- dmft_distribution(dmft_values)
+
+c(n = shape$n, mean = round(shape$mean, 2),
+  conf_low = round(shape$mean_conf_low, 2), conf_high = round(shape$mean_conf_high, 2))
+```
+
+The mean alone is nearly useless here, and the distribution says why:
+
+```{r shape}
+shape$counts
+
+c(observed_zeros = round(shape$zeros_proportion, 3),
+  poisson_implies = round(shape$zeros_poisson, 3),
+  dispersion = round(shape$dispersion, 2))
+```
+
+```{r sic}
+# The Significant Caries Index: the mean DMFT of the worst third. It exists
+# because a population mean falls as caries concentrates in a minority, and the
+# falling mean then describes a group whose burden has not changed at all.
+c(mean = round(shape$mean, 2), sic = round(shape$sic, 2))
+```
+
+### Read the test for what it tests
+
+```{r poisson}
+c(statistic = round(shape$poisson_statistic, 1),
+  p_value = signif(shape$poisson_p_value, 3),
+  direction = shape$zeros_direction)
+```
+
+`poisson_p_value` is van den Broek's score test, and it is routinely described
+as a test for zero inflation. **It is not one.** On purely overdispersed counts
+with no structural zeros at all it rejects essentially always, because a long
+tail produces excess zeros by itself:
+
+```{r overdispersed}
+# Negative binomial: overdispersed, not a single structural zero.
+overdispersed <- dmft_distribution(rnbinom(400, mu = 1.5, size = 0.5))
+c(p_value = signif(overdispersed$poisson_p_value, 3),
+  direction = overdispersed$zeros_direction,
+  dispersion = round(overdispersed$dispersion, 2))
+```
+
+So read a rejection as *"a Poisson does not describe this"*, and use
+`dispersion` to decide what to do:
+
+* near 1 with excess zeros -- a genuine caries-free subpopulation. A
+  zero-inflated model.
+* well above 1 -- a long tail can account for the zeros on its own. Try a
+  negative binomial first; a zero-inflated Poisson fitted here will attribute
+  to structural zeros what is really a tail.
+
+Even that does not settle it. The cohort above was *constructed* with
+structural zeros -- seventy per cent of the patients were generated caries-free
+-- and its dispersion still comes out well above 1, because the affected
+minority also has a long tail. Dispersion narrows the choice; only fitting both
+models and comparing them decides it, and this package does not do that for
+you.
+
+## Below mouth level, nothing is independent
+
+A mouth gives up to 32 teeth, 160 surfaces or 192 probing sites, and they agree
+with each other: a patient with periodontitis has deep pockets everywhere and a
+patient without has none anywhere. Counting them as independent multiplies the
+effective sample size by the number of teeth per mouth, and every standard error
+shrinks by roughly the square root of that. A clinically meaningless difference
+then arrives with a decisive p-value. This is the commonest statistical error in
+the dental literature.
+
+```{r model}
+named <- setNames(cohort, sprintf("p%02d", seq_along(cohort)))
+groups <- setNames(rep(c("test", "control"), length.out = length(named)), names(named))
+
+spec <- odontogram_model(named, outcome = "caries_occlusal", groups = groups)
+c(subjects = length(spec$subjects), observations = spec$observations)
+table(spec$data$caries_occlusal)
+spec$formula
+spec$call_text
+```
+
+### The trap underneath this, which is worth seeing
+
+The cohort above charts the caries set on **every** examined tooth, empty where
+the tooth is sound. Chart only by exception instead -- write the set only where
+there is a lesion, which is how a busy clinic charts -- and the same call
+quietly collapses:
+
+```{r exception-charting}
+by_exception <- lapply(cohort, function(chart) {
+  kept <- Filter(function(record) length(record$caries) > 0L, chart$teeth)
+  odontogram_chart(list(version = "2.22", globals = list(), teeth = kept))
+})
+names(by_exception) <- names(named)
+
+thin <- odontogram_model(by_exception, outcome = "caries_occlusal", groups = groups)
+c(observations = thin$observations,
+  subjects_contributing = length(unique(as.character(thin$data$subject))))
+table(thin$data$caries_occlusal)
+```
+
+Every observation is `TRUE`, and every caries-free patient has vanished from
+the model entirely. The outcome has no variation left to explain. Nothing
+errored, and a model fitted on that frame would answer a question nobody asked.
+
+The cause is in the contract, which the tidy tables document: **a set that is
+absent gives `NA` for every member, and a set that is present is exhaustive.**
+So "no caries field" is not "no caries" -- it is "nobody said". The fix is not
+statistical; it is to chart the negative finding, or to restrict the analysis to
+the teeth that were genuinely examined and say so.
+
+`odontogram_model()` assembles the frame and the formula; it does not fit
+anything by itself, because `lme4` and `geepack` are suggested rather than
+required. `call_text` is the exact call to run, and `$data` is its data.
+
+A GEE clusters on the mouth, which absorbs correlation at every level inside
+it. A mixed model nests teeth inside mouths once the level drops below the
+tooth:
+
+```{r nesting}
+sites <- odontogram_model(named[1:5], outcome = "caries_occlusal",
+                          approach = "mixed")
+sites$formula
+```
+
+**A person-level summary has none of this problem.** A DMFT per patient, a
+bleeding percentage per patient: one number per person, and a t-test on those
+is sound. The problem begins exactly when the unit of analysis drops below the
+mouth.
+
+## Examiner calibration
+
+Before any of the above means anything, the examiners have to agree. That is
+its own arc -- `calibrate_examiners()`, `cohen_kappa()`, `weighted_kappa()`,
+`icc()` and `bland_altman()` -- and the one thing to carry over from it here is
+that the first axis to calibrate is `toothSelection`. If two examiners disagree
+about which teeth are present, every prevalence denominator above differs
+between them and they were never scoring the same mouth.

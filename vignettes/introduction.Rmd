@@ -1,0 +1,142 @@
+---
+title: "Reading a dental chart"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Reading a dental chart}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 9, fig.height = 3.2)
+library(odontogram)
+```
+
+## What this package is
+
+It is the second implementation of a published clinical specification.
+
+The first is the React Advanced Odontogram engine, which clinicians use to chart
+a mouth. The engine publishes its clinical vocabulary, its tooth geometry, its
+drawing rules and its document schema as machine-readable files, and this
+package consumes them. Nothing clinical in here is retyped: the axes, their
+values, the codings, the tooth outlines and the rules about which finding is
+drawn where are all read at run time from the vendored contract.
+
+That is the whole architectural argument, and it is checkable:
+
+```{r spec}
+info <- spec_info()
+c(engine = info$engine$version, payload = info$contract$payloadVersion)
+
+verify_spec()
+```
+
+`verify_spec()` re-hashes every vendored file against the manifest the engine
+published. If this package and the engine ever disagree about a clinical fact,
+one of them is failing its own conformance suite rather than quietly differing.
+
+## Reading a chart
+
+```{r read}
+chart <- read_odontogram(
+  system.file("extdata", "restored-mouth.json", package = "odontogram")
+)
+chart
+```
+
+Sixteen of thirty-two teeth are charted. **The other sixteen are not missing
+data -- they are sound teeth.** A charting document records findings, so a tooth
+nobody wrote anything about is a tooth with nothing to report. This distinction
+runs through everything below, and getting it wrong is the standard way to
+publish a wrong number from a partial mouth.
+
+## The three views of a chart
+
+A mouth is observed at three levels, and the package gives each its own table.
+
+```{r tooth-table}
+teeth <- odontogram_table(chart, "tooth", complete = FALSE)
+teeth[, c("tooth", "tooth_selection", "filling_material", "restoration_type")]
+```
+
+```{r surface-table}
+surfaces <- odontogram_table(chart, "surface", complete = FALSE)
+head(surfaces[!is.na(surfaces$caries_severity), ], 4)
+```
+
+The site level is for periodontics and is the subject of its own vignette.
+
+### What an `NA` means in these tables
+
+It is never "zero". Depending on the column it is one of several different
+things, and the package will not collapse them:
+
+```{r na-policy}
+# A boolean axis is written only when charted, so its column is TRUE or NA --
+# never FALSE. On a *gated* axis, NA may also mean the field never applied.
+table(gated = odontogram_axes()$gated)
+```
+
+For an axis that always applies, the contract publishes what silence means, and
+`include_skip` is how you ask for it:
+
+```{r skip}
+axes <- odontogram_axes()
+axes[axes$axis %in% c("mobility", "pulpDx", "calculus", "wearEdge"),
+     c("axis", "kind", "skip_value", "gated")]
+```
+
+So an uncharted `mobility` is `none` and an uncharted `pulpDx` is `normal` --
+the examiner looked and found nothing. An uncharted `calculus` or `wearEdge` is
+not readable either way, because those axes are gated and the engine does not
+publish the predicate that gates them.
+
+## Caries indices
+
+Every index is cited, and every one has an explicit policy for a partial mouth.
+
+```{r dmft}
+dmft(chart)
+dmfs(chart)
+```
+
+The `M` in DMFT is a decision, not a fact, so it is an argument:
+
+```{r missing}
+# WHO counts a missing tooth as caries experience; some surveys exclude it,
+# because a tooth may have been extracted for any reason at all.
+rbind(
+  caries = dmft(chart, missing = "caries"),
+  excluded = dmft(chart, missing = "exclude")
+)
+```
+
+```{r care}
+# Of the teeth with caries experience, how many were treated.
+care_index(chart)
+
+# Where the lesions actually are, on the ICDAS scale.
+icdas_distribution(chart)
+```
+
+## Drawing it
+
+The drawing is not an illustration of the chart; it is the chart, drawn from
+the engine's own measured anatomy and the engine's own visibility rules.
+
+```{r plot, fig.alt = "An odontogram of the example mouth, upper and lower arch, showing fillings, crowns, carious lesions and extracted third molars."}
+plot_chart(chart)
+```
+
+Every shape is named after the published element it came from, so a particular
+finding can be found in the grob tree and restyled without this package
+offering a theming API for it.
+
+## Where to go next
+
+* `vignette("periodontics")` -- the probing record, clinical attachment level,
+  and the 2017 World Workshop classification.
+* `vignette("cohort-analysis")` -- many mouths: prevalence with intervals that
+  survive a prevalence of zero, and the clustering trap.
+* `vignette("interop-fhir")` -- the same chart as an HL7 FHIR R4 bundle.
