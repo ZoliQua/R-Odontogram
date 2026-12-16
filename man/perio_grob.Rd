@@ -23,9 +23,10 @@ perio_grob(
 \code{"lower"}.}
 
 \item{aspects}{Which aspects of each arch: \code{"buccal"}, \code{"lingual"}, or both
-(the default). The lingual band reuses the same silhouette -- the artwork
-publishes one aspect per tooth -- so what differs between the two bands is
-the measurement, which is the part that matters.}
+(the default). The lingual band is the buccal one turned over -- the
+artwork publishes one aspect per tooth -- so what differs between the two
+is the measurement, which is the part that matters. With one aspect there
+is no central index band, because there is nothing for it to sit between.}
 
 \item{third_molars}{Whether third molars are drawn.}
 
@@ -43,10 +44,11 @@ width.}
 \value{
 A \code{gTree} of class \code{odontogram_perio_grob}, carrying its own
 viewport. Its children are named after the band they belong to --
-\code{upperbuccal.cej}, \code{lowerlingual.pocket.3} and so on -- so a particular
-element can be found and restyled after the fact. The grob also carries
-\code{bands}, one entry per aspect drawn, each with the measurement columns it
-plotted.
+\code{upperbuccal.cej}, \code{lowerlingual.pocket.3}, \code{upperindex.numbers} and so on
+-- so a particular element can be found and restyled after the fact. The
+grob also carries \code{bands}: one entry per aspect drawn, each with the
+measurement columns it plotted, plus the \verb{<arch>index} band between an
+arch's two aspects.
 }
 \description{
 The drawing \code{\link[=plot_perio]{plot_perio()}} draws, as a grob rather than on a device.

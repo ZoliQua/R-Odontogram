@@ -14,6 +14,11 @@ NOT the artwork's tokens -- a pocket curve, a millimetre grid and a CEJ line
 are this package's drawing, not the engine's, so their colours are stated
 here rather than read from a specification that does not publish them.
 }
+\details{
+\code{index} is the full-grade end of the index band's ramp; a tile is shaded
+from white to it by grade, so an unscored surface and a surface scored 1 are
+never the same colour.
+}
 \examples{
 perio_colours()
 

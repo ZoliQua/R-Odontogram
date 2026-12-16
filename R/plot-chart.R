@@ -74,6 +74,154 @@ layer_chains <- function(template) {
   chains
 }
 
+#' Every id a template carries
+#'
+#' Layers and shapes alike, because an `svgLayer` may name either. Used to tell
+#' a finding the artwork simply does not draw in this view from one it draws and
+#' leaves hidden -- the first is a chart that silently disagrees with its own
+#' data, the second is ordinary.
+#'
+#' @param template A template name.
+#' @return A character vector of ids, without duplicates.
+#' @noRd
+template_ids <- function(template) {
+  key <- paste0("template_ids|", template)
+  cached <- .spec_cache[[key]]
+  if (!is.null(cached)) {
+    return(cached)
+  }
+  doc <- tooth_geometry(template)
+  ids <- c(
+    vapply(doc$layers, function(l) json_scalar_chr(l$id), character(1L)),
+    vapply(doc$shapes, function(s) json_scalar_chr(s$id), character(1L))
+  )
+  ids <- unique(ids[!is.na(ids)])
+  assign(key, ids, envir = .spec_cache)
+  ids
+}
+
+#' Which of the contract's rules this record fires, and whether they draw
+#'
+#' The same matching the renderer does, down to the context gate, but recording
+#' WHICH rule fired rather than what it switched on. A rule id is `axis=value`.
+#'
+#' A rule that fires and switches nothing on or off is the contract stating,
+#' explicitly, that this view has no drawing for that finding -- the front view
+#' publishes `caries=caries-lingual` with an empty effect, because on a buccal
+#' aspect the lingual surface is behind the tooth. That empty rule is the
+#' signal; it is not a gap in the specification.
+#'
+#' @param record One tooth's record.
+#' @param view A view of the render contract.
+#' @return A named logical vector, rule id -> whether it draws anything.
+#' @noRd
+fired_rules <- function(record, view) {
+  spec <- render_view(view)
+  context <- render_context_for(spec, record)
+  out <- logical()
+  for (rule in spec[["rules"]]) {
+    rule_context <- json_scalar_chr(rule[["context"]])
+    if (!identical(rule_context, "any") &&
+        !identical(rule_context, json_scalar_chr(context[["id"]]))) {
+      next
+    }
+    if (!rule_applies(rule[["axes"]], record)) {
+      next
+    }
+    id <- json_scalar_chr(rule[["id"]])
+    draws <- length(rule[["on"]]) > 0L || length(rule[["off"]]) > 0L
+    # A finding may have a rule per context; it draws if ANY of them does.
+    out[[id]] <- isTRUE(unname(out[id])) || draws
+  }
+  out
+}
+
+#' What this view cannot draw of a record
+#'
+#' The findings whose rules fire and draw nothing. Read from the contract, never
+#' from a surface named here.
+#'
+#' Compared at the RULE and not the layer, which is what makes it mean
+#' something: the two views' drawings name their own anatomy differently --
+#' cusps and fissures exist only on an occlusal template, beauty highlights only
+#' on a front one -- and a layer-level difference is mostly that. A rule is
+#' `axis=value`, so a difference here is a finding the chart carries.
+#'
+#' @param record One tooth's record.
+#' @param view The view being drawn.
+#' @return A character vector of rule ids, empty when the view draws everything.
+#' @noRd
+unshown_findings <- function(record, view) {
+  fired <- fired_rules(record, view)
+  names(fired)[!fired]
+}
+
+#' Which of those the other view would draw
+#'
+#' @param record One tooth's record.
+#' @param view The view being drawn.
+#' @return A character vector of rule ids.
+#' @noRd
+drawn_elsewhere <- function(record, view) {
+  other <- if (identical(view, "front")) "occlusal" else "front"
+  fired <- fired_rules(record, other)
+  names(fired)[fired]
+}
+
+#' Say what this view cannot draw
+#'
+#' A finding the chart carries and the view has no drawing for is reported,
+#' once per chart, rather than dropped. The caller gets the teeth and the
+#' findings by name, so the message is actionable instead of a count.
+#'
+#' Not a warning: on a buccal aspect a lingual surface is genuinely behind the
+#' tooth, so this is the view working as published, not a fault. It is a
+#' `message()`, so `suppressMessages()` silences it like any other.
+#'
+#' The other view is only offered where it would actually help -- the finding
+#' has to DRAW there, and the tooth has to have a drawing there at all. The
+#' occlusal set covers the posterior positions, so a palatal lesion on an
+#' incisor is shown by no view, and saying otherwise would send the caller
+#' after a chart that cannot exist.
+#'
+#' @param unshown A named list of character vectors, tooth -> rule ids.
+#' @param elsewhere A named list of character vectors, tooth -> rule ids the
+#'   other view draws.
+#' @param view The view that was drawn.
+#' @return `invisible(NULL)`, called for the message.
+#' @noRd
+report_unshown <- function(unshown, elsewhere, view) {
+  if (!length(unshown)) {
+    return(invisible(NULL))
+  }
+  other <- if (identical(view, "front")) "occlusal" else "front"
+  has_drawing <- as.character(
+    tooth_placements(if (identical(other, "occlusal")) "permanent_occlusal" else "permanent")$tooth
+  )
+  teeth <- names(unshown)
+  findings <- sort(unique(unlist(unshown, use.names = FALSE)))
+  message(sprintf(
+    "%d finding%s on %s %s not drawn in the %s view: %s.",
+    length(findings), if (length(findings) == 1L) "" else "s",
+    if (length(teeth) == 1L) "tooth" else "teeth",
+    paste(teeth, collapse = ", "), view,
+    paste(findings, collapse = ", ")
+  ))
+  helped <- teeth[vapply(teeth, function(tooth) {
+    tooth %in% has_drawing &&
+      length(intersect(unshown[[tooth]], elsewhere[[tooth]])) > 0L
+  }, logical(1L))]
+  if (length(helped)) {
+    message(sprintf(
+      "Pass `view = \"%s\"` to see %s on %s %s.",
+      other, if (length(helped) == 1L) "it" else "them",
+      if (length(helped) == 1L) "tooth" else "teeth",
+      paste(helped, collapse = ", ")
+    ))
+  }
+  invisible(NULL)
+}
+
 #' Is this element hidden?
 #'
 #' The published rule, in one place. An element whose id the render contract
@@ -309,11 +457,24 @@ chart_layout <- function(chart, view, side, tokens, gap, arch_gap, base) {
   }
 
   drawn <- list()
+  unshown <- list()
+  elsewhere <- list()
   for (i in seq_len(nrow(info))) {
     tooth <- info$tooth[[i]]
     record <- teeth[[tooth]]
     if (is.null(record)) record <- list()
     visible <- tooth_layers(record, view = view)
+    # A finding the render contract resolves to an id this template has no
+    # element for cannot be drawn in this view. `caries-lingual` and the four
+    # lingual filling materials exist ONLY on the occlusal drawings, because on
+    # a buccal aspect the lingual surface is behind the tooth. Dropping them
+    # quietly would be a chart that disagrees with its own data, so they are
+    # counted here and reported once by the caller.
+    absent <- unshown_findings(record, view)
+    if (length(absent)) {
+      unshown[[tooth]] <- absent
+      elsewhere[[tooth]] <- drawn_elsewhere(record, view)
+    }
     proposed <- character()
     if (identical(side, "plan")) {
       # The engine renders a finding the plan ADDS but the status chart does not
@@ -349,6 +510,8 @@ chart_layout <- function(chart, view, side, tokens, gap, arch_gap, base) {
   list(
     drawn = drawn,
     teeth = info,
+    unshown = unshown,
+    elsewhere = elsewhere,
     width = total_width,
     height = heights[["upper"]] + between + heights[["lower"]]
   )
@@ -532,7 +695,9 @@ makeContent.odontogram_chart_grob <- function(x) {
 #'   holding one grob per drawn shape, named `tooth<FDI>.<element id>.<n>` -- so
 #'   a particular finding can be found, recoloured or removed after the fact.
 #'   The children are built when the grob is drawn, because the published stroke
-#'   widths are in template units and converting them needs the device.
+#'   widths are in template units and converting them needs the device. The grob
+#'   also carries `unshown`: the findings this view has no drawing for, by
+#'   tooth, which are reported as a message as well.
 #'
 #' @examples
 #' chart <- odontogram_chart(list(
@@ -570,9 +735,11 @@ odontogram_grob <- function(chart,
   }
 
   layout <- chart_layout(chart, view, side, normalise_tokens(tokens), gap, arch_gap, base)
+  report_unshown(layout$unshown, layout$elsewhere, view)
   grid::gTree(
     drawn = layout$drawn,
     teeth = layout$teeth,
+    unshown = layout$unshown,
     view = view,
     side = side,
     vp = grid::vpStack(
@@ -635,6 +802,14 @@ odontogram_grob <- function(chart,
 #' Pass `view = "occlusal"` to see it. This is the one case where the view
 #' changes which findings are visible rather than only how they look.
 #'
+#' It is not dropped quietly. The render contract publishes a rule for such a
+#' finding with an EMPTY effect -- the view saying, in so many words, that it
+#' has no drawing for it -- and every one of those is reported by name when the
+#' chart is drawn, with the other view offered where that view would actually
+#' show it. The grob carries the same list as `unshown`, so a caller can act on
+#' it rather than read it. A chart that drew the lesion nowhere and said nothing
+#' would disagree with its own data.
+#'
 #' @section Arch order:
 #' Columns run from the patient's right to the patient's left in both arches, so
 #' the upper right third molar sits above the lower right third molar. That is
@@ -648,8 +823,9 @@ odontogram_grob <- function(chart,
 #'   default) or `"occlusal"`. The occlusal view draws only the posterior
 #'   positions, which are the ones with an occlusal drawing.
 #' @param side Which of the chart's two states to draw: `"status"` (what was
-#'   found, the default) or `"plan"` (what is intended). A finding the plan adds
-#'   and the status chart does not have is drawn with a dashed outline, as the
+#'   found, the default), `"plan"` (what is intended), or `"both"` for the two
+#'   one above the other, labelled, for comparison. A finding the plan adds and
+#'   the status chart does not have is drawn with a dashed outline, as the
 #'   engine draws it; the engine's tint for it is the host's choice and is not
 #'   published, so only the dash is reproduced.
 #' @param tokens Colour overrides, as a named vector -- see
@@ -663,7 +839,8 @@ odontogram_grob <- function(chart,
 #'   wants.
 #' @param newpage Whether to start a new page before drawing.
 #'
-#' @return The drawn grob, invisibly.
+#' @return The drawn grob, invisibly; for `side = "both"`, a named list of the
+#'   two grobs (`status`, `plan`).
 #'
 #' @examples
 #' chart <- odontogram_chart(list(
@@ -690,19 +867,55 @@ odontogram_grob <- function(chart,
 #' @export
 plot_chart <- function(chart,
                        view = c("front", "occlusal"),
-                       side = c("status", "plan"),
+                       side = c("status", "plan", "both"),
                        tokens = NULL,
                        gap = 0.08,
                        arch_gap = 0.12,
                        base = TRUE,
                        newpage = TRUE) {
-  grob <- odontogram_grob(
-    chart, view = view, side = side, tokens = tokens,
-    gap = gap, arch_gap = arch_gap, base = base
-  )
+  side <- match.arg(side)
+  if (!identical(side, "both")) {
+    grob <- odontogram_grob(
+      chart, view = view, side = side, tokens = tokens,
+      gap = gap, arch_gap = arch_gap, base = base
+    )
+    if (isTRUE(newpage)) {
+      grid::grid.newpage()
+    }
+    grid::grid.draw(grob)
+    return(invisible(grob))
+  }
+
+  pair <- lapply(c("status", "plan"), function(which) {
+    odontogram_grob(
+      chart, view = view, side = which, tokens = tokens,
+      gap = gap, arch_gap = arch_gap, base = base
+    )
+  })
+  names(pair) <- c("status", "plan")
   if (isTRUE(newpage)) {
     grid::grid.newpage()
   }
-  grid::grid.draw(grob)
-  invisible(grob)
+  # STACKED, not literally side by side: a chart is four times wider than it is
+  # tall, so a horizontal pair is a strip no device shows legibly. One above the
+  # other keeps both at the size a single chart would have had.
+  grid::pushViewport(grid::viewport(layout = grid::grid.layout(
+    4L, 1L, heights = grid::unit(c(0.07, 1, 0.07, 1), "null")
+  )))
+  for (i in seq_along(pair)) {
+    which <- names(pair)[[i]]
+    grid::pushViewport(grid::viewport(layout.pos.row = 2L * i - 1L, layout.pos.col = 1L))
+    grid::grid.draw(grid::textGrob(
+      label = if (identical(which, "status")) "Status" else "Plan",
+      x = grid::unit(0.02, "npc"), just = c("left", "centre"),
+      gp = grid::gpar(fontface = "bold", cex = 0.8),
+      name = paste0(which, ".label")
+    ))
+    grid::popViewport()
+    grid::pushViewport(grid::viewport(layout.pos.row = 2L * i, layout.pos.col = 1L))
+    grid::grid.draw(pair[[which]])
+    grid::popViewport()
+  }
+  grid::popViewport()
+  invisible(pair)
 }

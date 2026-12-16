@@ -199,8 +199,8 @@ curve_runs <- function(values) {
 #'   never renames the grobs a consumer is reaching for.
 #' @return A list of grobs, drawn back to front.
 #' @noRd
-perio_band_grobs <- function(row, columns, dir, mm, mm_max, base, colours, label,
-                             caption_y, coronal, prefix) {
+perio_band_grobs <- function(row, columns, dir, flip, mm, mm_max, base, colours, label,
+                             caption_y, prefix) {
   out <- list()
   span <- c(-0.02, 1.02) * row$width
 
@@ -233,8 +233,14 @@ perio_band_grobs <- function(row, columns, dir, mm, mm_max, base, colours, label
       shape$tooth <- paste0(prefix, ".", shape$tooth)
       points <- do.call(rbind, shape$rings)
       ids <- rep(seq_along(shape$rings), vapply(shape$rings, nrow, integer(1L)))
+      # The band's own orientation, about the CEJ baseline the row is already
+      # centred on. The artwork draws an upper tooth crown-down and a lower one
+      # crown-up (the lower arch is placed through 180 degrees); a perio chart
+      # wants the orientation to follow the ASPECT instead, so that both arches
+      # read the same way and the root always runs into the measurement.
+      y <- if (isTRUE(flip)) -points[, "y"] else points[, "y"]
       out[[length(out) + 1L]] <- grid::pathGrob(
-        x = points[, "x"], y = base + points[, "y"], id = ids,
+        x = points[, "x"], y = base + y, id = ids,
         rule = "winding", default.units = "native",
         gp = grid::gpar(
           fill = if (is.na(shape$fill)) NA else shape$fill,
@@ -286,15 +292,8 @@ perio_band_grobs <- function(row, columns, dir, mm, mm_max, base, colours, label
     )
   }
 
-  # The tooth numbers go on the crown side, clear of the grid.
-  numbers_y <- base - dir * (coronal + 0.6 * mm)
-  out[[length(out) + 1L]] <- grid::textGrob(
-    label = row$teeth$tooth,
-    x = grid::unit(row$teeth$left + row$teeth$width / 2, "native"),
-    y = grid::unit(numbers_y, "native"),
-    gp = grid::gpar(cex = 0.55, col = colours[["label"]]),
-    name = paste0(prefix, ".numbers")
-  )
+  # The tooth numbers are NOT drawn here: they belong to the arch, not to one
+  # of its two aspects, so they are drawn once in the central index band.
   out[[length(out) + 1L]] <- grid::textGrob(
     label = label,
     x = grid::unit(span[[1L]], "native"),
@@ -306,6 +305,187 @@ perio_band_grobs <- function(row, columns, dir, mm, mm_max, base, colours, label
   out
 }
 
+#' The whole-tooth indices the central band carries
+#'
+#' Those that score a TOOTH rather than one aspect of it, so they belong
+#' between the two aspect drawings rather than beside either. `plaque` is the
+#' O'Leary record -- present or absent, which is drawn as a full cell -- and the
+#' other four are graded 1-3. Grade 0 is never stored, because it cannot be told
+#' apart from a surface nobody charted.
+#'
+#' @format A data frame with `id`, `label`, `graded` and `implant`.
+#' @noRd
+PERIO_INDEX_ROWS <- data.frame(
+  id = c("plaque", "pi", "gi", "mpi", "mbi"),
+  label = c("Plaque", "PI", "GI", "mPI", "mBI"),
+  graded = c(FALSE, TRUE, TRUE, TRUE, TRUE),
+  # The two Mombelli indices score an implant's soft tissue, so a row for them
+  # on an arch with no implant is a row of empty cells. The engine gates them
+  # per arch and so does this.
+  implant = c(FALSE, FALSE, FALSE, TRUE, TRUE),
+  row.names = NULL, stringsAsFactors = FALSE
+)
+
+#' The four surfaces an index is scored on
+#'
+#' The O'Leary set, which is NOT the six-site perio set -- a different
+#' convention for a different measurement, and mixing them silently would score
+#' a tooth on sites it was never examined at.
+#' @noRd
+PERIO_INDEX_SURFACES <- c("mesial", "distal", "buccal", "lingual")
+
+#' One tooth's score on one index, by surface
+#'
+#' @param record The tooth's record.
+#' @param id An index id.
+#' @param graded Whether the index is graded (1-3) or a presence set.
+#' @return A named numeric vector over [PERIO_INDEX_SURFACES], `NA` where the
+#'   surface was not charted. `NA` rather than 0 throughout: absence is "not
+#'   charted", which is the whole convention the payload is written in.
+#' @noRd
+perio_index_scores <- function(record, id, graded) {
+  out <- stats::setNames(rep(NA_real_, length(PERIO_INDEX_SURFACES)), PERIO_INDEX_SURFACES)
+  value <- record[[id]]
+  if (is.null(value)) {
+    return(out)
+  }
+  if (isTRUE(graded)) {
+    for (surface in PERIO_INDEX_SURFACES) {
+      grade <- suppressWarnings(as.numeric(json_scalar_chr(value[[surface]])))
+      if (!is.na(grade)) out[[surface]] <- grade
+    }
+    return(out)
+  }
+  present <- unlist(value, use.names = FALSE)
+  out[intersect(PERIO_INDEX_SURFACES, present)] <- 3
+  out
+}
+
+#' Which index rows this arch has anything to say about
+#'
+#' A row with no score anywhere in the arch is not drawn. An empty row is not
+#' "every tooth scored zero" -- it is an index nobody recorded, and ruling a
+#' line for it would make the two indistinguishable.
+#'
+#' @param teeth The arch's FDI numbers.
+#' @param records The chart's tooth records.
+#' @return The rows of [PERIO_INDEX_ROWS] worth drawing.
+#' @noRd
+perio_index_rows <- function(teeth, records) {
+  has_implant <- any(vapply(teeth, function(tooth) {
+    identical(json_scalar_chr(records[[tooth]][["toothSelection"]]), "implant")
+  }, logical(1L)))
+  keep <- vapply(seq_len(nrow(PERIO_INDEX_ROWS)), function(i) {
+    if (isTRUE(PERIO_INDEX_ROWS$implant[[i]]) && !has_implant) {
+      return(FALSE)
+    }
+    any(vapply(teeth, function(tooth) {
+      record <- records[[tooth]]
+      if (is.null(record)) record <- list()
+      any(!is.na(perio_index_scores(record, PERIO_INDEX_ROWS$id[[i]], PERIO_INDEX_ROWS$graded[[i]])))
+    }, logical(1L)))
+  }, logical(1L))
+  PERIO_INDEX_ROWS[keep, , drop = FALSE]
+}
+
+#' The central index band of one arch
+#'
+#' Sits between the arch's two aspect drawings, which both face it: the tooth
+#' numbers, and one row per whole-tooth index. Each tooth's score is an
+#' anatomical tile -- a square split on its diagonals, buccal on top, lingual
+#' below, mesial and distal to the sides, mesial always pointing at the midline
+#' (see [mesial_on_left()]) so the tile reads the same way round in all four
+#' quadrants.
+#'
+#' @param row The arch's row layout.
+#' @param records The chart's tooth records.
+#' @param rows The index rows to draw.
+#' @param top The band's top edge.
+#' @param mm The arch's millimetre scale.
+#' @param colours The chart's colours.
+#' @param prefix The grob-name prefix.
+#' @return A list with `grobs` and the band's `height`.
+#' @noRd
+perio_index_band_grobs <- function(row, records, rows, top, mm, colours, prefix) {
+  number_h <- 2 * mm
+  tile_h <- 3.4 * mm
+  height <- number_h + nrow(rows) * tile_h
+  out <- list()
+
+  out[[length(out) + 1L]] <- grid::textGrob(
+    label = row$teeth$tooth,
+    x = grid::unit(row$teeth$left + row$teeth$width / 2, "native"),
+    y = grid::unit(top + number_h / 2, "native"),
+    gp = grid::gpar(cex = 0.55, col = colours[["label"]]),
+    name = paste0(prefix, ".numbers")
+  )
+  if (nrow(rows) == 0L) {
+    return(list(grobs = out, height = height))
+  }
+
+  ramp <- grDevices::colorRamp(c("#ffffff", colours[["index"]]), space = "Lab")
+  shade <- function(grade) {
+    if (is.na(grade)) return(NA_character_)
+    rgb <- ramp(max(0, min(1, grade / 3)))
+    grDevices::rgb(rgb[[1L]], rgb[[2L]], rgb[[3L]], maxColorValue = 255)
+  }
+
+  for (k in seq_len(nrow(rows))) {
+    id <- rows$id[[k]]
+    cy <- top + number_h + (k - 0.5) * tile_h
+    out[[length(out) + 1L]] <- grid::textGrob(
+      label = rows$label[[k]],
+      x = grid::unit(-0.004 * row$width, "native"),
+      y = grid::unit(cy, "native"), just = c("right", "centre"),
+      gp = grid::gpar(cex = 0.45, col = colours[["label"]]),
+      name = sprintf("%s.index.%s.label", prefix, id)
+    )
+    for (i in seq_len(nrow(row$teeth))) {
+      tooth <- row$teeth$tooth[[i]]
+      record <- records[[tooth]]
+      if (is.null(record)) record <- list()
+      scores <- perio_index_scores(record, id, rows$graded[[k]])
+      if (all(is.na(scores))) {
+        next
+      }
+      cx <- row$teeth$left[[i]] + row$teeth$width[[i]] / 2
+      half_h <- tile_h * 0.42
+      half_w <- min(row$teeth$width[[i]] * 0.30, half_h * 1.2)
+      near <- if (mesial_on_left(tooth)) "mesial" else "distal"
+      far <- if (identical(near, "mesial")) "distal" else "mesial"
+      corners <- list(
+        buccal = cbind(
+          c(cx - half_w, cx + half_w, cx),
+          c(cy - half_h, cy - half_h, cy)
+        ),
+        lingual = cbind(
+          c(cx - half_w, cx + half_w, cx),
+          c(cy + half_h, cy + half_h, cy)
+        )
+      )
+      corners[[near]] <- cbind(
+        c(cx - half_w, cx - half_w, cx), c(cy - half_h, cy + half_h, cy)
+      )
+      corners[[far]] <- cbind(
+        c(cx + half_w, cx + half_w, cx), c(cy - half_h, cy + half_h, cy)
+      )
+      for (surface in PERIO_INDEX_SURFACES) {
+        points <- corners[[surface]]
+        out[[length(out) + 1L]] <- grid::polygonGrob(
+          x = grid::unit(points[, 1L], "native"),
+          y = grid::unit(points[, 2L], "native"),
+          gp = grid::gpar(
+            fill = shade(scores[[surface]]),
+            col = colours[["grid"]], lwd = 0.4
+          ),
+          name = sprintf("%s.index.%s.tooth%s.%s", prefix, id, tooth, surface)
+        )
+      }
+    }
+  }
+  list(grobs = out, height = height)
+}
+
 #' `isTRUE()` over a vector, with `NA` as `FALSE`
 #' @noRd
 isTRUE_vec <- function(x) !is.na(x) & x
@@ -315,6 +495,10 @@ isTRUE_vec <- function(x) !is.na(x) & x
 #' NOT the artwork's tokens -- a pocket curve, a millimetre grid and a CEJ line
 #' are this package's drawing, not the engine's, so their colours are stated
 #' here rather than read from a specification that does not publish them.
+#'
+#' `index` is the full-grade end of the index band's ramp; a tile is shaded
+#' from white to it by grade, so an unscored surface and a surface scored 1 are
+#' never the same colour.
 #'
 #' @return A named character vector of colours.
 #'
@@ -333,7 +517,8 @@ perio_colours <- function() {
     fill = "#2b5d8a33",
     bop = "#c0392b",
     label = "#45505a",
-    tooth = "#ebebeb"
+    tooth = "#ebebeb",
+    index = "#2b5d8a"
   )
 }
 
@@ -368,10 +553,11 @@ normalise_perio_colours <- function(colours) {
 #' @inheritParams plot_perio
 #' @return A `gTree` of class `odontogram_perio_grob`, carrying its own
 #'   viewport. Its children are named after the band they belong to --
-#'   `upperbuccal.cej`, `lowerlingual.pocket.3` and so on -- so a particular
-#'   element can be found and restyled after the fact. The grob also carries
-#'   `bands`, one entry per aspect drawn, each with the measurement columns it
-#'   plotted.
+#'   `upperbuccal.cej`, `lowerlingual.pocket.3`, `upperindex.numbers` and so on
+#'   -- so a particular element can be found and restyled after the fact. The
+#'   grob also carries `bands`: one entry per aspect drawn, each with the
+#'   measurement columns it plotted, plus the `<arch>index` band between an
+#'   arch's two aspects.
 #'
 #' @examples
 #' chart <- odontogram_chart(list(
@@ -416,12 +602,14 @@ perio_grob <- function(chart,
     columns_of <- lapply(columns_of, function(x) x[substring(x, 2L) != "8"])
   }
 
-  # The bands, outside in: the two aspects that face each other across the
-  # occlusal plane are drawn next to each other, which is how a printed chart
-  # reads and how a clinician probes.
+  # Buccal above, lingual below, for BOTH arches -- the layout the engine
+  # ships. The orientation follows the ASPECT and not the arch: every buccal
+  # drawing is crown-down and every lingual one crown-up, so all four face the
+  # central index band between them and every root runs outward, into the
+  # millimetre grid its own measurements are read against.
   plan <- list()
   for (side in arches) {
-    for (aspect in if (identical(side, "upper")) aspects else rev(aspects)) {
+    for (aspect in aspects) {
       plan[[length(plan) + 1L]] <- list(arch = side, aspect = aspect)
     }
   }
@@ -450,36 +638,61 @@ perio_grob <- function(chart,
   for (entry in plan) {
     row <- rows[[entry$arch]]
     mm <- scales[[entry$arch]]
-    # The chart counts y downwards, as the artwork does. The maxilla's roots
-    # are therefore at SMALLER y than its crowns, so its measurements run up
-    # the page and the mandible's run down.
-    dir <- if (identical(entry$arch, "upper")) -1 else 1
+    buccal <- identical(entry$aspect, "buccal")
+    # The measurement runs along the ROOT, and the root's direction is the
+    # band's own: a buccal band is drawn crown-down, so its apex is up the page
+    # and its millimetres count that way. Both arches alike -- this is what
+    # makes the four bands read as one chart rather than two mirrored ones.
+    dir <- if (buccal) -1 else 1
+    # The artwork's natural orientation is crown-DOWN for the maxilla and
+    # crown-UP for the mandible, the lower arch being placed through 180
+    # degrees. Flip whichever band does not already face the central index band.
+    flip <- if (buccal) identical(entry$arch, "lower") else identical(entry$arch, "upper")
+    toward_larger <- if (flip) row$teeth$minus else row$teeth$plus
+    toward_smaller <- if (flip) row$teeth$plus else row$teeth$minus
     columns <- perio_columns(sites, row, entry$aspect)
     deepest <- suppressWarnings(max(columns$cal, na.rm = TRUE))
     if (!is.finite(deepest)) deepest <- 0
-    tooth_apical <- if (dir < 0) max(row$teeth$minus) else max(row$teeth$plus)
-    tooth_coronal <- if (dir < 0) max(row$teeth$plus) else max(row$teeth$minus)
+    tooth_apical <- if (dir < 0) max(toward_smaller) else max(toward_larger)
+    tooth_coronal <- if (dir < 0) max(toward_larger) else max(toward_smaller)
     apical <- max(tooth_apical, (mm_max + 2) * mm, (deepest + 1) * mm)
-    coronal <- tooth_coronal + 2.5 * mm
+    coronal <- tooth_coronal + 0.5 * mm
     base <- top + (if (dir < 0) apical else coronal)
     label <- sprintf(
       "%s %s", tools::toTitleCase(entry$arch),
-      if (identical(entry$aspect, "buccal")) "buccal" else "lingual / palatal"
+      if (buccal) "buccal" else "lingual / palatal"
     )
     name <- paste0(entry$arch, entry$aspect)
     bands[[name]] <- list(
       arch = entry$arch, aspect = entry$aspect, base = base, mm = mm,
-      dir = dir, columns = columns
+      dir = dir, flip = flip, columns = columns
     )
     grobs <- c(grobs, perio_band_grobs(
-      row, columns, dir, mm, mm_max, base, colours, label,
-      caption_y = top, coronal = tooth_coronal, prefix = name
+      row, columns, dir, flip, mm, mm_max, base, colours, label,
+      caption_y = if (buccal) top else top + apical + coronal, prefix = name
     ))
     top <- top + apical + coronal
-    if (!identical(entry$arch, plan[[min(which_entry + 1L, length(plan))]]$arch)) {
-      # A clear break between the arches, so one arch's tooth numbers never run
-      # into the next one's.
-      top <- top + 2 * mm
+
+    following <- plan[[min(which_entry + 1L, length(plan))]]
+    # Only when BOTH aspects of this arch are drawn: the band is what they face
+    # across, so with one aspect there is no "between" for it to sit in.
+    if (buccal && length(aspects) == 2L) {
+      # Between the arch's two aspects: the tooth numbers and the indices that
+      # score the whole tooth rather than one side of it. Both drawings face it.
+      band <- perio_index_band_grobs(
+        row, chart$teeth, perio_index_rows(row$teeth$tooth, chart$teeth),
+        top = top, mm = mm, colours = colours, prefix = paste0(entry$arch, "index")
+      )
+      grobs <- c(grobs, band$grobs)
+      bands[[paste0(entry$arch, "index")]] <- list(
+        arch = entry$arch, aspect = "index", base = top, mm = mm,
+        dir = 0, flip = FALSE, columns = NULL
+      )
+      top <- top + band$height
+    } else if (!identical(entry$arch, following$arch)) {
+      # A clear break between the arches, so one arch's caption never runs into
+      # the next one's grid.
+      top <- top + 3 * mm
     }
     which_entry <- which_entry + 1L
   }
@@ -512,11 +725,39 @@ perio_grob <- function(chart,
 
 #' Draw a periodontal chart
 #'
-#' Draws the periodontal record the way a perio chart is read: one band per
-#' aspect of each arch, the teeth in silhouette, a red cement-enamel junction
-#' line, a numbered millimetre grid running apically from it, and the gingival
-#' margin and pocket-base curves over the top with the attachment loss shaded
-#' between them.
+#' Draws the periodontal record the way a perio chart is read: per arch, the
+#' buccal aspect above and the lingual below, the teeth in silhouette, a red
+#' cement-enamel junction line, a numbered millimetre grid running apically
+#' from it, and the gingival margin and pocket-base curves over the top with
+#' the attachment loss shaded between them.
+#'
+#' @section The layout, and why it is the same way up in both arches:
+#' Each arch is drawn as buccal band, central index band, lingual band. Both
+#' tooth drawings FACE that central band -- crowns inward, roots outward into
+#' the millimetre grid their own measurements are read against -- and they do
+#' so identically in the maxilla and the mandible. The orientation follows the
+#' ASPECT, not the arch, which is the layout the engine ships and what makes
+#' the four bands read as one chart rather than two mirrored ones.
+#'
+#' Nothing in the specification publishes this. The artwork's natural placement
+#' is crown-down for the maxilla and crown-up for the mandible, so two of the
+#' four bands are turned over about the CEJ to reach it. Drawn the other way
+#' up, the pockets are measured into the crown: a plausible-looking chart of an
+#' impossible mouth.
+#'
+#' @section The central index band:
+#' Between an arch's two aspects sit the tooth numbers and the indices that
+#' score a TOOTH rather than one side of it -- the O'Leary plaque record,
+#' Silness-Löe PI, Löe-Silness GI, and the two Mombelli peri-implant indices,
+#' mPI and mBI. Each is an anatomical tile per tooth: buccal above, lingual
+#' below, mesial and distal to the sides, mesial always pointing at the midline
+#' so the tile reads the same way round in all four quadrants.
+#'
+#' A row is drawn only where the arch has something recorded for it, and the
+#' Mombelli pair only where the arch has an implant, exactly as the engine
+#' gates them. An index nobody charted gets no row: an empty row would read as
+#' "every tooth scored zero", and a grade of zero is never stored, because it
+#' cannot be told from a surface nobody looked at.
 #'
 #' @section What the curves mean:
 #' Both are measured from the CEJ, apically, which is why the grid runs that
@@ -545,9 +786,10 @@ perio_grob <- function(chart,
 #' @param arch Which arch to draw: `"both"` (the default), `"upper"` or
 #'   `"lower"`.
 #' @param aspects Which aspects of each arch: `"buccal"`, `"lingual"`, or both
-#'   (the default). The lingual band reuses the same silhouette -- the artwork
-#'   publishes one aspect per tooth -- so what differs between the two bands is
-#'   the measurement, which is the part that matters.
+#'   (the default). The lingual band is the buccal one turned over -- the
+#'   artwork publishes one aspect per tooth -- so what differs between the two
+#'   is the measurement, which is the part that matters. With one aspect there
+#'   is no central index band, because there is nothing for it to sit between.
 #' @param third_molars Whether third molars are drawn.
 #' @param mm_max How many millimetres of grid to draw. A curve deeper than this
 #'   is still drawn in full; the grid simply stops being numbered.

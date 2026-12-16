@@ -13,18 +13,66 @@ probed <- perio_chart(list(
   `36` = list(perio = list(pd = list(MB = 7L, B = 4L, DB = 8L)))
 ))
 
-test_that("the bands are the aspects of each arch, inner ones adjacent", {
+test_that("each arch is buccal, index band, lingual -- the same way round", {
   grob <- perio_grob(probed)
+  # Buccal above, lingual below, for BOTH arches, with the central index band
+  # they face between them. Not mirrored per arch: that is the retired
+  # occlusal-to-occlusal layout, and it makes one arch read upside down.
   expect_identical(
     names(grob$bands),
-    c("upperbuccal", "upperlingual", "lowerlingual", "lowerbuccal")
+    c("upperbuccal", "upperindex", "upperlingual",
+      "lowerbuccal", "lowerindex", "lowerlingual")
   )
-  # The two aspects that face each other across the occlusal plane are drawn
-  # next to each other, which is how a printed chart reads.
   expect_identical(names(perio_grob(probed, arch = "upper")$bands),
-                   c("upperbuccal", "upperlingual"))
+                   c("upperbuccal", "upperindex", "upperlingual"))
+  # One aspect has no "between", so there is no band for it to face.
   expect_identical(names(perio_grob(probed, aspects = "buccal")$bands),
                    c("upperbuccal", "lowerbuccal"))
+})
+
+test_that("every root runs into its own measurements, in both arches", {
+  # The orientation of a perio chart is the one thing it cannot be wrong about
+  # and the one thing the specification does not publish. Drawn the other way
+  # up, the pockets are measured into the crown -- a plausible-looking chart of
+  # an impossible mouth, which no test of band order or curve values catches.
+  grob <- perio_grob(probed)
+  extents <- function(name) {
+    band <- grob$bands[[name]]
+    hits <- Filter(function(g) grepl(paste0("^", name, "[.]tooth"), g$name), grob$children)
+    relative <- unname(unlist(lapply(hits, function(g) as.numeric(g$y)))) - band$base
+    c(
+      # Toward the millimetre grid, and away from it toward the index band.
+      root = if (band$dir < 0) -min(relative) else max(relative),
+      crown = if (band$dir < 0) max(relative) else -min(relative)
+    )
+  }
+  for (name in c("upperbuccal", "upperlingual", "lowerbuccal", "lowerlingual")) {
+    reach <- extents(name)
+    # A root is longer than the crown it carries, so the end that reaches
+    # further is the apex -- and the apex must be the end the measurements run
+    # into. This is an anatomical fact about the published artwork, not a
+    # drawing convention, which is what makes it a test rather than a comment.
+    expect_gt(reach[["root"]], reach[["crown"]])
+  }
+})
+
+test_that("an arch's two aspects are mirror images about their own baselines", {
+  # The buccal and the lingual aspect are the SAME drawing seen from opposite
+  # sides, so one is the other turned over about the cement-enamel junction.
+  # Anything else means a band was flipped on its own.
+  grob <- perio_grob(probed)
+  relative <- function(name) {
+    band <- grob$bands[[name]]
+    hits <- Filter(function(g) grepl(paste0("^", name, "[.]tooth"), g$name), grob$children)
+    unname(unlist(lapply(hits, function(g) as.numeric(g$y)))) - band$base
+  }
+  for (arch in c("upper", "lower")) {
+    expect_equal(
+      relative(paste0(arch, "buccal")),
+      -relative(paste0(arch, "lingual")),
+      tolerance = 1e-8
+    )
+  }
 })
 
 test_that("the sites run left to right with mesial at the midline", {
@@ -83,10 +131,13 @@ test_that("the millimetre grid runs apically, which is arch-dependent", {
                    grob$children)
     vapply(hits, function(g) as.numeric(g$y[[1L]]), numeric(1L))
   }
-  # The chart counts y downwards. The maxilla's roots are higher on the page,
-  # so its grid is ABOVE its CEJ line; the mandible's is below.
+  # The grid runs with the ASPECT, not the arch: a buccal band is drawn
+  # crown-down, so its millimetres count up the page, and a lingual band's
+  # count down -- in both arches alike.
   expect_true(all(lines_of("upperbuccal") < grob$bands$upperbuccal$base))
-  expect_true(all(lines_of("lowerbuccal") > grob$bands$lowerbuccal$base))
+  expect_true(all(lines_of("lowerbuccal") < grob$bands$lowerbuccal$base))
+  expect_true(all(lines_of("upperlingual") > grob$bands$upperlingual$base))
+  expect_true(all(lines_of("lowerlingual") > grob$bands$lowerlingual$base))
   expect_identical(length(lines_of("upperbuccal")), 12L)
   expect_identical(length(lines_of("upperlingual")), 12L)
 
@@ -149,7 +200,7 @@ test_that("a chart with nothing probed still draws its teeth and its grid", {
   # A blank perio chart is the form a clinician fills in. Refusing to draw one
   # would make the package useless for the moment it is most wanted.
   grob <- perio_grob(perio_chart(list()))
-  expect_identical(length(grob$bands), 4L)
+  expect_identical(length(grob$bands), 6L)
   expect_true(all(is.na(grob$bands$upperbuccal$columns$cal)))
   expect_gt(length(grob$children), 100L)
   expect_identical(
@@ -165,4 +216,72 @@ test_that("the arguments are checked", {
   expect_error(perio_grob(probed, gap = -1), "non-negative")
   expect_error(perio_grob(probed, arch = "buccal"), class = "error")
   expect_error(perio_grob(probed, aspects = "mesial"), class = "error")
+})
+
+test_that("the central index band carries the numbers and the whole-tooth indices", {
+  scored <- perio_chart(list(
+    `16` = list(
+      perio = list(pd = list(MB = 4L, B = 3L, DB = 5L)),
+      plaque = list("buccal", "mesial"),
+      pi = list(buccal = 2L, mesial = 1L)
+    ),
+    `36` = list(
+      toothSelection = "implant",
+      perio = list(pd = list(MB = 5L, B = 4L, DB = 6L)),
+      mpi = list(buccal = 3L), mbi = list(buccal = 2L)
+    )
+  ))
+  grob <- perio_grob(scored)
+  named <- function(pattern) {
+    Filter(function(g) grepl(pattern, g$name), grob$children)
+  }
+  # The tooth numbers are drawn ONCE per arch, in the band both aspects face --
+  # they belong to the tooth, not to one side of it.
+  expect_identical(length(named("^upperindex[.]numbers$")), 1L)
+  expect_identical(length(named("^upperbuccal[.]numbers$")), 0L)
+  expect_identical(length(named("^upperlingual[.]numbers$")), 0L)
+
+  # An index with a score somewhere in the arch gets a row; one with none does
+  # not, because an empty row would read as "every tooth scored zero" and a
+  # grade of zero is never stored.
+  expect_identical(length(named("^upperindex[.]index[.]plaque[.]label$")), 1L)
+  expect_identical(length(named("^upperindex[.]index[.]pi[.]label$")), 1L)
+  expect_identical(length(named("^upperindex[.]index[.]gi[.]label$")), 0L)
+
+  # The Mombelli indices score an implant, so they are gated per arch exactly
+  # as the engine gates them: the lower arch has one, the upper does not.
+  expect_identical(length(named("^lowerindex[.]index[.]mpi[.]label$")), 1L)
+  expect_identical(length(named("^lowerindex[.]index[.]mbi[.]label$")), 1L)
+  expect_identical(length(named("^upperindex[.]index[.]mpi[.]label$")), 0L)
+
+  # One tile per charted tooth, four surfaces each.
+  expect_identical(length(named("^upperindex[.]index[.]plaque[.]tooth16[.]")), 4L)
+  expect_identical(length(named("^upperindex[.]index[.]plaque[.]tooth15[.]")), 0L)
+})
+
+test_that("mesial points at the midline in every quadrant of the index band", {
+  scored <- perio_chart(list(
+    `16` = list(plaque = list("mesial")),
+    `26` = list(plaque = list("mesial"))
+  ))
+  grob <- perio_grob(scored)
+  mesial_x <- function(tooth) {
+    hit <- Filter(function(g) {
+      identical(g$name, sprintf("upperindex.index.plaque.tooth%s.mesial", tooth))
+    }, grob$children)[[1L]]
+    mean(as.numeric(hit$x))
+  }
+  centre_x <- function(tooth) {
+    row <- grob$bands$upperbuccal
+    teeth <- perio_grob(scored)$children
+    hits <- Filter(function(g) {
+      grepl(sprintf("^upperindex[.]index[.]plaque[.]tooth%s[.]", tooth), g$name)
+    }, teeth)
+    mean(unlist(lapply(hits, function(g) as.numeric(g$x))))
+  }
+  # Quadrant 1 is drawn on the LEFT of the chart, so its mesial surface faces
+  # right; quadrant 2 is the mirror. A tile that ignored this would label the
+  # same side of the mouth mesial on one half and distal on the other.
+  expect_gt(mesial_x("16"), centre_x("16"))
+  expect_lt(mesial_x("26"), centre_x("26"))
 })

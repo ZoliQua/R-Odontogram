@@ -14,13 +14,42 @@ First development version. Nothing is released yet and no function is stable.
 * An **uncharted tooth is drawn, as a sound tooth**. A chart records findings;
   leaving out the teeth nobody wrote anything about would turn an unexamined
   mouth into a toothless one.
+* `plot_chart(side = "both")` draws the status and the plan together, labelled,
+  for comparison. Stacked rather than literally side by side: a chart is four
+  times wider than it is tall, so a horizontal pair is a strip no device shows
+  legibly.
+* A **finding this view cannot draw is reported, not dropped**. The render
+  contract publishes a rule for such a finding with an empty effect — the view
+  stating that it has no drawing for it — which is how `caries-lingual` and the
+  four lingual filling materials behave on the lateral view, the lingual
+  surface being behind the tooth there. Every one is named when the chart is
+  drawn, with the other view offered where it would actually show it, and the
+  grob carries the list as `unshown`. A chart that drew a lesion nowhere and
+  said nothing would disagree with its own data.
 * `plot_perio()` draws the periodontal record the way a perio chart is read:
-  one band per aspect of each arch, teeth in silhouette, the CEJ line, a
-  numbered millimetre grid running apically from it, and the gingival margin
-  and pocket-base curves with the attachment loss shaded between them. A site
-  nobody probed leaves a GAP — absence is "not charted", never "measured zero",
-  and a curve drawn through the gap would invent a healthy site at every tooth
-  the examiner skipped.
+  per arch, the buccal aspect above and the lingual below, teeth in silhouette,
+  the CEJ line, a numbered millimetre grid running apically from it, and the
+  gingival margin and pocket-base curves with the attachment loss shaded
+  between them. A site nobody probed leaves a GAP — absence is "not charted",
+  never "measured zero", and a curve drawn through the gap would invent a
+  healthy site at every tooth the examiner skipped.
+* Both of an arch's tooth drawings **face the central index band** — crowns
+  inward, roots outward into the grid their own measurements are read against —
+  and they do so identically in the maxilla and the mandible. The orientation
+  follows the aspect, not the arch. Nothing publishes this: the artwork's
+  natural placement is crown-down above and crown-up below, so two of the four
+  bands are turned over about the CEJ to reach it. The other way up, the
+  pockets are measured into the crown — a plausible-looking chart of an
+  impossible mouth, which no test of band order or curve values catches, so
+  three now pin it.
+* Between an arch's two aspects sits the **central index band**: the tooth
+  numbers, and the indices that score a tooth rather than one side of it —
+  the O'Leary plaque record, Silness-Löe PI, Löe-Silness GI, and the Mombelli
+  peri-implant pair mPI and mBI, gated to an arch with an implant exactly as
+  the engine gates them. Each is an anatomical tile per tooth, mesial always
+  pointing at the midline. An index nobody charted gets no row: an empty row
+  would read as "every tooth scored zero", and a grade of zero is never
+  stored, because it cannot be told from a surface nobody looked at.
 * The periodontal grid is scaled to the teeth and says so. The reference
   anatomy is published without a millimetre scale, so the drawing makes no
   claim to be life-size: the numbers are the measurement and the teeth are a

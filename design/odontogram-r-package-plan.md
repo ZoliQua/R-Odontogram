@@ -358,6 +358,54 @@ facet works on a dental arch for free. `ggplot2` stays in `Suggests` and the
 `ggproto` object is built in `.onLoad()`, because a suggested package cannot be
 relied on while the namespace is byte-compiled.
 
+### 7.2 What §7 still wanted, found by re-reading it — CLOSED 2026-12-16
+
+§7.1 was written from what had been built rather than from what §7 asked for,
+and three of §7's own requirements had not been met. Checking a phase against
+its own specification rather than against its implementation is the lesson, and
+it cost one re-read to find all three.
+
+- **`plot_chart()` had no status-and-plan view.** §7 item 1 asks for "status/plan
+  side by side"; `side` chose one or the other. `side = "both"` now draws the
+  pair, STACKED — a chart is four times wider than tall, so a horizontal pair is
+  a strip no device shows legibly, and the deviation from the word is stated
+  rather than quiet.
+- **The unshowable lingual lesion was documented, not said.** §7 is explicit:
+  `plot_chart()` "must therefore either draw the occlusal aspect or SAY that a
+  lingual lesion is not shown — quietly dropping the shape would be a chart that
+  disagrees with its own data." It was said in the manual page, which the person
+  reading the chart does not have open. It is now reported at draw time, by
+  name, and carried on the grob as `unshown`.
+
+  The mechanism is the find worth keeping: the contract publishes a rule for
+  such a finding with an EMPTY effect — `caries=caries-lingual` fires in the
+  front view and switches nothing on. That empty rule is the view stating it has
+  no drawing, so the detection reads the contract rather than naming a surface
+  in R. Comparing the two views' LAYER sets instead, which was the first
+  attempt, reports cusps, fissures and beauty highlights: the two drawings name
+  their own anatomy differently, and almost none of that difference is
+  information.
+- **The perio layout was the retired one.** §7 asks for "buccal aspect above,
+  lingual below, crowns facing a central index band — the design the engine
+  already ships", which is the engine's UI-3a. What was built oriented the teeth
+  per ARCH, so an arch's two aspects were the same drawing twice and the facing
+  happened between the arches; and there was no central band at all, which left
+  the tooth numbers colliding with the next band's caption.
+
+  Orientation now follows the ASPECT and is uniform across arches, as
+  `buildBuccalArchSvg`/`buildPalatalArchSvg` do it, with two of the four bands
+  turned over about the CEJ to get there. The central band carries the tooth
+  numbers once per arch and the whole-tooth indices. Three tests pin the
+  orientation — a root reaches further than a crown and must be the end the
+  measurements run into; an arch's two aspects are exact mirrors about their own
+  baselines — and all three catch the three mutations that matter (orientation
+  per arch, no flip, inverted flip).
+
+The pattern from §7.1 held once more: **the perio chart's orientation was wrong
+in a way no existing test could see**, for the same reason the odontogram's
+nearly was. A chart of an impossible mouth passes every assertion about band
+order, curve values and grob names.
+
 ## 8. Phase 4 — statistics and reliability
 
 The methodological layer, entirely absent from `tooth`:

@@ -380,3 +380,70 @@ test_that("the bone is outside the arch and the crowns face the occlusal plane",
   points <- do.call(rbind, outline$rings)
   expect_equal(diff(range(points[, "x"])), published, tolerance = 0.2)
 })
+
+test_that("a finding this view cannot draw is reported, not dropped", {
+  # `caries-lingual` and the lingual filling materials exist only on the
+  # occlusal drawings: on a buccal aspect the lingual surface is behind the
+  # tooth. Drawing the chart anyway and saying nothing would be a chart that
+  # disagrees with its own data.
+  chart <- odontogram_chart(list(
+    version = "2.22", globals = list(),
+    teeth = list(`16` = list(caries = list("caries-lingual", "caries-occlusal")))
+  ))
+  expect_message(
+    grob <- odontogram_grob(chart),
+    "caries=caries-lingual"
+  )
+  # The contract's own name for the finding: axis and value, not a layer id.
+  expect_identical(grob$unshown, list(`16` = "caries=caries-lingual"))
+  # The occlusal view draws it, so there is nothing to report there.
+  expect_silent(odontogram_grob(chart, view = "occlusal"))
+  expect_identical(odontogram_grob(chart, view = "occlusal")$unshown, list())
+})
+
+test_that("the other view is offered only for a tooth that has one", {
+  posterior <- odontogram_chart(list(
+    version = "2.22", globals = list(),
+    teeth = list(`16` = list(caries = list("caries-lingual")))
+  ))
+  anterior <- odontogram_chart(list(
+    version = "2.22", globals = list(),
+    teeth = list(`11` = list(caries = list("caries-lingual")))
+  ))
+  expect_message(odontogram_grob(posterior), 'view = "occlusal"')
+  # The occlusal set covers the posterior positions only, so a palatal lesion
+  # on an incisor is shown by no view at all. Offering one would send the
+  # caller after a chart that cannot exist.
+  messages <- testthat::capture_messages(odontogram_grob(anterior))
+  expect_true(any(grepl("caries-lingual", messages)))
+  expect_false(any(grepl("occlusal", messages)))
+})
+
+test_that("a sound chart says nothing", {
+  expect_silent(odontogram_grob(odontogram_chart(list(
+    version = "2.22", globals = list(), teeth = list()
+  ))))
+})
+
+test_that("the status and the plan can be drawn for comparison", {
+  chart <- odontogram_chart(list(
+    version = "2.22", globals = list(),
+    teeth = list(`16` = list(caries = list("caries-occlusal"))),
+    plan = list(`16` = list(restorationType = "crown", restorationMaterial = "zircon"))
+  ))
+  grDevices::pdf(NULL)
+  on.exit(grDevices::dev.off(), add = TRUE)
+  pair <- plot_chart(chart, side = "both")
+  expect_identical(names(pair), c("status", "plan"))
+  expect_identical(pair$status$side, "status")
+  expect_identical(pair$plan$side, "plan")
+  # The plan's crown is a finding the status chart does not have, so it is
+  # drawn proposed; the status chart has nothing proposed at all.
+  proposed_in <- function(grob) {
+    sum(vapply(grob$drawn, function(tooth) {
+      sum(vapply(tooth$shapes, function(s) isTRUE(s$proposed), logical(1L)))
+    }, integer(1L)))
+  }
+  expect_gt(proposed_in(pair$plan), 0L)
+  expect_identical(proposed_in(pair$status), 0L)
+})

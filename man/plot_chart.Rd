@@ -7,7 +7,7 @@
 plot_chart(
   chart,
   view = c("front", "occlusal"),
-  side = c("status", "plan"),
+  side = c("status", "plan", "both"),
   tokens = NULL,
   gap = 0.08,
   arch_gap = 0.12,
@@ -24,8 +24,9 @@ default) or \code{"occlusal"}. The occlusal view draws only the posterior
 positions, which are the ones with an occlusal drawing.}
 
 \item{side}{Which of the chart's two states to draw: \code{"status"} (what was
-found, the default) or \code{"plan"} (what is intended). A finding the plan adds
-and the status chart does not have is drawn with a dashed outline, as the
+found, the default), \code{"plan"} (what is intended), or \code{"both"} for the two
+one above the other, labelled, for comparison. A finding the plan adds and
+the status chart does not have is drawn with a dashed outline, as the
 engine draws it; the engine's tint for it is the host's choice and is not
 published, so only the dash is reproduced.}
 
@@ -45,7 +46,8 @@ wants.}
 \item{newpage}{Whether to start a new page before drawing.}
 }
 \value{
-The drawn grob, invisibly.
+The drawn grob, invisibly; for \code{side = "both"}, a named list of the
+two grobs (\code{status}, \code{plan}).
 }
 \description{
 Draws a charted mouth as a dental chart: the real reference anatomy, every
@@ -77,6 +79,14 @@ A \strong{lingual lesion does not appear on the lateral view}, because on a bucc
 aspect the lingual surface is behind the tooth and there is nothing to paint.
 Pass \code{view = "occlusal"} to see it. This is the one case where the view
 changes which findings are visible rather than only how they look.
+
+It is not dropped quietly. The render contract publishes a rule for such a
+finding with an EMPTY effect -- the view saying, in so many words, that it
+has no drawing for it -- and every one of those is reported by name when the
+chart is drawn, with the other view offered where that view would actually
+show it. The grob carries the same list as \code{unshown}, so a caller can act on
+it rather than read it. A chart that drew the lesion nowhere and said nothing
+would disagree with its own data.
 }
 
 \section{Arch order}{

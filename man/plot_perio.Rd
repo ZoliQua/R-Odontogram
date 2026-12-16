@@ -24,9 +24,10 @@ plot_perio(
 \code{"lower"}.}
 
 \item{aspects}{Which aspects of each arch: \code{"buccal"}, \code{"lingual"}, or both
-(the default). The lingual band reuses the same silhouette -- the artwork
-publishes one aspect per tooth -- so what differs between the two bands is
-the measurement, which is the part that matters.}
+(the default). The lingual band is the buccal one turned over -- the
+artwork publishes one aspect per tooth -- so what differs between the two
+is the measurement, which is the part that matters. With one aspect there
+is no central index band, because there is nothing for it to sit between.}
 
 \item{third_molars}{Whether third molars are drawn.}
 
@@ -47,12 +48,44 @@ width.}
 The drawn grob, invisibly.
 }
 \description{
-Draws the periodontal record the way a perio chart is read: one band per
-aspect of each arch, the teeth in silhouette, a red cement-enamel junction
-line, a numbered millimetre grid running apically from it, and the gingival
-margin and pocket-base curves over the top with the attachment loss shaded
-between them.
+Draws the periodontal record the way a perio chart is read: per arch, the
+buccal aspect above and the lingual below, the teeth in silhouette, a red
+cement-enamel junction line, a numbered millimetre grid running apically
+from it, and the gingival margin and pocket-base curves over the top with
+the attachment loss shaded between them.
 }
+\section{The layout, and why it is the same way up in both arches}{
+
+Each arch is drawn as buccal band, central index band, lingual band. Both
+tooth drawings FACE that central band -- crowns inward, roots outward into
+the millimetre grid their own measurements are read against -- and they do
+so identically in the maxilla and the mandible. The orientation follows the
+ASPECT, not the arch, which is the layout the engine ships and what makes
+the four bands read as one chart rather than two mirrored ones.
+
+Nothing in the specification publishes this. The artwork's natural placement
+is crown-down for the maxilla and crown-up for the mandible, so two of the
+four bands are turned over about the CEJ to reach it. Drawn the other way
+up, the pockets are measured into the crown: a plausible-looking chart of an
+impossible mouth.
+}
+
+\section{The central index band}{
+
+Between an arch's two aspects sit the tooth numbers and the indices that
+score a TOOTH rather than one side of it -- the O'Leary plaque record,
+Silness-Löe PI, Löe-Silness GI, and the two Mombelli peri-implant indices,
+mPI and mBI. Each is an anatomical tile per tooth: buccal above, lingual
+below, mesial and distal to the sides, mesial always pointing at the midline
+so the tile reads the same way round in all four quadrants.
+
+A row is drawn only where the arch has something recorded for it, and the
+Mombelli pair only where the arch has an implant, exactly as the engine
+gates them. An index nobody charted gets no row: an empty row would read as
+"every tooth scored zero", and a grade of zero is never stored, because it
+cannot be told from a surface nobody looked at.
+}
+
 \section{What the curves mean}{
 
 Both are measured from the CEJ, apically, which is why the grid runs that

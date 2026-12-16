@@ -23,8 +23,9 @@ default) or \code{"occlusal"}. The occlusal view draws only the posterior
 positions, which are the ones with an occlusal drawing.}
 
 \item{side}{Which of the chart's two states to draw: \code{"status"} (what was
-found, the default) or \code{"plan"} (what is intended). A finding the plan adds
-and the status chart does not have is drawn with a dashed outline, as the
+found, the default), \code{"plan"} (what is intended), or \code{"both"} for the two
+one above the other, labelled, for comparison. A finding the plan adds and
+the status chart does not have is drawn with a dashed outline, as the
 engine draws it; the engine's tint for it is the host's choice and is not
 published, so only the dash is reproduced.}
 
@@ -47,7 +48,9 @@ Its children are one \code{gTree} per drawn tooth, named \verb{tooth<FDI>}, each
 holding one grob per drawn shape, named \verb{tooth<FDI>.<element id>.<n>} -- so
 a particular finding can be found, recoloured or removed after the fact.
 The children are built when the grob is drawn, because the published stroke
-widths are in template units and converting them needs the device.
+widths are in template units and converting them needs the device. The grob
+also carries \code{unshown}: the findings this view has no drawing for, by
+tooth, which are reported as a message as well.
 }
 \description{
 The drawing \code{\link[=plot_chart]{plot_chart()}} draws, as a grob rather than on a device: use it
