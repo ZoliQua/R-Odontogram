@@ -25,6 +25,11 @@ First development version. Nothing is released yet and no function is stable.
   explain and no error raised. Charting the negative finding gives 1600
   observations from all 50. Nothing in the package changed; the documentation
   now says which of the two a reader has.
+* `CITATION.cff` cites the package and, as a `references` entry, the engine
+  whose specification it consumes -- with the engine's Zenodo concept DOI, and
+  deliberately none of its own: nothing here is released or archived yet, and a
+  borrowed identifier resolves to the wrong artifact. Validated against the CFF
+  1.2.0 schema.
 * A `_pkgdown.yml` reference index covers every exported topic, grouped by what
   the function is for rather than by which file it lives in. `pkgdown` is not a
   dependency -- the site is built in CI.

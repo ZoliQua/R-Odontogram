@@ -559,7 +559,13 @@ Three decisions worth keeping:
   Pages-less repository fails on every push. Both land together once Pages is
   enabled — that is a repository setting, and publishing a public site is the
   maintainer's call.
-- `CITATION.cff`, the JOSS paper, Zenodo archiving, CRAN submission.
+- `CITATION.cff` is **done** and validates against the CFF 1.2.0 schema. It
+  carries no DOI of its own on purpose -- nothing is released or archived, and
+  the engine's DOI belongs to the engine, which it cites as a `references`
+  entry instead. No `inst/CITATION` was added: without a published reference to
+  cite, R's own citation generated from DESCRIPTION is the correct one, and a
+  hand-written `inst/CITATION` would only restate it and then drift.
+- Still open: the JOSS paper, Zenodo archiving, CRAN submission.
 - The remaining `R CMD check` NOTE is "New submission" plus "Version contains
   large components", both expected for an unreleased `0.0.0.9000`.
 

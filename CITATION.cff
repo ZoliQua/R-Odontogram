@@ -3,49 +3,54 @@ message: "If you use this software, please cite it as below."
 type: software
 title: "odontogram: Clinical Dental Charting, Scientific Indices and Graphics"
 abstract: >-
-  An R package for clinical dental charting. It reads and writes the versioned
-  charting document published by the React Advanced Odontogram engine, as engine
-  JSON or as an HL7 FHIR R4 bundle, exposes it at tooth, surface and
-  probing-site level, computes caries, periodontal, peri-implant and tooth-wear
-  indices together with examiner-reliability statistics, and draws per-patient
-  odontograms and periodontal charts from reference tooth anatomy. It is a
-  second, independently conformant implementation of the same published clinical
-  specification, verified against the engine's own conformance fixtures.
+  An R implementation of a published clinical dental charting specification.
+  Reads and writes the React Advanced Odontogram engine's chart document as
+  engine JSON or HL7 FHIR R4; computes cited caries, periodontal, peri-implant
+  and tooth-wear indices; calibrates examiners; and draws odontograms and
+  periodontal charts from the engine's own measured tooth anatomy. The clinical
+  vocabulary, tooth geometry, drawing rules and document schema are read at run
+  time from the vendored specification rather than restated in R, so the two
+  implementations are held to one contract by a shared conformance suite.
 version: 0.0.0.9000
-url: "https://github.com/ZoliQua/odontogram"
+# No `date-released` and no DOI: nothing is released and nothing is archived
+# yet. A Zenodo concept DOI and a version-specific DOI are added here when the
+# first release is archived, mirroring the engine's CITATION.cff -- an invented
+# or borrowed identifier would resolve to the wrong artifact.
 repository-code: "https://github.com/ZoliQua/odontogram"
 license: MIT
 authors:
   - family-names: Dul
     given-names: Zoltán
-    email: "zoltan.dul@gmail.com"
     orcid: "https://orcid.org/0000-0002-9523-3450"
-references:
-  - type: software
-    title: "React Advanced Odontogram"
-    abstract: >-
-      The original implementation and the home of the clinical specification
-      this package implements.
-    authors:
-      - family-names: Dul
-        given-names: Zoltán
-        orcid: "https://orcid.org/0000-0002-9523-3450"
-    repository-code: "https://github.com/ZoliQua/React-Advanced-Odontogram"
-    url: "https://react-advanced-odontogram.vercel.app/"
-    license: MIT
-    doi: "10.5281/zenodo.21156787"
 keywords:
   - odontogram
   - dental chart
   - dental charting
   - dentistry
-  - oral epidemiology
-  - periodontics
-  - periodontal chart
+  - epidemiology
   - DMFT
   - ICDAS
-  - PISA
+  - periodontitis
+  - examiner calibration
   - HL7 FHIR
   - FDI notation
   - ISO 3950
   - R
+references:
+  - type: software
+    title: "React Advanced Odontogram"
+    abstract: >-
+      The reference implementation and the source of the specification this
+      package consumes. The vendored contract under inst/spec is published by
+      this engine, and verify_spec() re-hashes it against the engine's own
+      manifest.
+    version: 2.9.1
+    date-released: 2026-12-11
+    repository-code: "https://github.com/ZoliQua/React-Advanced-Odontogram"
+    url: "https://react-advanced-odontogram.vercel.app/"
+    license: MIT
+    doi: "10.5281/zenodo.21156787"
+    authors:
+      - family-names: Dul
+        given-names: Zoltán
+        orcid: "https://orcid.org/0000-0002-9523-3450"
