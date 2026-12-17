@@ -229,3 +229,100 @@ test_that("third_molars must be a flag", {
   expect_error(cpi_sextants(chart, third_molars = "yes"), "must be TRUE or FALSE")
   expect_error(cpi_sextants(chart, third_molars = NA), "must be TRUE or FALSE")
 })
+
+# ---------------------------------------------------------------------------
+# The index-tooth protocols.
+#
+# These exist because the protocol decides which teeth are read, and reading
+# fewer teeth finds less disease. Each test puts the finding on a tooth that
+# one protocol reads and another does not, so a protocol that quietly read the
+# wrong set would fail rather than agree by luck.
+
+test_that("index recording reads the index teeth and not their neighbours", {
+  # Sextant 1 is 17, 16, 15, 14; its index teeth are 17 and 16. The pocket is
+  # on 15, which the full-mouth protocol reads and the index protocol does not.
+  chart <- chart_of(list(
+    `16` = list(perio = list(pd = list(MB = 3))),
+    `17` = list(perio = list(pd = list(MB = 3))),
+    `15` = list(perio = list(pd = list(MB = 7)))
+  ))
+  expect_identical(sx(chart)$code, 4L)
+  expect_identical(cpi_sextants(chart, teeth = "index")[1L, ]$code, 0L)
+})
+
+test_that("calculus is read only on the teeth the protocol scores", {
+  chart <- chart_of(list(
+    `16` = list(perio = list(pd = list(MB = 3))),
+    `15` = list(calculus = TRUE, perio = list(pd = list(MB = 3)))
+  ))
+  expect_identical(sx(chart)$code, 2L)
+  index <- cpi_sextants(chart, teeth = "index")[1L, ]
+  expect_identical(index$code, 0L)
+  expect_false(index$calculus)
+})
+
+test_that("the under-20 set drops the second molars", {
+  # This is the whole point of the shorter set: false pockets around erupting
+  # second molars. A 7 mm reading on 17 is a code 4 to the ten-tooth protocol
+  # and invisible to the six-tooth one.
+  chart <- chart_of(list(
+    `17` = list(perio = list(pd = list(MB = 7))),
+    `16` = list(perio = list(pd = list(MB = 3))),
+    `15` = list()
+  ))
+  expect_identical(cpi_sextants(chart, teeth = "index")[1L, ]$code, 4L)
+  expect_identical(cpi_sextants(chart, teeth = "index-under-20")[1L, ]$code, 0L)
+})
+
+test_that("a qualifying sextant with no index tooth is unread, not substituted", {
+  # Four teeth present, so the sextant is not excluded, but both index teeth
+  # are gone. The secondary sources say to examine the rest instead; that rule
+  # could not be confirmed, so the answer is NA rather than a quiet fallback
+  # to the full-mouth protocol -- which would have reported code 4 here.
+  chart <- chart_of(list(
+    `17` = gone(), `16` = gone(),
+    `15` = list(perio = list(pd = list(MB = 7))),
+    `14` = list(perio = list(pd = list(MB = 7)))
+  ))
+  got <- cpi_sextants(chart, teeth = "index")[1L, ]
+  expect_true(is.na(got$code))
+  expect_false(got$excluded)
+  expect_identical(got$teeth_present, 2L)
+  expect_identical(got$teeth_scored, 0L)
+  expect_identical(sx(chart)$code, 4L)
+})
+
+test_that("the exclusion rule counts teeth in the sextant, not index teeth", {
+  # 17 and 16 are gone and 15 and 14 remain, so two teeth are present and the
+  # sextant is not excluded even though nothing in it will be read.
+  chart <- chart_of(list(
+    `17` = gone(), `16` = gone(), `15` = list(), `14` = list()
+  ))
+  got <- cpi_sextants(chart, teeth = "index")[1L, ]
+  expect_false(got$excluded)
+  expect_identical(got$teeth_present, 2L)
+})
+
+test_that("both published index sets are the ones Ainamo names", {
+  expect_setequal(
+    .cpi_index_teeth$index,
+    c("17", "16", "11", "26", "27", "37", "36", "31", "46", "47")
+  )
+  expect_setequal(
+    .cpi_index_teeth$`index-under-20`,
+    c("16", "11", "26", "36", "31", "46")
+  )
+  # One index tooth per anterior sextant and two per posterior one.
+  per_sextant <- vapply(
+    .cpi_sextant_teeth,
+    function(scope) length(intersect(scope, .cpi_index_teeth$index)),
+    integer(1L)
+  )
+  expect_identical(unname(per_sextant), c(2L, 1L, 2L, 2L, 1L, 2L))
+  # Neither set reaches a third molar.
+  expect_false(any(is_third_molar(unlist(.cpi_index_teeth, use.names = FALSE))))
+})
+
+test_that("teeth must name a known protocol", {
+  expect_error(cpi_sextants(chart_of(list()), teeth = "molars"), "arg")
+})

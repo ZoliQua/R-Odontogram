@@ -20,22 +20,31 @@
 #       tooth: "not only the worst situation as the original CPI index does")
 #     - codes 0-4 as bleeding / calculus / 4-5 mm pocket / 6 mm or deeper
 #     - X for a sextant with fewer than two teeth
-#     - third molars excluded
+#     - third molars excluded, and no third molar appears in either index set
+#
+#     - the ten epidemiological index teeth, and the six for populations under
+#       20. These came from the index's OWN AUTHOR rather than from a
+#       secondary source: Ainamo, Nordblad & Kallio (1984) set out to find the
+#       right way to apply CPITN under age 20, and their abstract names both
+#       sets outright -- "the CPITN epidemiological index teeth (17, 16; 11;
+#       26, 27; 37, 36; 31; 46, 47), and of teeth 16, 11, 26, 36, 31, 46".
+#       The semicolons are the sextant grouping: two molars per posterior
+#       sextant, one incisor per anterior one. That paper also supplies the
+#       REASON for the shorter set, which matters more than the list -- false
+#       pockets around erupting teeth, "most frequent around mandibular and
+#       maxillary second molars" at 12 and 17 -- and it independently
+#       confirms that scoring "all teeth in the sextant" is a protocol arm
+#       Ainamo himself evaluated, not a liberty taken here.
 #
 #   NOT SOURCED, and therefore NOT implemented:
-#     - the ten index teeth of the 1997 partial-recording protocol. Every
-#       secondary source agrees there are ten, two per posterior sextant and
-#       one per anterior sextant, but the actual FDI list could not be read
-#       from any source that states it. Ten wrong teeth would be worse than
-#       no partial-recording mode, so there is none. `cpi_sextants()` reads
-#       EVERY tooth in the sextant, which is the direction WHO moved in
-#       anyway: the 2013 manual "introduced the full mouth examination to
-#       assess probing depth (PD), while maintaining the use of six sextants
-#       for the clinical attachment loss (CAL) examination" (Lorenzo-Erro et
-#       al. 2022). Reading every tooth is therefore not a shortcut around the
-#       index teeth; it is the newer protocol, and it is also the only one
-#       this chart's full-mouth probing can support without discarding data.
 #     - the treatment-need mapping. See `cpi_sextants()`.
+#     - the substitution rule. Secondary descriptions say that where a
+#       qualifying sextant holds no index tooth, the remaining teeth are
+#       examined instead and their worst score stands for the sextant. That
+#       is plausible and it could not be confirmed, so it is not applied: an
+#       index-tooth run over a sextant whose index teeth are gone returns NA,
+#       which says the protocol had nothing to read there rather than
+#       silently falling back to a different protocol.
 #     - "not indicated for extraction", which qualifies the sextant-exclusion
 #       rule in several descriptions. That is a treatment decision, and a
 #       chart records a mouth. Same reasoning as Applegate's rules 1-4 in
@@ -81,6 +90,14 @@
 # So CPI counts erupted natural teeth. A sextant holding two implants and no
 # natural teeth is X: there is nothing in it this index can examine.
 
+# Ainamo, Nordblad & Kallio (1984), quoted above. Note that neither set holds
+# a third molar, so `third_molars` only ever changes which teeth count toward
+# the sextant-exclusion threshold when an index protocol is in use.
+.cpi_index_teeth <- list(
+  index = c("17", "16", "11", "26", "27", "37", "36", "31", "46", "47"),
+  `index-under-20` = c("16", "11", "26", "36", "31", "46")
+)
+
 .cpi_sextant_teeth <- list(
   `1` = c("18", "17", "16", "15", "14"),
   `2` = c("13", "12", "11", "21", "22", "23"),
@@ -109,7 +126,8 @@ cpi_examinable <- function(record) {
 #' WHO Community Periodontal Index codes, by sextant
 #'
 #' The worst periodontal finding in each of the six sextants, coded 0 to 4 on
-#' the WHO Community Periodontal Index. Every tooth in the sextant is read.
+#' the WHO Community Periodontal Index, read either from every tooth in the
+#' sextant or from the published index teeth.
 #'
 #' @section The codes:
 #'
@@ -156,17 +174,37 @@ cpi_examinable <- function(record) {
 #' a bleeding mark at a site carrying no probing depth is not counted. Calculus
 #' is per-tooth and is read whether or not the tooth was probed.
 #'
-#' @section What this is not:
+#' @section Which teeth are read, and why it changes the answer:
 #'
-#' This is not the 1997 partial-recording protocol. That protocol scores ten
-#' index teeth, and the FDI list could not be read from a source that states
-#' it, so no index-tooth mode is offered. Reading every tooth is also the
-#' direction the 2013 manual took for probing depth. The difference between
-#' the protocols is not small: against a full-mouth reference, the 1997
-#' partial protocol underestimated the prevalence of moderate-to-severe
-#' periodontitis by about 20% and of severe periodontitis by about 60%
-#' (Lorenzo-Erro et al. 2022). Figures from this function are therefore not
-#' comparable with surveys that used index teeth.
+#' `teeth = "all"` reads every tooth in the sextant. `teeth = "index"` reads
+#' the ten epidemiological index teeth -- 17, 16 and 11 and 26, 27 above, 37,
+#' 36 and 31 and 46, 47 below -- and `teeth = "index-under-20"` reads the six
+#' recommended for populations under 20: 16, 11, 26, 36, 31, 46. The shorter
+#' set drops the second molars because false pockets around erupting teeth are
+#' "most frequent around mandibular and maxillary second molars" at ages 12
+#' and 17 (Ainamo, Nordblad & Kallio 1984). The same paper found incomplete
+#' eruption of even the first molars and upper central incisors at age 7, so
+#' the six-tooth set is a recommendation for a population, not a guarantee
+#' about any one 7-year-old.
+#'
+#' **These are not interchangeable and the gap is large.** Against a
+#' full-mouth reference, index-tooth recording underestimated the prevalence
+#' of moderate-to-severe periodontitis by about 20% and of severe
+#' periodontitis by about 60% (Lorenzo-Erro et al. 2022). `"all"` is the
+#' default because this document records full-mouth probing and because it is
+#' where WHO itself moved -- the 2013 manual "introduced the full mouth
+#' examination to assess probing depth (PD), while maintaining the use of six
+#' sextants for the clinical attachment loss (CAL) examination". Use
+#' `"index"` when the figures have to line up with a survey that used index
+#' teeth, and expect them to come out lower.
+#'
+#' The exclusion rule counts the teeth in the sextant; the protocol decides
+#' which of them is read. A sextant can therefore qualify for examination and
+#' still hold no index tooth, and such a sextant returns `code = NA` with
+#' `teeth_scored = 0`. Secondary descriptions of CPITN say the remaining teeth
+#' are examined instead in that case, but that substitution rule could not be
+#' confirmed from a source that states it, so it is not applied: falling back
+#' to a different protocol without saying so would be worse than `NA`.
 #'
 #' Code 2 means calculus, because no plaque-retentive factor other than
 #' calculus is recorded anywhere in the document.
@@ -176,18 +214,27 @@ cpi_examinable <- function(record) {
 #' disease history contribute the fewest scorable sextants.
 #'
 #' @param chart An [odontogram_chart()].
+#' @param teeth Which teeth the protocol reads: `"all"` for every tooth in the
+#'   sextant, `"index"` for the ten epidemiological index teeth, or
+#'   `"index-under-20"` for the six recommended below age 20.
 #' @param third_molars Whether third molars are in scope. `FALSE`, the index's
-#'   own rule, by default. The published exception -- a third molar
+#'   own rule, by default. Neither index set holds a third molar, so under an
+#'   index protocol this only changes which teeth count toward the
+#'   sextant-exclusion threshold. The published exception -- a third molar
 #'   functioning in place of a second molar is included -- is a judgment about
 #'   function that the document does not record.
 #' @return A data frame with one row per sextant and the columns `sextant`,
-#'   `teeth_present`, `sites_probed`, `max_pd`, `bleeding`, `calculus`,
-#'   `code` and `excluded`.
+#'   `teeth_present` (the teeth the exclusion rule counted), `teeth_scored`
+#'   (the teeth the protocol read), `sites_probed`, `max_pd`, `bleeding`,
+#'   `calculus`, `code` and `excluded`.
 #' @references
 #' Ainamo J, Barmes D, Beagrie G, Cutress T, Martin J, Sardo-Infirri J (1982).
 #' Development of the World Health Organization (WHO) community periodontal
 #' index of treatment needs (CPITN). *International Dental Journal* 32(3),
 #' 281-291.
+#'
+#' Ainamo J, Nordblad A, Kallio P (1984). Use of the CPITN in populations
+#' under 20 years of age. *International Dental Journal* 34(4), 285-291.
 #'
 #' Lorenzo-Erro SM, Andrade E, Massa F, Colistro V, Asquino N, Moliterno P
 #' (2022). Periodontitis prevalence and associated factors: a comparison of
@@ -204,9 +251,15 @@ cpi_examinable <- function(record) {
 #'   package = "odontogram"
 #' ))
 #' cpi_sextants(chart)
+#'
+#' # The same mouth read through the ten index teeth, which is a different
+#' # protocol rather than a different view of the same one.
+#' cpi_sextants(chart, teeth = "index")
 #' @export
-cpi_sextants <- function(chart, third_molars = FALSE) {
+cpi_sextants <- function(chart, teeth = c("all", "index", "index-under-20"),
+                         third_molars = FALSE) {
   stop_if_not_chart(chart)
+  teeth <- match.arg(teeth)
   stop_if_not_flag(third_molars, "third_molars")
 
   sites <- perio_sites_table(chart, third_molars = third_molars)
@@ -221,8 +274,17 @@ cpi_sextants <- function(chart, third_molars = FALSE) {
     # is NULL for an unrecorded position and `cpi_examinable()` accepts it.
     present <- Filter(function(tooth) cpi_examinable(chart$teeth[[tooth]]), scope)
 
-    in_sextant <- sites[sites$tooth %in% present, , drop = FALSE]
-    calculus <- any(vapply(present, function(tooth) {
+    # The exclusion rule counts the teeth in the sextant; the protocol decides
+    # which of them is read. Those are different questions and a sextant can
+    # qualify for examination while holding no index tooth.
+    scored <- if (identical(teeth, "all")) {
+      present
+    } else {
+      intersect(present, .cpi_index_teeth[[teeth]])
+    }
+
+    in_sextant <- sites[sites$tooth %in% scored, , drop = FALSE]
+    calculus <- any(vapply(scored, function(tooth) {
       record <- chart$teeth[[tooth]]
       is.list(record) && isTRUE(json_scalar_lgl(record[["calculus"]]))
     }, logical(1L)))
@@ -247,6 +309,7 @@ cpi_sextants <- function(chart, third_molars = FALSE) {
     data.frame(
       sextant = as.integer(sextant),
       teeth_present = length(present),
+      teeth_scored = length(scored),
       sites_probed = nrow(in_sextant),
       max_pd = max_pd,
       bleeding = bleeding,

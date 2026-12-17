@@ -4,24 +4,36 @@
 \alias{cpi_sextants}
 \title{WHO Community Periodontal Index codes, by sextant}
 \usage{
-cpi_sextants(chart, third_molars = FALSE)
+cpi_sextants(
+  chart,
+  teeth = c("all", "index", "index-under-20"),
+  third_molars = FALSE
+)
 }
 \arguments{
 \item{chart}{An \code{\link[=odontogram_chart]{odontogram_chart()}}.}
 
+\item{teeth}{Which teeth the protocol reads: \code{"all"} for every tooth in the
+sextant, \code{"index"} for the ten epidemiological index teeth, or
+\code{"index-under-20"} for the six recommended below age 20.}
+
 \item{third_molars}{Whether third molars are in scope. \code{FALSE}, the index's
-own rule, by default. The published exception -- a third molar
+own rule, by default. Neither index set holds a third molar, so under an
+index protocol this only changes which teeth count toward the
+sextant-exclusion threshold. The published exception -- a third molar
 functioning in place of a second molar is included -- is a judgment about
 function that the document does not record.}
 }
 \value{
 A data frame with one row per sextant and the columns \code{sextant},
-\code{teeth_present}, \code{sites_probed}, \code{max_pd}, \code{bleeding}, \code{calculus},
-\code{code} and \code{excluded}.
+\code{teeth_present} (the teeth the exclusion rule counted), \code{teeth_scored}
+(the teeth the protocol read), \code{sites_probed}, \code{max_pd}, \code{bleeding},
+\code{calculus}, \code{code} and \code{excluded}.
 }
 \description{
 The worst periodontal finding in each of the six sextants, coded 0 to 4 on
-the WHO Community Periodontal Index. Every tooth in the sextant is read.
+the WHO Community Periodontal Index, read either from every tooth in the
+sextant or from the published index teeth.
 }
 \section{The codes}{
 
@@ -74,18 +86,38 @@ a bleeding mark at a site carrying no probing depth is not counted. Calculus
 is per-tooth and is read whether or not the tooth was probed.
 }
 
-\section{What this is not}{
+\section{Which teeth are read, and why it changes the answer}{
 
 
-This is not the 1997 partial-recording protocol. That protocol scores ten
-index teeth, and the FDI list could not be read from a source that states
-it, so no index-tooth mode is offered. Reading every tooth is also the
-direction the 2013 manual took for probing depth. The difference between
-the protocols is not small: against a full-mouth reference, the 1997
-partial protocol underestimated the prevalence of moderate-to-severe
-periodontitis by about 20\% and of severe periodontitis by about 60\%
-(Lorenzo-Erro et al. 2022). Figures from this function are therefore not
-comparable with surveys that used index teeth.
+\code{teeth = "all"} reads every tooth in the sextant. \code{teeth = "index"} reads
+the ten epidemiological index teeth -- 17, 16 and 11 and 26, 27 above, 37,
+36 and 31 and 46, 47 below -- and \code{teeth = "index-under-20"} reads the six
+recommended for populations under 20: 16, 11, 26, 36, 31, 46. The shorter
+set drops the second molars because false pockets around erupting teeth are
+"most frequent around mandibular and maxillary second molars" at ages 12
+and 17 (Ainamo, Nordblad & Kallio 1984). The same paper found incomplete
+eruption of even the first molars and upper central incisors at age 7, so
+the six-tooth set is a recommendation for a population, not a guarantee
+about any one 7-year-old.
+
+\strong{These are not interchangeable and the gap is large.} Against a
+full-mouth reference, index-tooth recording underestimated the prevalence
+of moderate-to-severe periodontitis by about 20\% and of severe
+periodontitis by about 60\% (Lorenzo-Erro et al. 2022). \code{"all"} is the
+default because this document records full-mouth probing and because it is
+where WHO itself moved -- the 2013 manual "introduced the full mouth
+examination to assess probing depth (PD), while maintaining the use of six
+sextants for the clinical attachment loss (CAL) examination". Use
+\code{"index"} when the figures have to line up with a survey that used index
+teeth, and expect them to come out lower.
+
+The exclusion rule counts the teeth in the sextant; the protocol decides
+which of them is read. A sextant can therefore qualify for examination and
+still hold no index tooth, and such a sextant returns \code{code = NA} with
+\code{teeth_scored = 0}. Secondary descriptions of CPITN say the remaining teeth
+are examined instead in that case, but that substitution rule could not be
+confirmed from a source that states it, so it is not applied: falling back
+to a different protocol without saying so would be worse than \code{NA}.
 
 Code 2 means calculus, because no plaque-retentive factor other than
 calculus is recorded anywhere in the document.
@@ -101,12 +133,19 @@ chart <- read_odontogram(system.file(
   package = "odontogram"
 ))
 cpi_sextants(chart)
+
+# The same mouth read through the ten index teeth, which is a different
+# protocol rather than a different view of the same one.
+cpi_sextants(chart, teeth = "index")
 }
 \references{
 Ainamo J, Barmes D, Beagrie G, Cutress T, Martin J, Sardo-Infirri J (1982).
 Development of the World Health Organization (WHO) community periodontal
 index of treatment needs (CPITN). \emph{International Dental Journal} 32(3),
 281-291.
+
+Ainamo J, Nordblad A, Kallio P (1984). Use of the CPITN in populations
+under 20 years of age. \emph{International Dental Journal} 34(4), 285-291.
 
 Lorenzo-Erro SM, Andrade E, Massa F, Colistro V, Asquino N, Moliterno P
 (2022). Periodontitis prevalence and associated factors: a comparison of

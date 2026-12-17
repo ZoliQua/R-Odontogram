@@ -36,18 +36,29 @@ First development version. Nothing is released yet and no function is stable.
   Publishing a guess at a treatment recommendation under a WHO index's name is
   not worth four lines, so the codes are returned and a caller holding the
   primary text can map them.
-* **No index-tooth mode, for the same reason.** The 1997 partial protocol
-  scores ten index teeth; every secondary source agrees on the count and the
-  two-per-posterior-sextant shape, but none of them states the FDI list, and
-  the 1982 paper and the WHO manuals are behind a paywall and an HTTP 403
-  respectively. Ten wrong teeth would be worse than no partial mode. Reading
-  every tooth is in any case where WHO went: the 2013 manual "introduced the
-  full mouth examination to assess probing depth (PD), while maintaining the
-  use of six sextants for the clinical attachment loss (CAL) examination".
-  The documentation states that figures from this function are therefore not
-  comparable with index-tooth surveys, and quantifies the gap -- against a
-  full-mouth reference the 1997 partial protocol underestimated moderate-to-
+* **Three recording protocols**, via `teeth`: `"all"` reads every tooth in the
+  sextant, `"index"` the ten epidemiological index teeth, `"index-under-20"`
+  the six recommended below age 20. The lists came from the index's own
+  author rather than from a secondary source -- Ainamo, Nordblad & Kallio
+  (1984) name both sets outright while working out how to apply CPITN under
+  20, and the semicolons in their "(17, 16; 11; 26, 27; 37, 36; 31; 46, 47)"
+  are the sextant grouping. That paper also gives the *reason* for the shorter
+  set, which matters more than the list: false pockets around erupting teeth,
+  "most frequent around mandibular and maxillary second molars" at 12 and 17.
+* **The protocols are not interchangeable and the gap is large.** Against a
+  full-mouth reference, index-tooth recording underestimated moderate-to-
   severe periodontitis by about 20% and severe periodontitis by about 60%.
+  `"all"` is the default because this document records full-mouth probing and
+  because it is where WHO went: the 2013 manual "introduced the full mouth
+  examination to assess probing depth (PD), while maintaining the use of six
+  sextants for the clinical attachment loss (CAL) examination".
+* The exclusion rule counts the teeth in the sextant; the protocol decides
+  which of them is read. A sextant can qualify for examination and still hold
+  no index tooth, and that returns `code = NA` with `teeth_scored = 0`.
+  Secondary accounts say the remaining teeth are examined instead; that
+  substitution rule could not be confirmed, so it is not applied -- falling
+  back to a different protocol without saying so would put two protocols in
+  one column.
 * A scorable sextant that nobody probed returns `code = NA`, not 0, and
   `excluded` keeps the index's own X apart from it: excluded means the index
   says not to score the sextant, `NA` means it says to score it and the chart

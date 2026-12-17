@@ -139,16 +139,43 @@ score. `NA` with `excluded = FALSE` means the index says to score the sextant
 and the chart does not say how. Collapsing the two would make an unexamined
 mouth and an edentulous one look alike.
 
-Two things this function does not do, both deliberately. It does not map the
-codes to CPITN's treatment-need categories, because the readable descriptions
-of that mapping contradict each other and a guessed treatment recommendation
-under a WHO index's name is not worth the four lines it would take. And it does
-not offer the 1997 index-tooth mode, because no source that could be read
-states which ten teeth those are. It reads every tooth in the sextant instead,
-which is where the 2013 manual went for probing depth -- but that makes these
-figures *not comparable* with surveys that used index teeth, which
-underestimate against a full-mouth reference by roughly 20% for
-moderate-to-severe and 60% for severe disease.
+### The protocol decides what you find
+
+By default every tooth in the sextant is read. The published epidemiological
+protocol reads ten index teeth instead, and the two are not interchangeable:
+
+```{r cpi-index}
+data.frame(
+  sextant = 1:6,
+  all = cpi_sextants(chart)$code,
+  index = cpi_sextants(chart, teeth = "index")$code,
+  under_20 = cpi_sextants(chart, teeth = "index-under-20")$code
+)
+```
+
+This record happens to agree across all three, because its disease is spread
+evenly. Do not read that as reassurance. Against a full-mouth reference,
+index-tooth recording underestimates moderate-to-severe periodontitis by
+roughly 20% and severe periodontitis by roughly 60% -- a sextant's disease
+only counts if it lands on one of the teeth the protocol looks at. Use
+`"index"` when your figures have to line up with a survey that used index
+teeth, and expect them to come out lower.
+
+The six-tooth `"index-under-20"` set drops the second molars, and the reason is
+not sampling convenience: false pockets around erupting teeth are most frequent
+around exactly those teeth at ages 12 and 17.
+
+A sextant that qualifies for examination but has lost both its index teeth
+returns `NA` under `"index"`, with `teeth_scored` of zero. Secondary accounts
+say the remaining teeth should be examined instead; that rule could not be
+confirmed from a source that states it, so it is not applied. Quietly falling
+back to the full-mouth protocol would put two different protocols in one
+column.
+
+One thing this function does not do at all: it does not map the codes to
+CPITN's treatment-need categories. The readable descriptions of that mapping
+contradict each other, and a guessed treatment recommendation under a WHO
+index's name is not worth the four lines it would take.
 
 One more limit worth knowing before you quote a code 2: the document records
 calculus but no overhanging restoration margins, and the published code 2 is

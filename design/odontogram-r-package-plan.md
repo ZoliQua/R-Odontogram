@@ -575,15 +575,17 @@ space stays a space, and the perio extent denominator treats an extraction
 socket as present. One shared presence helper would have made three of them
 quietly wrong.
 
-`cpi_sextants()` is DONE (`R/indices-cpi.R`), and the caveat turned out to be
-larger than expected: the 1982 paper is paywalled, the WHO manuals are behind
-a 403, and NO readable source states the ten index teeth of the 1997 partial
-protocol -- every one of them agrees there are ten and then omits the list.
-So the function reads every tooth in the sextant, which is also where the 2013
-manual went for probing depth, and offers no index-tooth mode rather than ten
-guessed teeth. The treatment-need mapping is likewise not implemented, because
-the readable descriptions of it contradict each other; that is the "TN" in
-CPITN, so the function is named for the index and not for the full CPITN.
+`cpi_sextants()` is DONE (`R/indices-cpi.R`), with three recording protocols:
+every tooth in the sextant, the ten epidemiological index teeth, and the six
+for under-20s. The index teeth were the hard part and the lesson is worth
+keeping: the WHO manuals are a hard 403 on WHO's own hosts, the 1982 paper is
+paywalled, and every secondary source names the count and omits the list. The
+lists finally came from the index's own author -- Ainamo, Nordblad & Kallio
+(1984), whose abstract spells out both sets while arguing for the shorter one.
+Searching for the author's *later* work beat searching for the definition.
+The treatment-need mapping is still not implemented, because the readable
+descriptions of it contradict each other; that is the "TN" in CPITN, so the
+function is named for the index and not for the full CPITN.
 Peer-reviewed grounding came from Lorenzo-Erro et al. 2022, which compares the
 two WHO protocols head to head and quantifies the partial protocol's
 underestimation (~20% moderate-severe, ~60% severe).
