@@ -128,7 +128,11 @@ reference anatomy.* That is a software paper. "Another DMFT function" is not.
 
 ## 3. Repository layout
 
-New repo `ZoliQua/odontogram`, R package at the root (CRAN requires it):
+New repo `ZoliQua/R-Odontogram` (renamed from `ZoliQua/odontogram` on
+2026-12-17 -- there are several odontogram repositories and the name now says
+which one this is; the R PACKAGE is still named `odontogram`, since that is
+what `library()` and the CRAN namespace use). R package at the root (CRAN
+requires it):
 
 ```
 DESCRIPTION  NAMESPACE  LICENSE        # MIT, matching the engine
@@ -554,7 +558,7 @@ Three decisions worth keeping:
 - **GitHub Pages is not enabled on the repository** (`has_pages: false`), so the
   pkgdown site has no home yet. The workflow is written and the `url:` is in
   `_pkgdown.yml`, but the `URL:` field in DESCRIPTION was reverted and the
-  workflow held back: advertising `https://zoliqua.github.io/odontogram/` while
+  workflow held back: advertising `https://zoliqua.github.io/R-Odontogram/` while
   it 404s is a self-inflicted `R CMD check` NOTE, and a deploy job on a
   Pages-less repository fails on every push. Both land together once Pages is
   enabled — that is a repository setting, and publishing a public site is the

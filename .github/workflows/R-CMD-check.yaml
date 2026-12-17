@@ -1,5 +1,14 @@
-# Runs `R CMD check` on the three platforms CRAN checks on. The gate for this
+# Runs `R CMD check` on Windows and two Linux R versions. The gate for this
 # package is `--as-cran` with no error, warning or note.
+#
+# macOS is deliberately NOT in the matrix. Six consecutive runs had its job
+# cancelled without executing a single step -- "The job was not acquired by
+# Runner of type hosted even after multiple attempts", GitHub's own annotation,
+# alongside its notice about macOS arm64 capacity. A job that never runs cannot
+# report anything about the code, but it does turn every run red, which trains
+# everyone to ignore a red run. CRAN builds its own macOS binaries and will
+# check there at submission; that is the check that actually matters for macOS,
+# and it is not this one.
 name: R-CMD-check
 
 on:
@@ -19,7 +28,6 @@ jobs:
       fail-fast: false
       matrix:
         config:
-          - {os: macos-latest,   r: 'release'}
           - {os: windows-latest, r: 'release'}
           - {os: ubuntu-latest,  r: 'release'}
           - {os: ubuntu-latest,  r: 'oldrel-1'}

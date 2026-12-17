@@ -126,7 +126,7 @@ Not on CRAN yet. From source:
 
 ```r
 # install.packages("remotes")
-remotes::install_github("ZoliQua/odontogram")
+remotes::install_github("ZoliQua/R-Odontogram")
 ```
 
 ## 📄 Licence

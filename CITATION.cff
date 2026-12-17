@@ -16,7 +16,7 @@ version: 0.0.0.9000
 # yet. A Zenodo concept DOI and a version-specific DOI are added here when the
 # first release is archived, mirroring the engine's CITATION.cff -- an invented
 # or borrowed identifier would resolve to the wrong artifact.
-repository-code: "https://github.com/ZoliQua/odontogram"
+repository-code: "https://github.com/ZoliQua/R-Odontogram"
 license: MIT
 authors:
   - family-names: Dul

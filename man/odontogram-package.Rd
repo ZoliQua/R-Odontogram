@@ -27,8 +27,9 @@ the engine at \url{https://github.com/ZoliQua/React-Advanced-Odontogram}.
 \seealso{
 Useful links:
 \itemize{
-  \item \url{https://github.com/ZoliQua/odontogram}
-  \item Report bugs at \url{https://github.com/ZoliQua/odontogram/issues}
+  \item \url{https://github.com/ZoliQua/R-Odontogram}
+  \item \url{https://zoliqua.github.io/R-Odontogram/}
+  \item Report bugs at \url{https://github.com/ZoliQua/R-Odontogram/issues}
 }
 
 }

@@ -25,6 +25,13 @@ First development version. Nothing is released yet and no function is stable.
   explain and no error raised. Charting the negative finding gives 1600
   observations from all 50. Nothing in the package changed; the documentation
   now says which of the two a reader has.
+* The repository is now `ZoliQua/R-Odontogram` (it was `ZoliQua/odontogram`),
+  so its name says which of several odontogram repositories it is. **The R
+  package is still named `odontogram`** -- that is what `library()` loads and
+  what the CRAN namespace would reserve; only the repository moved, and GitHub
+  redirects the old address. `remotes::install_github()` should use the new
+  name. The reference site is published at
+  <https://zoliqua.github.io/R-Odontogram/>.
 * `CITATION.cff` cites the package and, as a `references` entry, the engine
   whose specification it consumes -- with the engine's Zenodo concept DOI, and
   deliberately none of its own: nothing here is released or archived yet, and a

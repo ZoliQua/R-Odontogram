@@ -20,8 +20,9 @@ License: MIT + file LICENSE
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 RoxygenNote: 8.0.0
-URL: https://github.com/ZoliQua/odontogram
-BugReports: https://github.com/ZoliQua/odontogram/issues
+URL: https://github.com/ZoliQua/R-Odontogram,
+    https://zoliqua.github.io/R-Odontogram/
+BugReports: https://github.com/ZoliQua/R-Odontogram/issues
 Language: en-US
 Imports: 
     grDevices,
