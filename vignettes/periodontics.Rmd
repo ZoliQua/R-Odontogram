@@ -142,7 +142,8 @@ mouth and an edentulous one look alike.
 ### The protocol decides what you find
 
 By default every tooth in the sextant is read. The published epidemiological
-protocol reads ten index teeth instead, and the two are not interchangeable:
+protocol reads ten index teeth instead -- 17, 16, 11, 26, 27 above and 37, 36,
+31, 46, 47 below -- and the two are not interchangeable:
 
 ```{r cpi-index}
 data.frame(
@@ -165,22 +166,39 @@ The six-tooth `"index-under-20"` set drops the second molars, and the reason is
 not sampling convenience: false pockets around erupting teeth are most frequent
 around exactly those teeth at ages 12 and 17.
 
-A sextant that qualifies for examination but has lost both its index teeth
-returns `NA` under `"index"`, with `teeth_scored` of zero. Secondary accounts
-say the remaining teeth should be examined instead; that rule could not be
-confirmed from a source that states it, so it is not applied. Quietly falling
-back to the full-mouth protocol would put two different protocols in one
-column.
+### When the index teeth are gone
+
+A sextant can qualify for examination and still have lost every index tooth.
+WHO's rule for that case is substitution: all the teeth present in the sextant
+are examined instead, and the highest score among them stands for the sextant.
+That is applied, and the `substituted` column flags every sextant where it
+fired -- a substituted sextant was read under a different rule from its
+neighbours, and a reader comparing a row against a survey should be able to
+see that rather than infer it.
+
+Two limits on the rule are worth knowing. Substitution needs a *qualifying*
+sextant, so it never rescues an excluded one: fewer than two teeth is still
+`X`. And the two molars of a posterior sextant are paired, with no replacement
+for a missing one, so a sextant still holding one of its index molars is read
+from that molar alone and is not substituted -- even when the tooth next to it
+is the diseased one.
 
 One thing this function does not do at all: it does not map the codes to
-CPITN's treatment-need categories. The readable descriptions of that mapping
-contradict each other, and a guessed treatment recommendation under a WHO
-index's name is not worth the four lines it would take.
+CPITN's treatment-need categories. That is not a gap in the sources. WHO
+withdrew the mapping -- the 2013 manual states that recording specific dental
+treatment needs for individual teeth is no longer recommended, and its
+periodontal chapter carries no treatment-need table. A TN column here would
+revive a withdrawn index, not reconstruct a current one.
 
 One more limit worth knowing before you quote a code 2: the document records
 calculus but no overhanging restoration margins, and the published code 2 is
 "calculus or other plaque-retentive factor". A sextant whose only retentive
 factor is an overhang scores lower here than an examiner would score it.
+
+That limit binds less than it reads, because WHO dropped the calculus
+criterion outright in 2013 on the grounds that calculus is not a disease. If
+you are working to the modern reading you can ignore code 2; if you are
+reproducing a pre-2013 survey you cannot.
 
 ## Recession, furcation and implants
 

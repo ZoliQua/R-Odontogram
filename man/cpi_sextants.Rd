@@ -28,7 +28,8 @@ function that the document does not record.}
 A data frame with one row per sextant and the columns \code{sextant},
 \code{teeth_present} (the teeth the exclusion rule counted), \code{teeth_scored}
 (the teeth the protocol read), \code{sites_probed}, \code{max_pd}, \code{bleeding},
-\code{calculus}, \code{code} and \code{excluded}.
+\code{calculus}, \code{code}, \code{excluded} and \code{substituted} (whether WHO's
+substitution rule supplied the scored teeth).
 }
 \description{
 The worst periodontal finding in each of the six sextants, coded 0 to 4 on
@@ -56,14 +57,24 @@ calculus and a 5 mm pocket is a 3 rather than a 2.
 
 CPITN's name carries "of Treatment Needs", and the published index does map
 its codes onto four treatment-need categories. That mapping is not computed
-here, because the descriptions of it that could be read disagree with each
-other -- one and the same secondary source gives TN 1 as "a code of 1 or
-higher" and TN 2 as "a code of 2 or higher", which overlap, and places code
-3 in a sub-category of TN 2 that its own summary table does not have. The
-mapping is four lines of code and would look authoritative. Publishing a
-guess at a treatment recommendation under a WHO index's name is not a
-trade-off worth making, so this function reports the index and stops. The
-codes are returned, so a caller who holds the primary text can map them.
+here, for two separate reasons.
+
+The first is that it could not be read reliably: the descriptions available
+disagree with each other, and one and the same secondary source gives TN 1
+as "a code of 1 or higher" and TN 2 as "a code of 2 or higher", which
+overlap, then places code 3 in a sub-category of TN 2 that its own summary
+table does not have.
+
+The second is decisive, and it came from the primary source. WHO has
+withdrawn the mapping. The 2013 manual states that recording specific
+dental treatment needs for individual teeth is no longer recommended, and
+its periodontal chapter contains no treatment-need table; the only
+treatment-urgency field in the manual is a general one, scored 0 to 3 for
+the mouth, and is not periodontal. So a TN column would not be a
+reconstruction of a current index but a revival of a withdrawn one.
+
+The codes are returned, so a caller reproducing a pre-1997 survey who holds
+that survey's own mapping can apply it.
 }
 
 \section{Absent data}{
@@ -113,11 +124,22 @@ teeth, and expect them to come out lower.
 
 The exclusion rule counts the teeth in the sextant; the protocol decides
 which of them is read. A sextant can therefore qualify for examination and
-still hold no index tooth, and such a sextant returns \code{code = NA} with
-\code{teeth_scored = 0}. Secondary descriptions of CPITN say the remaining teeth
-are examined instead in that case, but that substitution rule could not be
-confirmed from a source that states it, so it is not applied: falling back
-to a different protocol without saying so would be worse than \code{NA}.
+still hold no index tooth. WHO's rule for that case is substitution: all
+the teeth present in the sextant are examined instead, and the highest
+score among them is recorded as the sextant's score. That is applied here,
+and the \code{substituted} column flags every sextant where it fired, because a
+substituted sextant was read under a different rule from its neighbours and
+a reader comparing sextants should be able to see that.
+
+Substitution needs a sextant that qualifies for examination, so it never
+rescues an excluded one: a sextant with fewer than two teeth stays \code{X}
+whatever those teeth are. Nor can it fire under \code{teeth = "all"}, where
+every tooth counted is already a tooth read.
+
+The companion rule from the same paragraph is that the two molars of a
+posterior sextant are paired for recording and a missing one gets no
+replacement. A sextant that still holds one of its two index molars is
+therefore read from that molar alone, not substituted.
 
 Code 2 means calculus, because no plaque-retentive factor other than
 calculus is recorded anywhere in the document.
@@ -146,6 +168,9 @@ index of treatment needs (CPITN). \emph{International Dental Journal} 32(3),
 
 Ainamo J, Nordblad A, Kallio P (1984). Use of the CPITN in populations
 under 20 years of age. \emph{International Dental Journal} 34(4), 285-291.
+
+World Health Organization (2013). \emph{Oral health surveys: basic methods},
+5th edition. Geneva: World Health Organization. Section 1.5.5.3 and Fig. 7.
 
 Lorenzo-Erro SM, Andrade E, Massa F, Colistro V, Asquino N, Moliterno P
 (2022). Periodontitis prevalence and associated factors: a comparison of

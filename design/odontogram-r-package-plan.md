@@ -583,9 +583,20 @@ paywalled, and every secondary source names the count and omits the list. The
 lists finally came from the index's own author -- Ainamo, Nordblad & Kallio
 (1984), whose abstract spells out both sets while arguing for the shorter one.
 Searching for the author's *later* work beat searching for the definition.
-The treatment-need mapping is still not implemented, because the readable
-descriptions of it contradict each other; that is the "TN" in CPITN, so the
-function is named for the index and not for the full CPITN.
+
+The WHO manual was obtained afterwards, by hand, and settled four open
+questions at once. It **confirms the ten index teeth** in its Fig. 7, tooth
+for tooth with Ainamo 1984 -- two sources thirty years apart agreeing, which
+is worth more than either alone. It **states the substitution rule** that an
+earlier revision left out as unconfirmable, so that rule is now implemented
+and flagged by a `substituted` column. It **withdraws the treatment-need
+mapping** outright, which turns a sourcing gap into a settled decision: the
+manual says recording specific treatment needs for individual teeth is no
+longer recommended, and its periodontal chapter has no TN table. And it
+**does not contain the sextant-exclusion threshold** this package codes, which
+moved that one rule from "sourced" to "secondary sources alone" -- documented
+rather than quietly left as it was. The lesson generalises: getting the
+primary source did not only fill gaps, it demoted something already built.
 Peer-reviewed grounding came from Lorenzo-Erro et al. 2022, which compares the
 two WHO protocols head to head and quantifies the partial protocol's
 underestimation (~20% moderate-severe, ~60% severe).

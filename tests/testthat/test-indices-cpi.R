@@ -274,22 +274,102 @@ test_that("the under-20 set drops the second molars", {
   expect_identical(cpi_sextants(chart, teeth = "index-under-20")[1L, ]$code, 0L)
 })
 
-test_that("a qualifying sextant with no index tooth is unread, not substituted", {
-  # Four teeth present, so the sextant is not excluded, but both index teeth
-  # are gone. The secondary sources say to examine the rest instead; that rule
-  # could not be confirmed, so the answer is NA rather than a quiet fallback
-  # to the full-mouth protocol -- which would have reported code 4 here.
+test_that("a qualifying sextant with no index tooth is read from the rest", {
+  # Two teeth present, so the sextant qualifies for examination, but both of
+  # its index teeth are gone. WHO 2013 s1.5.5.3 says to examine all the teeth
+  # present in that sextant instead and take the highest score, so this is a
+  # code 4 read off 15 and 14 -- neither of which is an index tooth.
   chart <- chart_of(list(
     `17` = gone(), `16` = gone(),
     `15` = list(perio = list(pd = list(MB = 7))),
     `14` = list(perio = list(pd = list(MB = 7)))
   ))
   got <- cpi_sextants(chart, teeth = "index")[1L, ]
-  expect_true(is.na(got$code))
+  expect_identical(got$code, 4L)
+  expect_true(got$substituted)
   expect_false(got$excluded)
   expect_identical(got$teeth_present, 2L)
-  expect_identical(got$teeth_scored, 0L)
+  expect_identical(got$teeth_scored, 2L)
+})
+
+test_that("substitution is flagged, so a substituted sextant is not mistaken
+          for an index-tooth reading", {
+  # Sextant 1 substitutes; sextant 2 has its index tooth (11) and does not.
+  # The flag is what lets a reader tell the two rows apart, since both carry
+  # a code and neither is excluded.
+  chart <- chart_of(list(
+    `17` = gone(), `16` = gone(),
+    `15` = list(perio = list(pd = list(MB = 7))),
+    `14` = list(),
+    `11` = list(perio = list(pd = list(MB = 7)))
+  ))
+  got <- cpi_sextants(chart, teeth = "index")
+  expect_true(got$substituted[[1L]])
+  expect_false(got$substituted[[2L]])
+  expect_identical(got$code[[1L]], 4L)
+  expect_identical(got$code[[2L]], 4L)
+})
+
+test_that("substitution does not rescue an excluded sextant", {
+  # One tooth present, and it is not an index tooth. Substitution needs a
+  # sextant "qualifying for examination", and an excluded one does not
+  # qualify, so this stays X rather than being read off 15.
+  chart <- chart_of(list(
+    `17` = gone(), `16` = gone(), `14` = gone(),
+    `15` = list(perio = list(pd = list(MB = 7)))
+  ))
+  got <- cpi_sextants(chart, teeth = "index")[1L, ]
+  expect_true(got$excluded)
+  expect_false(got$substituted)
+  expect_true(is.na(got$code))
+  expect_identical(got$teeth_present, 1L)
+})
+
+test_that("a sextant keeping one paired molar is read from it, not substituted", {
+  # WHO pairs the two molars of a posterior sextant and gives a missing one no
+  # replacement. 16 is gone but 17 remains, so the protocol reads 17 alone and
+  # reports what 17 shows -- health -- rather than substituting its way to the
+  # 7 mm pocket on 15. Reading all teeth finds that pocket, which is the
+  # contrast that makes this test mean something.
+  chart <- chart_of(list(
+    `17` = list(perio = list(pd = list(MB = 3))), `16` = gone(),
+    `15` = list(perio = list(pd = list(MB = 7))),
+    `14` = list()
+  ))
+  got <- cpi_sextants(chart, teeth = "index")[1L, ]
+  expect_identical(got$code, 0L)
+  expect_false(got$substituted)
+  expect_identical(got$teeth_scored, 1L)
   expect_identical(sx(chart)$code, 4L)
+})
+
+test_that("the two index protocols diverge on the same mouth through substitution", {
+  # Sextant 1's index teeth are 17 and 16; under 20 it is 16 alone. With 16
+  # gone, the ten-tooth protocol still has 17 to read and reports health; the
+  # six-tooth protocol has nothing, substitutes, and finds the pocket on 15.
+  # Same mouth, same function, 0 against 4.
+  chart <- chart_of(list(
+    `17` = list(perio = list(pd = list(MB = 3))), `16` = gone(),
+    `15` = list(perio = list(pd = list(MB = 7))),
+    `14` = list()
+  ))
+  ten <- cpi_sextants(chart, teeth = "index")[1L, ]
+  six <- cpi_sextants(chart, teeth = "index-under-20")[1L, ]
+  expect_identical(ten$code, 0L)
+  expect_false(ten$substituted)
+  expect_identical(six$code, 4L)
+  expect_true(six$substituted)
+})
+
+test_that("substitution never fires when every tooth is already read", {
+  # Under `teeth = "all"` a qualifying sextant has at least two teeth and all
+  # of them are scored, so there is no sextant left for the rule to apply to.
+  chart <- chart_of(list(
+    `17` = gone(), `16` = gone(),
+    `15` = list(perio = list(pd = list(MB = 7))),
+    `14` = list(), `11` = gone(), `36` = gone()
+  ))
+  expect_false(any(cpi_sextants(chart)$substituted))
 })
 
 test_that("the exclusion rule counts teeth in the sextant, not index teeth", {
@@ -303,7 +383,10 @@ test_that("the exclusion rule counts teeth in the sextant, not index teeth", {
   expect_identical(got$teeth_present, 2L)
 })
 
-test_that("both published index sets are the ones Ainamo names", {
+test_that("both published index sets are the ones Ainamo and WHO name", {
+  # The ten are in Ainamo, Nordblad & Kallio (1984) and in WHO 2013 Fig. 7,
+  # which draws them as 17/16, 11, 26/27 above and 47/46, 31, 36/37 below.
+  # The six are Ainamo 1984 alone; the 2013 manual does not carry them.
   expect_setequal(
     .cpi_index_teeth$index,
     c("17", "16", "11", "26", "27", "37", "36", "31", "46", "47")

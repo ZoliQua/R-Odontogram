@@ -28,14 +28,28 @@ First development version. Nothing is released yet and no function is stable.
 * `cpi_sextants()` scores the WHO Community Periodontal Index over the six
   sextants, reading every tooth in each.
 * **It stops at the codes and does not map them to treatment needs, although
-  the index's own name carries "of Treatment Needs".** The descriptions of that
-  mapping that could be read contradict each other -- one source gives TN 1 as
-  "a code of 1 or higher" and TN 2 as "a code of 2 or higher", which overlap,
-  and places code 3 in a TN 2 sub-category its own summary table does not
-  have. The mapping is four lines of code and would look authoritative.
-  Publishing a guess at a treatment recommendation under a WHO index's name is
-  not worth four lines, so the codes are returned and a caller holding the
-  primary text can map them.
+  the index's own name carries "of Treatment Needs".** Two reasons, and the
+  second is the real one. The descriptions of that mapping that could be read
+  contradict each other -- one source gives TN 1 as "a code of 1 or higher"
+  and TN 2 as "a code of 2 or higher", which overlap, and places code 3 in a
+  TN 2 sub-category its own summary table does not have. But the primary
+  source settles it: **WHO has withdrawn the mapping.** The 2013 manual states
+  that recording specific dental treatment needs for individual teeth is no
+  longer recommended, and its periodontal chapter carries no TN table at all.
+  A TN column would revive a withdrawn index rather than reconstruct a current
+  one. The codes are returned, so a caller reproducing a pre-1997 survey that
+  carries its own mapping can apply it.
+* **WHO's substitution rule is applied, and flagged.** Where a sextant
+  qualifies for examination but holds no index tooth, the 2013 manual says all
+  the teeth present in that sextant are examined and the highest score is
+  recorded for it. An earlier revision of this package returned `NA` there,
+  because the rule could not be confirmed from a source that states it; the
+  manual states it. The new `substituted` column marks every sextant read
+  under the rule, because such a sextant was scored differently from its
+  neighbours and a reader comparing rows should see that rather than infer it.
+  Substitution does not rescue an excluded sextant -- it needs one that
+  *qualifies* -- and the paired posterior molars get no replacement, so a
+  sextant still holding one of its index molars is read from that molar alone.
 * **Three recording protocols**, via `teeth`: `"all"` reads every tooth in the
   sextant, `"index"` the ten epidemiological index teeth, `"index-under-20"`
   the six recommended below age 20. The lists came from the index's own
@@ -45,6 +59,24 @@ First development version. Nothing is released yet and no function is stable.
   are the sextant grouping. That paper also gives the *reason* for the shorter
   set, which matters more than the list: false pockets around erupting teeth,
   "most frequent around mandibular and maxillary second molars" at 12 and 17.
+  **The ten are now confirmed by a second, independent source:** WHO's 2013
+  manual draws them in its Fig. 7 as 17/16, 11, 26/27 above and 47/46, 31,
+  36/37 below -- tooth for tooth what Ainamo named thirty years earlier. The
+  six-tooth set is not in that manual and still rests on Ainamo 1984 alone.
+  Restricting the analysis to index teeth is WHO's own recommendation for
+  comparing against surveys that used former versions of the CPI system, not
+  a convenience added here.
+* **One rule in this file is weaker than it was thought to be, and says so.**
+  The sextant-exclusion threshold -- fewer than two teeth means X -- is not in
+  the 2013 manual. That manual uses the phrase "qualifying for examination"
+  exactly once, inside the substitution rule, and never defines what qualifies
+  a sextant. The threshold is kept, because the alternative is scoring a lone
+  tooth as a whole sextant, but it is now the one rule in `cpi_sextants()`
+  resting on secondary descriptions alone, and the source comment marks it.
+* **Code 2 is a historical criterion, and is documented as one.** WHO removed
+  calculus from the index in 2013, stating that it is not a disease per se.
+  The code stays because `cpi_sextants()` implements the original index, but
+  a caller working to the modern reading can ignore it.
 * **The protocols are not interchangeable and the gap is large.** Against a
   full-mouth reference, index-tooth recording underestimated moderate-to-
   severe periodontitis by about 20% and severe periodontitis by about 60%.

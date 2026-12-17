@@ -7,10 +7,12 @@
 #
 # Reading the sources was the substance of this file. The 1982 paper that
 # defines CPITN (Ainamo et al., Int Dent J 32:281-291, PMID 6958657) is not
-# open access, and the WHO manuals that carry the operational protocol are
-# served from iris.who.int behind an HTTP 403. So each rule below is marked
-# with where it comes from, and the rules that could NOT be sourced are not
-# implemented rather than guessed:
+# open access. The WHO manual that carries the operational protocol -- Oral
+# health surveys: basic methods, 5th edition, WHO, Geneva, 2013 -- is served
+# from iris.who.int behind an HTTP 403 and had to be obtained by hand; its
+# section 1.5.5.3 and its Fig. 7 are cited below by number. Each rule is
+# marked with where it comes from, and the rules that could NOT be sourced
+# are not implemented rather than guessed:
 #
 #   SOURCED, and implemented:
 #     - six sextants, the posterior ones distal to the canines
@@ -19,8 +21,17 @@
 #       with the Brazilian national-survey modification that reports every
 #       tooth: "not only the worst situation as the original CPI index does")
 #     - codes 0-4 as bleeding / calculus / 4-5 mm pocket / 6 mm or deeper
-#     - X for a sextant with fewer than two teeth
 #     - third molars excluded, and no third molar appears in either index set
+#     - the six sextants by tooth number. WHO 2013 s1.5.5.3 writes them out:
+#       18-14, 13-23, 24-28, 38-34, 33-43 and 44-48.
+#     - the substitution rule. WHO 2013 s1.5.5.3: where a sextant qualifying
+#       for examination holds no index tooth, all the teeth present in that
+#       sextant are examined and the highest score is recorded for it. An
+#       earlier revision of this file left this out as unconfirmable. The
+#       manual states it, so it is applied, and `substituted` says where.
+#     - the molar pairing rule, from the same paragraph: the two molars of a
+#       posterior sextant are paired for recording and a missing one gets no
+#       replacement. Reading the index set by intersection already does this.
 #
 #     - the ten epidemiological index teeth, and the six for populations under
 #       20. These came from the index's OWN AUTHOR rather than from a
@@ -36,15 +47,20 @@
 #       confirms that scoring "all teeth in the sextant" is a protocol arm
 #       Ainamo himself evaluated, not a liberty taken here.
 #
+#       The ten are now independently confirmed: WHO 2013's Fig. 7 draws them
+#       as 17/16, 11, 26/27 above and 47/46, 31, 36/37 below. Two sources
+#       thirty years apart, agreeing tooth for tooth. The six-tooth set for
+#       populations under 20 is NOT in the 2013 manual and rests on Ainamo
+#       1984 alone.
+#
+#     - restricting the analysis to index teeth at all. WHO 2013's analysis
+#       chapter says in as many words that an investigator comparing findings
+#       with surveys where former versions of the CPI system were applied may
+#       restrict the analysis to indicator teeth only. `teeth = "index"` is
+#       that restriction, and it is WHO's own recommendation for the purpose,
+#       not a convenience added here.
+#
 #   NOT SOURCED, and therefore NOT implemented:
-#     - the treatment-need mapping. See `cpi_sextants()`.
-#     - the substitution rule. Secondary descriptions say that where a
-#       qualifying sextant holds no index tooth, the remaining teeth are
-#       examined instead and their worst score stands for the sextant. That
-#       is plausible and it could not be confirmed, so it is not applied: an
-#       index-tooth run over a sextant whose index teeth are gone returns NA,
-#       which says the protocol had nothing to read there rather than
-#       silently falling back to a different protocol.
 #     - "not indicated for extraction", which qualifies the sextant-exclusion
 #       rule in several descriptions. That is a treatment decision, and a
 #       chart records a mouth. Same reasoning as Applegate's rules 1-4 in
@@ -52,6 +68,27 @@
 #     - the third-molar exception, "unless functioning in place of second
 #       molars". Whether a third molar has taken a second molar's place is a
 #       judgment about function that no field of this document carries.
+#
+#   RESTING ON A WEAKER SOURCE THAN THIS FILE ONCE CLAIMED:
+#     - X for a sextant with fewer than two teeth. The 2013 manual does not
+#       state this. It uses the phrase "qualifying for examination" exactly
+#       once in the whole book, inside the substitution rule, and nowhere
+#       defines what makes a sextant qualify. The two-tooth threshold is what
+#       every secondary description gives and it presumably comes from an
+#       earlier edition, which has not been read here. It is kept, because
+#       the alternative is scoring a lone tooth as a whole sextant, but it is
+#       now the one rule in this file resting on secondary sources alone.
+#
+#   OBSOLETE, and therefore not implemented as current practice:
+#     - the treatment-need mapping. This is not a gap in the sources. WHO
+#       withdrew it: the 2013 manual's introduction states that recording
+#       specific dental treatment needs for individual teeth is no longer
+#       recommended, and the periodontal chapter carries no TN table at all.
+#       See `cpi_sextants()`.
+#     - calculus as a scoring criterion. WHO withdrew that too, and gave the
+#       reason: "Presence of calculus is not recorded because it is not a
+#       disease per se" (2013 manual, introduction). Code 2 stays, because
+#       this function implements the original index where it is a code.
 #
 # WHAT THE CHART CANNOT SEE.
 #
@@ -61,6 +98,11 @@
 # So code 2 here means calculus. A sextant whose only code-2 finding is an
 # overhanging margin scores lower here than an examiner would score it, and
 # that is a floor on this implementation, not a scoring choice.
+#
+# That floor matters less than it looks, because WHO removed the criterion
+# outright in 2013 as not being a disease. A caller working to the modern
+# reading can ignore code 2; a caller reproducing a pre-2013 survey cannot,
+# and for them the floor stands.
 #
 # The original is read off a WHO probe whose black band runs 3.5 to 5.5 mm,
 # so an examiner judges code 3 by seeing part of the band and code 4 by the
@@ -90,9 +132,10 @@
 # So CPI counts erupted natural teeth. A sextant holding two implants and no
 # natural teeth is X: there is nothing in it this index can examine.
 
-# Ainamo, Nordblad & Kallio (1984), quoted above. Note that neither set holds
-# a third molar, so `third_molars` only ever changes which teeth count toward
-# the sextant-exclusion threshold when an index protocol is in use.
+# The ten are Ainamo, Nordblad & Kallio (1984) and WHO 2013 Fig. 7, agreeing;
+# the six are Ainamo 1984 alone. Neither set holds a third molar, so under an
+# index protocol `third_molars` only changes which teeth count toward the
+# sextant-exclusion threshold and which are read after a substitution.
 .cpi_index_teeth <- list(
   index = c("17", "16", "11", "26", "27", "37", "36", "31", "46", "47"),
   `index-under-20` = c("16", "11", "26", "36", "31", "46")
@@ -147,14 +190,24 @@ cpi_examinable <- function(record) {
 #'
 #' CPITN's name carries "of Treatment Needs", and the published index does map
 #' its codes onto four treatment-need categories. That mapping is not computed
-#' here, because the descriptions of it that could be read disagree with each
-#' other -- one and the same secondary source gives TN 1 as "a code of 1 or
-#' higher" and TN 2 as "a code of 2 or higher", which overlap, and places code
-#' 3 in a sub-category of TN 2 that its own summary table does not have. The
-#' mapping is four lines of code and would look authoritative. Publishing a
-#' guess at a treatment recommendation under a WHO index's name is not a
-#' trade-off worth making, so this function reports the index and stops. The
-#' codes are returned, so a caller who holds the primary text can map them.
+#' here, for two separate reasons.
+#'
+#' The first is that it could not be read reliably: the descriptions available
+#' disagree with each other, and one and the same secondary source gives TN 1
+#' as "a code of 1 or higher" and TN 2 as "a code of 2 or higher", which
+#' overlap, then places code 3 in a sub-category of TN 2 that its own summary
+#' table does not have.
+#'
+#' The second is decisive, and it came from the primary source. WHO has
+#' withdrawn the mapping. The 2013 manual states that recording specific
+#' dental treatment needs for individual teeth is no longer recommended, and
+#' its periodontal chapter contains no treatment-need table; the only
+#' treatment-urgency field in the manual is a general one, scored 0 to 3 for
+#' the mouth, and is not periodontal. So a TN column would not be a
+#' reconstruction of a current index but a revival of a withdrawn one.
+#'
+#' The codes are returned, so a caller reproducing a pre-1997 survey who holds
+#' that survey's own mapping can apply it.
 #'
 #' @section Absent data:
 #'
@@ -200,11 +253,22 @@ cpi_examinable <- function(record) {
 #'
 #' The exclusion rule counts the teeth in the sextant; the protocol decides
 #' which of them is read. A sextant can therefore qualify for examination and
-#' still hold no index tooth, and such a sextant returns `code = NA` with
-#' `teeth_scored = 0`. Secondary descriptions of CPITN say the remaining teeth
-#' are examined instead in that case, but that substitution rule could not be
-#' confirmed from a source that states it, so it is not applied: falling back
-#' to a different protocol without saying so would be worse than `NA`.
+#' still hold no index tooth. WHO's rule for that case is substitution: all
+#' the teeth present in the sextant are examined instead, and the highest
+#' score among them is recorded as the sextant's score. That is applied here,
+#' and the `substituted` column flags every sextant where it fired, because a
+#' substituted sextant was read under a different rule from its neighbours and
+#' a reader comparing sextants should be able to see that.
+#'
+#' Substitution needs a sextant that qualifies for examination, so it never
+#' rescues an excluded one: a sextant with fewer than two teeth stays `X`
+#' whatever those teeth are. Nor can it fire under `teeth = "all"`, where
+#' every tooth counted is already a tooth read.
+#'
+#' The companion rule from the same paragraph is that the two molars of a
+#' posterior sextant are paired for recording and a missing one gets no
+#' replacement. A sextant that still holds one of its two index molars is
+#' therefore read from that molar alone, not substituted.
 #'
 #' Code 2 means calculus, because no plaque-retentive factor other than
 #' calculus is recorded anywhere in the document.
@@ -226,7 +290,8 @@ cpi_examinable <- function(record) {
 #' @return A data frame with one row per sextant and the columns `sextant`,
 #'   `teeth_present` (the teeth the exclusion rule counted), `teeth_scored`
 #'   (the teeth the protocol read), `sites_probed`, `max_pd`, `bleeding`,
-#'   `calculus`, `code` and `excluded`.
+#'   `calculus`, `code`, `excluded` and `substituted` (whether WHO's
+#'   substitution rule supplied the scored teeth).
 #' @references
 #' Ainamo J, Barmes D, Beagrie G, Cutress T, Martin J, Sardo-Infirri J (1982).
 #' Development of the World Health Organization (WHO) community periodontal
@@ -235,6 +300,9 @@ cpi_examinable <- function(record) {
 #'
 #' Ainamo J, Nordblad A, Kallio P (1984). Use of the CPITN in populations
 #' under 20 years of age. *International Dental Journal* 34(4), 285-291.
+#'
+#' World Health Organization (2013). *Oral health surveys: basic methods*,
+#' 5th edition. Geneva: World Health Organization. Section 1.5.5.3 and Fig. 7.
 #'
 #' Lorenzo-Erro SM, Andrade E, Massa F, Colistro V, Asquino N, Moliterno P
 #' (2022). Periodontitis prevalence and associated factors: a comparison of
@@ -283,6 +351,19 @@ cpi_sextants <- function(chart, teeth = c("all", "index", "index-under-20"),
       intersect(present, .cpi_index_teeth[[teeth]])
     }
 
+    excluded <- length(present) < 2L
+
+    # WHO 2013 s1.5.5.3: where a sextant qualifying for examination holds no
+    # index tooth, every tooth present in it is examined instead. "Qualifying"
+    # is the gate, so an excluded sextant is not rescued by this. Under
+    # `teeth = "all"` it cannot fire -- a qualifying sextant has at least two
+    # teeth and all of them are scored -- but the condition is written out
+    # rather than relying on that implication.
+    substituted <- !excluded && !identical(teeth, "all") && length(scored) == 0L
+    if (substituted) {
+      scored <- present
+    }
+
     in_sextant <- sites[sites$tooth %in% scored, , drop = FALSE]
     calculus <- any(vapply(scored, function(tooth) {
       record <- chart$teeth[[tooth]]
@@ -291,7 +372,6 @@ cpi_sextants <- function(chart, teeth = c("all", "index", "index-under-20"),
     bleeding <- any(in_sextant$bop)
     max_pd <- if (nrow(in_sextant) > 0L) max(in_sextant$pd) else NA_real_
 
-    excluded <- length(present) < 2L
     code <- if (excluded || nrow(in_sextant) == 0L) {
       NA_integer_
     } else if (max_pd >= 6) {
@@ -316,6 +396,7 @@ cpi_sextants <- function(chart, teeth = c("all", "index", "index-under-20"),
       calculus = calculus,
       code = code,
       excluded = excluded,
+      substituted = substituted,
       stringsAsFactors = FALSE
     )
   })
