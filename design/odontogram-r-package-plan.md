@@ -563,12 +563,20 @@ tiers of gap.
 lesion counted as decay, so a mouth charted with initial enamel lesions
 reported a DMFT of 4 against WHO's 0. See `NEWS.md`.
 
-**Computable from what the chart already records, still missing:**
+**Computable from what the chart already records — four now built:**
 
-- Functional dentition: number of natural teeth, WHO's >= 20-tooth functional
-  dentition, functional tooth units (occluding posterior pairs).
-- Eichner index (A1-C3), from occlusal support zones. Presence alone.
-- Kennedy classification with Applegate's rules. Presence alone.
+`eichner_index()`, `occlusal_units()`, `functional_dentition()` and
+`kennedy_classification()` are DONE (`R/indices-occlusion.R`). The finding that
+shaped the file: these four need FOUR different definitions of "present", and
+the package's periodontal rule is a fifth. Eichner counts fixed prostheses, the
+twenty-tooth criterion is explicitly without prosthesis, Kayser counted natural
+pairs with molars weighted double, Kennedy classifies the edentulous arch so a
+space stays a space, and the perio extent denominator treats an extraction
+socket as present. One shared presence helper would have made three of them
+quietly wrong.
+
+Still open in this tier:
+
 - CPI / CPITN sextant codes. Bleeding, calculus and pocket depth are all
   recorded. **Caveat:** the WHO 5th edition's exact CPI format could not be
   confirmed from the primary source -- iris.who.int serves the official PDF

@@ -25,6 +25,44 @@ First development version. Nothing is released yet and no function is stable.
   explain and no error raised. Charting the negative finding gives 1600
   observations from all 50. Nothing in the package changed; the documentation
   now says which of the two a reader has.
+* Four indices of occlusal function and partial edentulism, all read from
+  tooth presence alone: `eichner_index()` (Eichner 1955), `occlusal_units()`
+  (Käyser 1981), `functional_dentition()` and `kennedy_classification()`
+  (Kennedy 1925, with Applegate's rules).
+* **They need four different definitions of "present", and the difference is
+  the substance rather than a detail.** Eichner's support zones count "occlusal
+  contact of the existing natural teeth *or fixed prostheses*", so a bridge
+  pontic supports a zone. The twenty-tooth functional-dentition criterion is
+  explicitly *without prosthesis*, so the same pontic counts for nothing. Kayser
+  counted natural occluding pairs. Kennedy classifies the edentulous arch, so a
+  space stays a space whatever now stands in it. Collapsing these into one
+  shared presence helper would make three of the four quietly wrong; the
+  package's periodontal presence rule, where an extraction socket and an
+  unerupted tooth are *present* positions, is a fifth definition again and none
+  of these may use it. Each function states its own and says why.
+* `occlusal_units()` keeps Kayser's **weighting**: a pair of occluding premolars
+  is one unit and a pair of occluding molars is two, so a complete dentition
+  without third molars has twelve. An unweighted count of occluding pairs
+  reports eight for the same mouth and understates exactly the teeth that chew;
+  Kayser's four-unit and six-unit findings are not comparable with it.
+* None of them claims an occlusal contact it cannot see. The document records
+  no contact with the antagonist -- `contactMesial` and `contactDistal` are
+  proximal contacts between neighbours -- so a pair is counted when both
+  positions hold a tooth, which is the operational definition epidemiology uses
+  and is documented as such.
+* `kennedy_classification()` applies Applegate's rules 5 to 8, which are
+  geometry, and says plainly that rules 1 to 4 are not: they turn on whether a
+  tooth will be extracted, replaced or used as an abutment, and a chart records
+  a mouth rather than a treatment plan. Rule 1 is handed back to the caller --
+  classify the chart of the intended end state, which is what the engine's plan
+  chart is -- and rules 2 and 4 are approximated by `third_molars`.
+* A bare implant, or one carrying a healing abutment or an overdenture
+  attachment, is not occlusal support: it is not loaded and meets no antagonist,
+  and Eichner's definition says *fixed* prostheses.
+* Four mutations of the implementation -- dropping the molar weighting, letting
+  prostheses count as natural teeth, letting a Class IV arch carry
+  modifications, and treating a bare implant as support -- fail 7, 2, 1 and 2
+  tests respectively.
 * **`dmft()`, `dmfs()`, `treatment_need()` and `care_index()` gained a
   diagnostic `threshold`, and it changes numbers.** WHO scores a tooth as
   decayed at the cavitation threshold; the chart records ICDAS II, whose whole

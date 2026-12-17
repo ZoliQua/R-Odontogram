@@ -90,6 +90,19 @@ reference:
       - peri_implant_status
       - peri_implant_indices
 
+  - title: Occlusal function and partial edentulism
+    desc: >
+      Four indices read from tooth presence alone -- and each needs its own
+      definition of "present", because the published definitions disagree with
+      each other. A fixed bridge supports an Eichner zone, is not a
+      functional-dentition tooth, and leaves a Kennedy edentulous area exactly
+      where it stands.
+    contents:
+      - eichner_index
+      - occlusal_units
+      - functional_dentition
+      - kennedy_classification
+
   - title: Tooth wear
     contents:
       - tooth_wear_distribution

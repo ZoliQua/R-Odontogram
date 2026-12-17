@@ -293,6 +293,22 @@ stop_if_not_chart <- function(chart) {
   invisible(TRUE)
 }
 
+#' Refuse a flag that is not one
+#'
+#' `if (flag)` accepts a string and a number and errors only on `NA`, so a
+#' mistyped argument changes an index's definition silently rather than loudly.
+#'
+#' @param flag The value to check.
+#' @param name The argument's name, for the message.
+#' @return Invisibly `TRUE`, or an error.
+#' @noRd
+stop_if_not_flag <- function(flag, name) {
+  if (!is.logical(flag) || length(flag) != 1L || is.na(flag)) {
+    stop("`", name, "` must be TRUE or FALSE.", call. = FALSE)
+  }
+  invisible(TRUE)
+}
+
 #' @export
 print.odontogram_chart <- function(x, ...) {
   charted <- lengths(x$teeth) > 0L

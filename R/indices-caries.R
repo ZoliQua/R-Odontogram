@@ -431,11 +431,13 @@ dmft <- function(chart, missing = c("caries", "exclude"),
 #' A surface that is both filled and carious counts once, as decayed: recurrent
 #' caries is caries.
 #'
-#' @inheritSection dmft The M in DMFT
-#' @inheritSection dmft Absent data
-#'
 #' The diagnostic threshold works exactly as in [dmft()], and applies per
 #' surface here rather than per tooth.
+#'
+#' @inheritSection dmft The M in DMFT
+#' @inheritSection dmft The D in DMFT, and why it has a threshold
+#' @inheritSection dmft Two lesions the threshold cannot judge
+#' @inheritSection dmft Absent data
 #'
 #' @inheritParams dmft
 #'
