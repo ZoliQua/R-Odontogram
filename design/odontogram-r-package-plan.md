@@ -553,6 +553,43 @@ Three decisions worth keeping:
   back with a site-level identity assertion. A hand-written bundle drifts from
   the writer the moment either changes.
 
+### 9.1b Scientific gap review — 2026-12-17
+
+A full inventory of what the document records (61 per-tooth fields, 15
+case-level, 44 axes) measured against the index literature. One defect and two
+tiers of gap.
+
+**The defect, now fixed.** `dmft()` never read `cariesSeverity`. Every charted
+lesion counted as decay, so a mouth charted with initial enamel lesions
+reported a DMFT of 4 against WHO's 0. See `NEWS.md`.
+
+**Computable from what the chart already records, still missing:**
+
+- Functional dentition: number of natural teeth, WHO's >= 20-tooth functional
+  dentition, functional tooth units (occluding posterior pairs).
+- Eichner index (A1-C3), from occlusal support zones. Presence alone.
+- Kennedy classification with Applegate's rules. Presence alone.
+- CPI / CPITN sextant codes. Bleeding, calculus and pocket depth are all
+  recorded. **Caveat:** the WHO 5th edition's exact CPI format could not be
+  confirmed from the primary source -- iris.who.int serves the official PDF
+  behind a 403 -- so this must be built against the original CPITN definition
+  with the 2013 modification named, not against a guess at the current manual.
+
+**Not computable -- the chart does not record what the index needs:**
+
+| Index | What is missing |
+| --- | --- |
+| BEWE; Smith & Knight TWI | the chart records wear TYPE (attrition/erosion/abrasion/abfraction), not a grade |
+| Dean's index; TFI | `discoloration = fluorosis` is binary, with no 0-5 grade |
+| OHI-S | needs graded 0-3 debris and calculus; the chart has both as booleans |
+| DAI; IOTN | occlusal measurements (overjet, overbite, irregularity in mm) are not recorded at all |
+| PUFA | `apicalDx` gives the abscess and `radix` most of the pulpal involvement, but ulceration and fistula are not recorded |
+| PISA | the site-level input is complete; the published tooth-specific area constants are not available |
+
+None of these is approximated. The policy is the one the package already
+follows: an index whose inputs are absent is absent, rather than computed from
+a substitute that makes it look available.
+
 ### 9.2 Still open in Phase 5
 
 - **GitHub Pages is not enabled on the repository** (`has_pages: false`), so the

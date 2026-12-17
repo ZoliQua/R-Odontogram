@@ -112,6 +112,49 @@ rbind(
 )
 ```
 
+### So is the `D`, and that one is easier to get wrong
+
+WHO scores a tooth as decayed at the **cavitation threshold**. The chart records
+the ICDAS II scale, whose entire purpose is to capture the stages before that.
+The two do not mean the same thing by "decayed":
+
+```{r threshold}
+initial <- read_odontogram(
+  '{"version":"2.22","globals":{},"teeth":{
+     "16":{"caries":["caries-occlusal"],"cariesSeverity":{"occlusal":1}},
+     "26":{"caries":["caries-occlusal"],"cariesSeverity":{"occlusal":2}},
+     "36":{"caries":["caries-buccal"],"cariesSeverity":{"buccal":2}}}}'
+)
+
+c(
+  any = dmft(initial, threshold = "any")[["DMFT"]],
+  cavitated = dmft(initial)[["DMFT"]],
+  dentine = dmft(initial, threshold = "dentine")[["DMFT"]]
+)
+```
+
+Three lesions, and a DMFT of 3 or 0 depending on where the line is drawn. Only
+the second is a WHO DMFT; the first is a number that looks exactly like one and
+is not comparable with any WHO survey. The lesions are not lost either way --
+they are on the ICDAS scale, which is where a non-cavitated lesion belongs.
+
+Two lesions the threshold cannot judge are reported rather than quietly folded
+in. A lesion with **no severity recorded** is not an ICDAS 0, so it counts, and
+`D_unscored` says how many teeth rest on that:
+
+```{r unscored}
+unscored <- read_odontogram(
+  '{"version":"2.22","globals":{},"teeth":{"16":{"caries":["caries-occlusal"]}}}'
+)
+dmft(unscored)[c("D", "D_unscored")]
+```
+
+When `D_unscored` equals `D`, every threshold gives the same answer and the
+choice did nothing -- which is the difference between a WHO-comparable number
+and a coincidence. The other case is a lesion on a **filled** surface: there the
+stored severity is a CARS activity grade rather than a depth, so no depth
+threshold applies to it and it counts as the recurrent caries it is.
+
 ```{r care}
 # Of the teeth with caries experience, how many were treated.
 care_index(chart)

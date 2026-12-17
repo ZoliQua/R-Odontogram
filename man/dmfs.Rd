@@ -4,7 +4,12 @@
 \alias{dmfs}
 \title{DMFS -- decayed, missing and filled surfaces}
 \usage{
-dmfs(chart, missing = c("caries", "exclude"), third_molars = TRUE)
+dmfs(
+  chart,
+  missing = c("caries", "exclude"),
+  threshold = c("cavitated", "any", "dentine"),
+  third_molars = TRUE
+)
 }
 \arguments{
 \item{chart}{An \code{\link[=odontogram_chart]{odontogram_chart()}}.}
@@ -12,11 +17,16 @@ dmfs(chart, missing = c("caries", "exclude"), third_molars = TRUE)
 \item{missing}{How to treat a tooth that is gone: \code{"caries"} counts it as M,
 \code{"exclude"} removes it from the mouth. See above.}
 
+\item{threshold}{The diagnostic threshold a lesion must reach to count as
+decayed: \code{"cavitated"} (ICDAS 3 and up), \code{"dentine"} (ICDAS 4 and up),
+\code{"any"}, or a whole ICDAS score 0-6 for an explicit cut. See above.}
+
 \item{third_molars}{Whether to count third molars. Many surveys exclude them,
 making the full dentition 28 teeth rather than 32.}
 }
 \value{
-A named numeric vector: \code{D}, \code{M}, \code{F}, \code{DMFS} and \code{n_surfaces}.
+A named numeric vector: \code{D}, \code{M}, \code{F}, \code{DMFS}, \code{n_surfaces}, and
+\code{D_unscored}, how many of the decayed surfaces had no severity score.
 }
 \description{
 The same caries experience counted in surfaces rather than teeth, which
@@ -48,12 +58,6 @@ Implants are never counted as teeth, under either policy: an implant is not a
 tooth, and the tooth it replaced is counted by its own absence. An unerupted
 tooth is dropped too: it has no surface exposed to decay, and WHO code 8
 excludes it from the index rather than scoring it sound.
-}
-
-\section{Absent data}{
-
-A mouth with no assessable tooth gives \code{NA}, not 0. A DMFT of 0 is the
-clinical claim "caries-free", which an unexamined mouth has not made.
 }
 
 \examples{

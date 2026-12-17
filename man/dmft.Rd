@@ -4,7 +4,12 @@
 \alias{dmft}
 \title{DMFT -- decayed, missing and filled teeth}
 \usage{
-dmft(chart, missing = c("caries", "exclude"), third_molars = TRUE)
+dmft(
+  chart,
+  missing = c("caries", "exclude"),
+  threshold = c("cavitated", "any", "dentine"),
+  third_molars = TRUE
+)
 }
 \arguments{
 \item{chart}{An \code{\link[=odontogram_chart]{odontogram_chart()}}.}
@@ -12,12 +17,18 @@ dmft(chart, missing = c("caries", "exclude"), third_molars = TRUE)
 \item{missing}{How to treat a tooth that is gone: \code{"caries"} counts it as M,
 \code{"exclude"} removes it from the mouth. See above.}
 
+\item{threshold}{The diagnostic threshold a lesion must reach to count as
+decayed: \code{"cavitated"} (ICDAS 3 and up), \code{"dentine"} (ICDAS 4 and up),
+\code{"any"}, or a whole ICDAS score 0-6 for an explicit cut. See above.}
+
 \item{third_molars}{Whether to count third molars. Many surveys exclude them,
 making the full dentition 28 teeth rather than 32.}
 }
 \value{
-A named numeric vector: \code{D}, \code{M}, \code{F}, \code{DMFT} (their sum) and
-\code{n_teeth}, the number of tooth positions the index was computed over.
+A named numeric vector: \code{D}, \code{M}, \code{F}, \code{DMFT} (their sum),
+\code{n_teeth}, the number of tooth positions the index was computed over, and
+\code{D_unscored}, how many of the D teeth were counted on the strength of a
+lesion with no severity score.
 }
 \description{
 The caries experience of a mouth, counted in teeth (Klein & Palmer 1938; WHO
@@ -42,6 +53,53 @@ tooth is dropped too: it has no surface exposed to decay, and WHO code 8
 excludes it from the index rather than scoring it sound.
 }
 
+\section{The D in DMFT, and why it has a threshold}{
+
+WHO scores a tooth as decayed at the \strong{cavitation threshold}: there must be
+an unmistakable cavity, undermined enamel, or a detectably softened floor or
+wall. The stages before that are excluded on purpose, because they cannot be
+identified reliably in the field conditions a survey runs in.
+
+The chart records the ICDAS II scale, whose whole purpose is to capture those
+earlier stages. So a chart and a WHO survey do not mean the same thing by
+"decayed", and the gap is not small: a mouth whose every lesion is an initial
+enamel change scores a DMFT of 4 if each charted lesion is counted, and 0
+under WHO's own criterion. Both are defensible numbers; only one of them is a
+WHO DMFT, and nothing in the chart says which the caller wants.
+
+\code{threshold} is therefore an argument, exactly like \code{missing}:
+\itemize{
+\item \code{"cavitated"} (the default) counts a lesion from ICDAS 3 -- localised
+enamel breakdown, the first cavitated code.
+\item \code{"dentine"} counts from ICDAS 4, where dentine is involved.
+\item \code{"any"} counts every charted lesion, whatever its score.
+}
+
+WHO's wording sits between the first two -- "undermined enamel" and "softened
+floor or wall" read as dentine, "unmistakable cavity" as enamel breakdown --
+and the literature maps it both ways. This package does not pretend the
+question is settled by naming one of them \code{"who"}.
+}
+
+\section{Two lesions the threshold cannot judge}{
+
+Both count as decayed, and both are reported so the number is auditable.
+
+A lesion with \strong{no severity recorded} is not an ICDAS 0: ICDAS 0 is a sound
+surface, and this one was charted as carious. The threshold has nothing to
+act on, so the lesion counts, and \code{D_unscored} reports how many teeth are
+decayed on that basis alone. When it equals \code{D}, every threshold gives the
+same answer and the choice did nothing -- which the caller has to be able to
+see, because it is the difference between a WHO-comparable number and a
+coincidence.
+
+A lesion on a \strong{filled surface} is recurrent caries, and there the stored
+severity is a CARS activity grade rather than an ICDAS depth -- the published
+schema says so in as many words. A depth threshold cannot be applied to an
+activity score, so a recurrent lesion counts at every threshold. An examiner
+recorded caries under a restoration; that is caries.
+}
+
 \section{Absent data}{
 
 A mouth with no assessable tooth gives \code{NA}, not 0. A DMFT of 0 is the
@@ -57,6 +115,14 @@ chart <- read_odontogram(
 )
 dmft(chart)
 dmft(chart, missing = "exclude")
+
+# The same mouth, charted with initial enamel lesions rather than cavities.
+initial <- read_odontogram(
+  '{"version":"2.22","globals":{},"teeth":{
+     "16":{"caries":["caries-occlusal"],"cariesSeverity":{"occlusal":2}}}}'
+)
+dmft(initial)[["DMFT"]]                     # 0 -- WHO would score this sound
+dmft(initial, threshold = "any")[["DMFT"]]  # 1 -- every charted lesion
 
 }
 \references{

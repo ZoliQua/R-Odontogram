@@ -246,3 +246,166 @@ test_that("every index refuses something that is not a chart", {
     expect_error(f(list(a = 1)))
   }
 })
+
+
+# ---------------------------------------------------------------------------
+# The diagnostic threshold.
+#
+# The gap these cover is the one that makes a DMFT incomparable with a WHO
+# survey while looking exactly like one: the chart records ICDAS II, whose
+# purpose is to capture the stages WHO deliberately excludes.
+
+lesion <- function(surface, severity = NULL, filled = FALSE) {
+  record <- list(caries = list(paste0("caries-", surface)))
+  if (!is.null(severity)) {
+    record$cariesSeverity <- stats::setNames(list(severity), surface)
+  }
+  if (filled) {
+    record$fillingMaterial <- "composite"
+    record$fillingSurfaces <- list(surface)
+    record$fillingSurfaceMaterials <- stats::setNames(list("composite"), surface)
+  }
+  record
+}
+
+test_that("initial enamel lesions are not a WHO DMFT", {
+  # Four teeth, every lesion an initial or distinct enamel change and not one
+  # of them cavitated. Counting each charted lesion gives 4; WHO's own
+  # criterion gives 0, because every one of these is a lesion to monitor.
+  initial <- chart_of(list(
+    `16` = lesion("occlusal", 1L), `26` = lesion("occlusal", 2L),
+    `36` = lesion("buccal", 2L), `46` = lesion("occlusal", 1L)
+  ))
+
+  expect_identical(unname(dmft(initial, threshold = "any")[["DMFT"]]), 4)
+  expect_identical(unname(dmft(initial)[["DMFT"]]), 0)
+  expect_identical(unname(dmft(initial, threshold = "dentine")[["DMFT"]]), 0)
+
+  # And the lesions have not been lost -- they are still on the ICDAS scale,
+  # which is where a non-cavitated lesion belongs.
+  scale <- icdas_distribution(initial)
+  expect_identical(sum(scale$icdas), 4L)
+})
+
+test_that("the cut moves the count one grade at a time", {
+  mouth <- chart_of(list(
+    `16` = lesion("occlusal", 2L), `26` = lesion("occlusal", 3L),
+    `36` = lesion("occlusal", 4L), `46` = lesion("occlusal", 5L)
+  ))
+  counts <- vapply(
+    c("any", "cavitated", "dentine"),
+    function(th) unname(dmft(mouth, threshold = th)[["DMFT"]]), numeric(1L)
+  )
+  expect_identical(unname(counts), c(4, 3, 2))
+
+  # An explicit cut reaches the grades the three names do not.
+  expect_identical(unname(dmft(mouth, threshold = 5)[["DMFT"]]), 1)
+  expect_identical(unname(dmft(mouth, threshold = 6)[["DMFT"]]), 0)
+  expect_identical(unname(dmft(mouth, threshold = 0)[["DMFT"]]), 4)
+})
+
+test_that("a lesion with no severity counts at every threshold, and says so", {
+  # The commonest chart of all: a lesion recorded without a score. It is NOT an
+  # ICDAS 0 -- ICDAS 0 is a sound surface and this one was charted as carious --
+  # so the threshold has nothing to act on and the lesion counts.
+  unscored <- chart_of(list(`16` = lesion("occlusal")))
+
+  for (th in c("any", "cavitated", "dentine")) {
+    counts <- dmft(unscored, threshold = th)
+    expect_identical(unname(counts[["D"]]), 1)
+    # D_unscored == D is the signal that the threshold decided nothing here.
+    expect_identical(unname(counts[["D_unscored"]]), 1)
+  }
+
+  # Which is why the existing suite is blind to the threshold: none of its
+  # fixtures scores severity, so every one of them takes this path.
+  mixed <- chart_of(list(`16` = lesion("occlusal"), `26` = lesion("occlusal", 5L)))
+  expect_identical(unname(dmft(mixed)[["D"]]), 2)
+  expect_identical(unname(dmft(mixed)[["D_unscored"]]), 1)
+})
+
+test_that("a recurrent lesion is not on the ICDAS scale and is not thresholded", {
+  # On a filled surface the stored severity is a CARS activity grade, not a
+  # depth -- the published schema says so. A depth cut cannot be applied to an
+  # activity score, and an examiner recorded caries under a restoration.
+  recurrent <- chart_of(list(`16` = lesion("occlusal", 1L, filled = TRUE)))
+
+  for (th in c("any", "cavitated", "dentine")) {
+    counts <- dmft(recurrent, threshold = th)
+    expect_identical(unname(counts[["D"]]), 1)
+    expect_identical(unname(counts[["F"]]), 0)
+    # Not flagged: a recurrent lesion is decisive on its own.
+    expect_identical(unname(counts[["D_unscored"]]), 0)
+  }
+})
+
+test_that("a tooth whose only lesion is below the cut is F when restored and sound when not", {
+  # The threshold has to be applied where the tooth is scored, not subtracted
+  # from D afterwards: under WHO a restored tooth with no cavitated lesion is F,
+  # and an unrestored one is sound. Subtracting would leave both as neither.
+  restored <- chart_of(list(`16` = utils::modifyList(
+    lesion("buccal", 1L),
+    list(
+      fillingMaterial = "composite", fillingSurfaces = list("occlusal"),
+      fillingSurfaceMaterials = list(occlusal = "composite")
+    )
+  )))
+  counts <- dmft(restored)
+  expect_identical(unname(counts[["D"]]), 0)
+  expect_identical(unname(counts[["F"]]), 1)
+
+  bare <- chart_of(list(`16` = lesion("buccal", 1L)))
+  expect_identical(unname(dmft(bare)[["DMFT"]]), 0)
+  expect_identical(unname(dmft(bare)[["F"]]), 0)
+})
+
+test_that("dmfs thresholds per surface and reports its own unscored count", {
+  mouth <- chart_of(list(`16` = list(
+    caries = list("caries-occlusal", "caries-buccal", "caries-mesial"),
+    cariesSeverity = list(occlusal = 5L, buccal = 2L)
+  )))
+  # occlusal 5 counts, buccal 2 does not, mesial is unscored and counts.
+  counts <- dmfs(mouth)
+  expect_identical(unname(counts[["D"]]), 2)
+  expect_identical(unname(counts[["D_unscored"]]), 1)
+  expect_identical(unname(dmfs(mouth, threshold = "any")[["D"]]), 3)
+})
+
+test_that("treatment need and the care index inherit the threshold", {
+  initial <- chart_of(list(`16` = lesion("occlusal", 2L)))
+  expect_identical(unname(treatment_need(initial)[["teeth"]]), 0)
+  expect_identical(unname(treatment_need(initial, threshold = "any")[["teeth"]]), 1)
+
+  # A mouth with one filling and one enamel lesion: fully treated at the
+  # cavitation threshold, half treated if the enamel lesion is counted as decay.
+  mouth <- chart_of(list(
+    `16` = lesion("occlusal", 2L),
+    `26` = list(
+      fillingMaterial = "composite", fillingSurfaces = list("occlusal"),
+      fillingSurfaceMaterials = list(occlusal = "composite")
+    )
+  ))
+  expect_identical(unname(care_index(mouth)[["care_index"]]), 100)
+  expect_identical(unname(care_index(mouth, threshold = "any")[["care_index"]]), 50)
+})
+
+test_that("an impossible threshold is refused rather than rounded", {
+  mouth <- chart_of(list(`16` = lesion("occlusal", 5L)))
+  expect_error(dmft(mouth, threshold = 9), "whole ICDAS score, 0 to 6")
+  expect_error(dmft(mouth, threshold = 2.5), "whole ICDAS score, 0 to 6")
+  expect_error(dmft(mouth, threshold = c(2, 4)), "whole ICDAS score, 0 to 6")
+  # No preset is named for WHO, because WHO's wording maps onto two of these
+  # and the literature does not agree which.
+  expect_error(dmft(mouth, threshold = "who"), "should be one of")
+})
+
+test_that("an unassessable mouth gives NA for the unscored count too", {
+  empty <- chart_of(list())
+  all_implants <- chart_of(stats::setNames(
+    lapply(fdi_teeth(), function(...) list(toothSelection = "implant")), fdi_teeth()
+  ))
+  expect_identical(unname(dmft(all_implants)[["D_unscored"]]), NA_real_)
+  expect_identical(unname(dmfs(all_implants)[["D_unscored"]]), NA_real_)
+  # A sound mouth has a real zero, not an NA.
+  expect_identical(unname(dmft(empty)[["D_unscored"]]), 0)
+})

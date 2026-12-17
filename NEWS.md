@@ -25,6 +25,35 @@ First development version. Nothing is released yet and no function is stable.
   explain and no error raised. Charting the negative finding gives 1600
   observations from all 50. Nothing in the package changed; the documentation
   now says which of the two a reader has.
+* **`dmft()`, `dmfs()`, `treatment_need()` and `care_index()` gained a
+  diagnostic `threshold`, and it changes numbers.** WHO scores a tooth as
+  decayed at the cavitation threshold; the chart records ICDAS II, whose whole
+  purpose is to capture the stages before that. Until now every charted lesion
+  counted as decay whatever its score -- `cariesSeverity` was not read at all --
+  so a mouth whose every lesion was an initial enamel change reported a DMFT of
+  4 where WHO's own criterion gives 0, and a treatment need of 12.5% of the
+  dentition where there was nothing to fill. The default is now `"cavitated"`
+  (ICDAS 3 and up); `"dentine"` (ICDAS 4 and up), `"any"` and an explicit ICDAS
+  cut are the alternatives. No preset is named `"who"`: WHO's wording reads onto
+  both of the first two and the literature maps it both ways, so naming one of
+  them after WHO would settle a question this package has no standing to settle.
+* The threshold is applied where a tooth is **scored**, not subtracted from `D`
+  afterwards. A tooth whose only lesion falls below the cut is `F` if it carries
+  a restoration and sound if it does not -- which is what WHO would score it.
+  Subtracting afterwards would leave it as neither.
+* Two lesions a depth threshold cannot judge are counted and reported instead of
+  being folded in silently. A lesion with **no severity recorded** is not an
+  ICDAS 0 -- ICDAS 0 is a sound surface and this one was charted as carious --
+  so it counts, and the new `D_unscored` says how many teeth rest on that alone.
+  When `D_unscored` equals `D` the threshold decided nothing, which is the
+  difference between a WHO-comparable number and a coincidence. A lesion on a
+  **filled** surface is recurrent caries, where the stored severity is a CARS
+  activity grade and not a depth -- the published schema says so -- so it counts
+  at every threshold.
+* The existing caries tests all passed before and after this change, which is
+  the point: not one of their fixtures scores severity, so every one takes the
+  unscored path and the suite was blind to the threshold entirely. Eleven new
+  tests cover it, and reverting the implementation fails ten of them.
 * The repository is now `ZoliQua/R-Odontogram` (it was `ZoliQua/odontogram`),
   so its name says which of several odontogram repositories it is. **The R
   package is still named `odontogram`** -- that is what `library()` loads and

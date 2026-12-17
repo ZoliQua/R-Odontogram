@@ -4,17 +4,26 @@
 \alias{treatment_need}
 \title{The unmet treatment need of a mouth}
 \usage{
-treatment_need(chart, third_molars = TRUE)
+treatment_need(
+  chart,
+  threshold = c("cavitated", "any", "dentine"),
+  third_molars = TRUE
+)
 }
 \arguments{
 \item{chart}{An \code{\link[=odontogram_chart]{odontogram_chart()}}.}
+
+\item{threshold}{The diagnostic threshold a lesion must reach to count as
+decayed: \code{"cavitated"} (ICDAS 3 and up), \code{"dentine"} (ICDAS 4 and up),
+\code{"any"}, or a whole ICDAS score 0-6 for an explicit cut. See above.}
 
 \item{third_molars}{Whether to count third molars. Many surveys exclude them,
 making the full dentition 28 teeth rather than 32.}
 }
 \value{
-A named numeric vector: \code{teeth}, \code{surfaces}, and \code{percent_of_teeth},
-the share of assessable teeth affected.
+A named numeric vector: \code{teeth}, \code{surfaces}, \code{percent_of_teeth},
+the share of assessable teeth affected, and \code{teeth_unscored}, how many of
+the affected teeth rest on a lesion with no severity score.
 }
 \description{
 The teeth and surfaces carrying an untreated lesion, which is what a survey
@@ -28,6 +37,11 @@ endodontic reason is not here: those are different diagnoses with different
 thresholds, and rolling them into one number would make it mean nothing in
 particular. For an endodontic or periodontal need, read \code{\link[=odontogram_diagnoses]{odontogram_diagnoses()}}
 and \code{\link[=perio_classification]{perio_classification()}}.
+
+It inherits \code{\link[=dmft]{dmft()}}'s diagnostic threshold, and the default matters more
+here than anywhere: treatment need is what a survey converts into a budget,
+and an initial enamel lesion is a lesion to monitor, not a cavity to fill.
+Counting every charted lesion would turn a recall list into a drilling list.
 }
 \examples{
 chart <- read_odontogram(

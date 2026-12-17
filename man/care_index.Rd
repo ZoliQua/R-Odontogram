@@ -4,10 +4,18 @@
 \alias{care_index}
 \title{The Care Index and the Restorative Index}
 \usage{
-care_index(chart, third_molars = TRUE)
+care_index(
+  chart,
+  threshold = c("cavitated", "any", "dentine"),
+  third_molars = TRUE
+)
 }
 \arguments{
 \item{chart}{An \code{\link[=odontogram_chart]{odontogram_chart()}}.}
+
+\item{threshold}{The diagnostic threshold a lesion must reach to count as
+decayed: \code{"cavitated"} (ICDAS 3 and up), \code{"dentine"} (ICDAS 4 and up),
+\code{"any"}, or a whole ICDAS score 0-6 for an explicit cut. See above.}
 
 \item{third_molars}{Whether to count third molars. Many surveys exclude them,
 making the full dentition 28 teeth rather than 32.}
