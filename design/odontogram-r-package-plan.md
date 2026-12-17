@@ -575,13 +575,21 @@ space stays a space, and the perio extent denominator treats an extraction
 socket as present. One shared presence helper would have made three of them
 quietly wrong.
 
-Still open in this tier:
+`cpi_sextants()` is DONE (`R/indices-cpi.R`), and the caveat turned out to be
+larger than expected: the 1982 paper is paywalled, the WHO manuals are behind
+a 403, and NO readable source states the ten index teeth of the 1997 partial
+protocol -- every one of them agrees there are ten and then omits the list.
+So the function reads every tooth in the sextant, which is also where the 2013
+manual went for probing depth, and offers no index-tooth mode rather than ten
+guessed teeth. The treatment-need mapping is likewise not implemented, because
+the readable descriptions of it contradict each other; that is the "TN" in
+CPITN, so the function is named for the index and not for the full CPITN.
+Peer-reviewed grounding came from Lorenzo-Erro et al. 2022, which compares the
+two WHO protocols head to head and quantifies the partial protocol's
+underestimation (~20% moderate-severe, ~60% severe).
 
-- CPI / CPITN sextant codes. Bleeding, calculus and pocket depth are all
-  recorded. **Caveat:** the WHO 5th edition's exact CPI format could not be
-  confirmed from the primary source -- iris.who.int serves the official PDF
-  behind a 403 -- so this must be built against the original CPITN definition
-  with the 2013 modification named, not against a guess at the current manual.
+**This tier is now closed.** Everything in it that the chart can support is
+built; what remains in it is not buildable from this document.
 
 **Not computable -- the chart does not record what the index needs:**
 

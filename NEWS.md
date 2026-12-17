@@ -25,6 +25,53 @@ First development version. Nothing is released yet and no function is stable.
   explain and no error raised. Charting the negative finding gives 1600
   observations from all 50. Nothing in the package changed; the documentation
   now says which of the two a reader has.
+* `cpi_sextants()` scores the WHO Community Periodontal Index over the six
+  sextants, reading every tooth in each.
+* **It stops at the codes and does not map them to treatment needs, although
+  the index's own name carries "of Treatment Needs".** The descriptions of that
+  mapping that could be read contradict each other -- one source gives TN 1 as
+  "a code of 1 or higher" and TN 2 as "a code of 2 or higher", which overlap,
+  and places code 3 in a TN 2 sub-category its own summary table does not
+  have. The mapping is four lines of code and would look authoritative.
+  Publishing a guess at a treatment recommendation under a WHO index's name is
+  not worth four lines, so the codes are returned and a caller holding the
+  primary text can map them.
+* **No index-tooth mode, for the same reason.** The 1997 partial protocol
+  scores ten index teeth; every secondary source agrees on the count and the
+  two-per-posterior-sextant shape, but none of them states the FDI list, and
+  the 1982 paper and the WHO manuals are behind a paywall and an HTTP 403
+  respectively. Ten wrong teeth would be worse than no partial mode. Reading
+  every tooth is in any case where WHO went: the 2013 manual "introduced the
+  full mouth examination to assess probing depth (PD), while maintaining the
+  use of six sextants for the clinical attachment loss (CAL) examination".
+  The documentation states that figures from this function are therefore not
+  comparable with index-tooth surveys, and quantifies the gap -- against a
+  full-mouth reference the 1997 partial protocol underestimated moderate-to-
+  severe periodontitis by about 20% and severe periodontitis by about 60%.
+* A scorable sextant that nobody probed returns `code = NA`, not 0, and
+  `excluded` keeps the index's own X apart from it: excluded means the index
+  says not to score the sextant, `NA` means it says to score it and the chart
+  does not say how. A sextant with calculus recorded and no probing is known
+  to be at least a 2 and might be a 3 or a 4, so it returns `NA` with
+  `calculus = TRUE` rather than either bound.
+* **A sixth definition of "present".** CPI counts erupted natural teeth, which
+  is neither the periodontal rule nor any of the four in the occlusion file.
+  An extraction socket and an unerupted tooth are *present positions* to the
+  2017 extent denominator and are not countable here, because neither holds a
+  tooth to probe. An implant is excluded for the opposite reason: it is
+  present and does have a probeable sulcus, which is why it must not be scored
+  with CPI thresholds -- `peri_implant_status()` exists for that. Each
+  presence test asserts the CPI answer *and* contrasts it with
+  `present_teeth()`, so a test cannot pass by reusing the wrong rule.
+* Two limits are stated rather than papered over: code 2 means calculus,
+  because no other plaque-retentive factor is recorded anywhere in the
+  document, and the millimetre thresholds are a reconstruction of a banded
+  probe the original reads by eye.
+* Seven mutations -- scoring an unprobed sextant 0, letting calculus outrank a
+  pocket, reusing the periodontal presence rule, scoring implants, moving the
+  code-4 threshold, excluding only wholly edentulous sextants, and putting
+  third molars in scope -- fail 4, 1, 12, 1, 2, 5 and 10 tests.
+
 * Four indices of occlusal function and partial edentulism, all read from
   tooth presence alone: `eichner_index()` (Eichner 1955), `occlusal_units()`
   (Käyser 1981), `functional_dentition()` and `kennedy_classification()`

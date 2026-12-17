@@ -1,0 +1,231 @@
+# The WHO Community Periodontal Index, by sextant.
+#
+# Three things can go wrong in a sextant index and all three are tested here:
+# which teeth make a sextant scorable, what the worst finding in it is, and
+# what happens when nobody probed it. The last one is the trap: a quiet
+# sextant and an unexamined sextant both look like "no findings" and only one
+# of them is a zero.
+#
+# The presence tests are the point of the file. CPI needs its own definition
+# of "present" and the package already held five others, so each presence test
+# asserts the CPI answer AND contrasts it with `present_teeth()`, the
+# periodontal rule it would be most tempting to reuse. A test that only
+# asserted the CPI answer would still pass if someone routed this index
+# through the wrong rule and the two happened to agree on that fixture.
+
+chart_of <- function(teeth) {
+  suppressWarnings(odontogram_chart(
+    list(version = "2.22", globals = list(), teeth = teeth),
+    validate = "none"
+  ))
+}
+
+# Sextant 1 without third molars is 17, 16, 15, 14. These helpers keep every
+# test to one moving part: 16 carries the finding, 15 keeps the sextant
+# scorable, and nothing else in the sextant is touched.
+sx <- function(chart, n = 1L) cpi_sextants(chart)[n, ]
+
+at_16 <- function(...) {
+  chart_of(list(`16` = list(...), `15` = list()))
+}
+
+probed <- function(pd, ...) {
+  list(perio = list(pd = list(MB = pd), ...))
+}
+
+gone <- function() list(toothSelection = "no-tooth-after-extraction")
+
+test_that("a probed sextant with nothing wrong is code 0", {
+  got <- sx(at_16(perio = list(pd = list(MB = 3))))
+  expect_identical(got$code, 0L)
+  expect_false(got$excluded)
+  expect_identical(got$sites_probed, 1L)
+})
+
+test_that("bleeding is code 1", {
+  got <- sx(at_16(perio = list(pd = list(MB = 3), bop = list("MB"))))
+  expect_identical(got$code, 1L)
+  expect_true(got$bleeding)
+})
+
+test_that("calculus is code 2 and outranks bleeding", {
+  got <- sx(at_16(
+    calculus = TRUE,
+    perio = list(pd = list(MB = 3), bop = list("MB"))
+  ))
+  expect_identical(got$code, 2L)
+  expect_true(got$calculus)
+  expect_true(got$bleeding)
+})
+
+test_that("a 4 mm pocket is code 3 and a 5 mm pocket is still code 3", {
+  expect_identical(sx(at_16(perio = list(pd = list(MB = 4))))$code, 3L)
+  expect_identical(sx(at_16(perio = list(pd = list(MB = 5))))$code, 3L)
+})
+
+test_that("a 6 mm pocket is code 4", {
+  expect_identical(sx(at_16(perio = list(pd = list(MB = 6))))$code, 4L)
+  expect_identical(sx(at_16(perio = list(pd = list(MB = 9))))$code, 4L)
+})
+
+test_that("a pocket outranks calculus rather than the other way round", {
+  # The sextant's score is its worst finding, so calculus beside a 5 mm pocket
+  # must not pull the code back down to 2.
+  got <- sx(at_16(calculus = TRUE, perio = list(pd = list(MB = 5))))
+  expect_identical(got$code, 3L)
+  expect_true(got$calculus)
+})
+
+test_that("the code is the worst finding in the sextant, not the last tooth read", {
+  chart <- chart_of(list(
+    `16` = list(perio = list(pd = list(MB = 6))),
+    `15` = list(perio = list(pd = list(MB = 2))),
+    `14` = list(perio = list(pd = list(MB = 2)))
+  ))
+  got <- sx(chart)
+  expect_identical(got$code, 4L)
+  expect_identical(got$max_pd, 6)
+  expect_identical(got$sites_probed, 3L)
+})
+
+test_that("a sextant with two or more examinable teeth is scored", {
+  expect_false(sx(at_16(perio = list(pd = list(MB = 3))))$excluded)
+})
+
+test_that("a sextant with one examinable tooth is excluded, and X is not a code", {
+  chart <- chart_of(list(
+    `16` = list(perio = list(pd = list(MB = 7))),
+    `17` = gone(), `15` = gone(), `14` = gone()
+  ))
+  got <- sx(chart)
+  expect_true(got$excluded)
+  expect_true(is.na(got$code))
+  expect_identical(got$teeth_present, 1L)
+})
+
+test_that("an extraction socket does not keep a sextant scorable", {
+  # This is where CPI parts company with the periodontal presence rule, which
+  # reads the 2017 extent denominator and counts a socket as a PRESENT
+  # position. There is no tooth in a socket to probe, so CPI cannot count it.
+  chart <- chart_of(list(
+    `16` = list(perio = list(pd = list(MB = 3))),
+    `17` = gone(), `15` = gone(), `14` = gone()
+  ))
+  expect_true(sx(chart)$excluded)
+  expect_identical(sx(chart)$teeth_present, 1L)
+  # The contrast that makes the test bind: the rule next door says four.
+  upper_right <- intersect(
+    present_teeth(chart, third_molars = FALSE),
+    c("17", "16", "15", "14")
+  )
+  expect_length(upper_right, 4L)
+})
+
+test_that("an unerupted tooth does not keep a sextant scorable", {
+  chart <- chart_of(list(
+    `16` = list(perio = list(pd = list(MB = 3))),
+    `17` = list(toothSelection = "tooth-under-gum"),
+    `15` = list(toothSelection = "tooth-under-gum"),
+    `14` = list(toothSelection = "tooth-under-gum")
+  ))
+  expect_true(sx(chart)$excluded)
+  expect_identical(sx(chart)$teeth_present, 1L)
+  expect_length(
+    intersect(present_teeth(chart, third_molars = FALSE), c("17", "16", "15", "14")),
+    4L
+  )
+})
+
+test_that("an implant is neither counted nor scored", {
+  # An implant is present and has a probeable sulcus, which is exactly why it
+  # is excluded: peri-implant probing is a different index with different
+  # thresholds. An 8 mm sulcus on an implant must not read as CPI code 4.
+  chart <- chart_of(list(
+    `16` = list(perio = list(pd = list(MB = 3))),
+    `15` = list(perio = list(pd = list(MB = 3))),
+    `17` = list(toothSelection = "implant", perio = list(pd = list(MB = 8))),
+    `14` = gone()
+  ))
+  got <- sx(chart)
+  expect_identical(got$code, 0L)
+  expect_identical(got$teeth_present, 2L)
+  expect_identical(got$max_pd, 3)
+})
+
+test_that("a milk tooth is examinable", {
+  chart <- chart_of(list(
+    `16` = list(toothSelection = "milktooth", perio = list(pd = list(MB = 4))),
+    `15` = list(toothSelection = "milktooth")
+  ))
+  got <- sx(chart)
+  expect_false(got$excluded)
+  expect_identical(got$code, 3L)
+})
+
+test_that("a scorable sextant nobody probed has no code, not a code of zero", {
+  got <- sx(chart_of(list(`16` = list(), `15` = list())))
+  expect_true(is.na(got$code))
+  expect_false(got$excluded)
+  expect_identical(got$sites_probed, 0L)
+  expect_true(is.na(got$max_pd))
+})
+
+test_that("calculus without probing reports the finding but still no code", {
+  # The sextant is known to be at least a 2 and might be a 3 or a 4. Returning
+  # 2 would claim the pockets were ruled out; returning 0 would claim health.
+  got <- sx(at_16(calculus = TRUE))
+  expect_true(is.na(got$code))
+  expect_true(got$calculus)
+  expect_identical(got$sites_probed, 0L)
+})
+
+test_that("excluded and unexamined are different states, not one NA", {
+  chart <- chart_of(list(
+    `16` = list(), `15` = list(),
+    `26` = list(), `27` = gone(), `25` = gone(), `24` = gone()
+  ))
+  got <- cpi_sextants(chart)
+  unexamined <- got[got$sextant == 1L, ]
+  excluded <- got[got$sextant == 3L, ]
+  expect_true(is.na(unexamined$code) && !unexamined$excluded)
+  expect_true(is.na(excluded$code) && excluded$excluded)
+})
+
+test_that("bleeding on an unprobed site is not counted, as in bop_percent", {
+  got <- sx(at_16(perio = list(pd = list(MB = 3), bop = list("MB", "DB", "B"))))
+  expect_identical(got$sites_probed, 1L)
+  expect_identical(got$code, 1L)
+})
+
+test_that("third molars are out of scope by default", {
+  chart <- chart_of(list(
+    `18` = list(perio = list(pd = list(MB = 8))),
+    `17` = gone(), `16` = gone(), `15` = gone(), `14` = gone()
+  ))
+  default <- sx(chart)
+  expect_true(default$excluded)
+  expect_identical(default$teeth_present, 0L)
+  included <- cpi_sextants(chart, third_molars = TRUE)[1L, ]
+  expect_identical(included$teeth_present, 1L)
+})
+
+test_that("every mouth yields exactly six sextants in order", {
+  got <- cpi_sextants(chart_of(list()))
+  expect_identical(nrow(got), 6L)
+  expect_identical(got$sextant, 1:6)
+})
+
+test_that("an empty document scores nothing anywhere", {
+  # Every position is unrecorded, so every position holds a tooth and no
+  # sextant is excluded -- but nothing was probed, so nothing has a code.
+  got <- cpi_sextants(chart_of(list()))
+  expect_true(all(is.na(got$code)))
+  expect_false(any(got$excluded))
+  expect_true(all(got$sites_probed == 0L))
+})
+
+test_that("third_molars must be a flag", {
+  chart <- chart_of(list())
+  expect_error(cpi_sextants(chart, third_molars = "yes"), "must be TRUE or FALSE")
+  expect_error(cpi_sextants(chart, third_molars = NA), "must be TRUE or FALSE")
+})

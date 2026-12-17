@@ -119,6 +119,42 @@ surveillance case definition tuned for population prevalence, 2017 is a
 clinical staging system -- and a study that cites one should not quietly be
 compared with a study that cites the other.
 
+## Screening by sextant: the CPI
+
+`cpi_sextants()` reduces the mouth to the six sextants of the WHO Community
+Periodontal Index and reports the worst finding in each.
+
+```{r cpi}
+cpi_sextants(chart)
+```
+
+Sextant 5 is the one to read first. It has six teeth and `sites_probed` of
+zero, so its code is `NA` rather than `0`: this record probed the posterior
+sextants and the upper anteriors and left the lower anteriors alone. A `0`
+there would have reported six healthy teeth that nobody looked at.
+
+Note that `NA` and `excluded` are not the same answer. `excluded` is the
+index's own X, meaning fewer than two teeth and a sextant the index says not to
+score. `NA` with `excluded = FALSE` means the index says to score the sextant
+and the chart does not say how. Collapsing the two would make an unexamined
+mouth and an edentulous one look alike.
+
+Two things this function does not do, both deliberately. It does not map the
+codes to CPITN's treatment-need categories, because the readable descriptions
+of that mapping contradict each other and a guessed treatment recommendation
+under a WHO index's name is not worth the four lines it would take. And it does
+not offer the 1997 index-tooth mode, because no source that could be read
+states which ten teeth those are. It reads every tooth in the sextant instead,
+which is where the 2013 manual went for probing depth -- but that makes these
+figures *not comparable* with surveys that used index teeth, which
+underestimate against a full-mouth reference by roughly 20% for
+moderate-to-severe and 60% for severe disease.
+
+One more limit worth knowing before you quote a code 2: the document records
+calculus but no overhanging restoration margins, and the published code 2 is
+"calculus or other plaque-retentive factor". A sextant whose only retentive
+factor is an overhang scores lower here than an examiner would score it.
+
 ## Recession, furcation and implants
 
 This record carries none of the three, which is worth showing rather than
