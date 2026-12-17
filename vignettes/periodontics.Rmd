@@ -200,6 +200,74 @@ criterion outright in 2013 on the grounds that calculus is not a disease. If
 you are working to the modern reading you can ignore code 2; if you are
 reproducing a pre-2013 survey you cannot.
 
+### The index WHO replaced it with
+
+Everything above is the 1982 index. The 5th edition of the WHO manual replaced
+it in 2013 with three measurements on three scales, and `cpi_modified()`
+carries the two that are scored per tooth:
+
+```{r cpi-modified}
+scores <- cpi_modified(chart)
+head(scores, 8)
+```
+
+Bleeding and pocketing are now separate scores, and the examination is
+full-mouth rather than sampled -- the manual's stated reason being that since
+every tooth is already assessed for caries, the same examination should be
+made of the periodontium. The summary statistics the manual asks for fall out
+of the frame directly:
+
+```{r cpi-modified-summary}
+c(
+  teeth_present = sum(scores$present),
+  bleeding = sum(scores$bleeding_code == 1, na.rm = TRUE),
+  pocket_4_5 = sum(scores$pocket_code == 1, na.rm = TRUE),
+  pocket_6_plus = sum(scores$pocket_code == 2, na.rm = TRUE)
+)
+```
+
+The third measurement stayed on the six sextants and on the index teeth:
+
+```{r cpi-cal}
+cpi_attachment_loss(chart)
+```
+
+Attachment level is `pd + gm`, so this reads deeper than the pocket scores do.
+The codes are bands on the WHO probe -- 0--3 mm, 4--5, 6--8, 9--11, 12 or more
+-- rather than millimetre thresholds, and the manual is blunt about what the
+sampling costs: the system estimates lifetime accumulated attachment
+destruction so that *population groups* can be compared, and is not designed
+to describe the full extent of attachment loss in an individual. For one
+patient, read `perio_classification()` or the site table.
+
+### Do not put the two generations in one column
+
+This is the trap worth stating outright. **A 2013 code 2 is a pocket of 6 mm
+or more. A 1982 code 2 is calculus.** On the same tooth:
+
+```{r cpi-not-comparable}
+modified <- cpi_modified(chart)
+data.frame(
+  index = c("CPI 1982 (cpi_sextants)", "CPI modified 2013 (cpi_modified)"),
+  code = c(
+    cpi_sextants(chart)[1, ]$code,
+    modified[modified$tooth == "16", ]$pocket_code
+  )
+)
+```
+
+Both rows are reading the same 6 mm pocket on tooth 16, and the smaller number
+is the worse finding, because the scales run differently.
+Calculus moves the old code and not the new one at all -- WHO removed the
+criterion in 2013 on the grounds that calculus is not a disease. Use
+`cpi_sextants()` to compare against a survey that used the old index, and the
+2013 pair for current work, and never add them together.
+
+One rule both generations share, and neither function applies: pocket depth
+and attachment loss are not recorded below 15 years of age. That governs what
+an examiner collects rather than how a record is scored, so a chart carrying
+the readings is scored and `chart$case$age` is left for you to act on.
+
 ## Recession, furcation and implants
 
 This record carries none of the three, which is worth showing rather than

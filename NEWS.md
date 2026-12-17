@@ -77,6 +77,40 @@ First development version. Nothing is released yet and no function is stable.
   calculus from the index in 2013, stating that it is not a disease per se.
   The code stays because `cpi_sextants()` implements the original index, but
   a caller working to the modern reading can ignore it.
+* `cpi_modified()` and `cpi_attachment_loss()` implement **what the 2013
+  manual replaced the sextant index with**, and they are deliberately not the
+  same function. The 5th edition splits periodontal status into three
+  measurements on three scales: gingival bleeding per tooth (0-1), pocket
+  depth per tooth (0-2) and loss of attachment per sextant (0-4, read from
+  the index teeth). `cpi_modified()` returns the first two, one row per tooth
+  position; `cpi_attachment_loss()` returns the third.
+* **The two CPI generations never share a column, and a test enforces it.** A
+  2013 code 2 is a pocket of 6 mm or more; a 1982 code 2 is calculus. On the
+  same mouth a 6 mm pocket is a `4` under `cpi_sextants()` and a `2` under
+  `cpi_modified()` -- the smaller number being the worse finding. A tooth with
+  calculus and a healthy sulcus is a `2` under the old index and health under
+  the new one. Both contrasts are asserted, in both directions.
+* **Attachment loss is banded to the probe, not measured.** The codes are
+  0-3 mm, 4-5, 6-8, 9-11 and 12 or more, which are ring positions on the WHO
+  probe rather than millimetre thresholds; this package stores millimetres, so
+  the bands are the published figures applied to a different kind of reading.
+  Attachment level is `pd + gm`, so 3 mm of pocket over 3 mm of recession is a
+  code 2 while the pocket alone would not score at all.
+* **Third molars are in by default for the 2013 functions and out for the
+  1982 one.** That inconsistency is the sources'. The 2013 assessment form
+  rules a per-tooth grid running 18 through 28 and 48 through 38, and the
+  manual writes the attachment-loss sextants out as 18-14 ... 44-48; the older
+  index excludes third molars by its own rule. Harmonising the defaults would
+  misreport one index or the other.
+* **The WHO age rule is documented and not applied.** Neither pocket depth nor
+  attachment loss is recorded below 15 years of age. That instruction governs
+  what an examiner collects, not how a collected record is scored, so a chart
+  carrying the readings is scored; blanking them would discard measurements to
+  enforce a protocol already departed from. `chart$case$age` is where a caller
+  building a survey dataset would read the age.
+* The manual's score `9`, "tooth excluded", is **not produced**: it is an
+  examiner's judgment that probing a particular tooth would not mean what it
+  usually means, and nothing in this document records such a judgment.
 * **The protocols are not interchangeable and the gap is large.** Against a
   full-mouth reference, index-tooth recording underestimated moderate-to-
   severe periodontitis by about 20% and severe periodontitis by about 60%.

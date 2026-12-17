@@ -82,6 +82,8 @@ reference:
       - perio_classification
       - cdc_aap_case
       - cpi_sextants
+      - cpi_modified
+      - cpi_attachment_loss
       - bop_percent
       - plaque_control_record
       - plaque_index
