@@ -168,6 +168,13 @@ reference:
       - geom_odontogram
       - coord_odontogram
 
+  - title: Demonstration
+    desc: >
+      A viewer, not a clinical instrument. It computes nothing of its own --
+      every figure it shows is an exported function's return value.
+    contents:
+      - run_demo
+
   - title: The package
     contents:
       - odontogram-package

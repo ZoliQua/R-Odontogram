@@ -2,6 +2,20 @@
 
 First development version. Nothing is released yet and no function is stable.
 
+* `run_demo()` launches a **`shiny` demonstration** (`inst/shiny/demo/app.R`):
+  it reads one of the bundled records or a file of your own, draws the chart
+  and the periodontal chart, and shows what every index makes of the same
+  mouth. It computes nothing of its own -- each figure is an exported
+  function's return value -- so a wrong number there is a wrong number in the
+  package. `shiny` is a suggested dependency; nothing else needs it.
+  Two things the viewer refuses to do, because both would turn a reading
+  failure into a clinical finding: it decides from the document itself whether
+  a file is a payload or a FHIR bundle, rather than letting
+  `read_odontogram()` parse a bundle into a chart with no teeth and report
+  `NA` everywhere; and it refuses a chart that carries no teeth at all instead
+  of displaying it as an unexamined mouth. `NA` is printed as `NA` and is
+  never rendered as a zero.
+
 * Four **vignettes**, each built from shipped example data rather than from
   snippets that cannot be run: `introduction` (the chart, the three tidy views,
   the caries indices), `periodontics` (the site level, clinical attachment

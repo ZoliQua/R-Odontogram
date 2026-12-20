@@ -39,6 +39,7 @@ Suggests:
     lme4 (>= 1.1-30),
     rmarkdown (>= 2.14),
     scales,
+    shiny (>= 1.7.0),
     testthat (>= 3.0.0),
     tibble (>= 3.0.0),
     withr (>= 2.5.0)
