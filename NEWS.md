@@ -2,6 +2,19 @@
 
 First development version. Nothing is released yet and no function is stable.
 
+* `extent_severity_index()` computes the two scores of Carlos, Wolfe and
+  Kingman (1986): how much of the mouth has lost attachment, and how much the
+  affected part has lost. A single score cannot tell a little loss everywhere
+  from severe loss in one place, which is why the index is a pair.
+  Severity is `NA`, not zero, in a mouth with no affected site: the mean has no
+  terms. Extent in that same mouth is a real zero, because sites were examined
+  and none was affected. The threshold is strict -- loss GREATER than 1 mm --
+  and is an argument, because the primary abstract states the half-mouth
+  protocol but not the cut, which rests on secondary descriptions.
+  The original 14-site half-mouth reduction is not applied: it governs what an
+  examiner collects, not how a record is scored. Compose it with
+  `partial_mouth()` for numbers comparable with the published index.
+
 * `partial_mouth()` applies a **published partial-mouth recording protocol** to
   a full-mouth chart and returns the chart that protocol would have produced,
   alongside what the restriction cost: means, extent scores, the bias and the

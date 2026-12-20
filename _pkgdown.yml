@@ -84,6 +84,7 @@ reference:
       - cpi_sextants
       - cpi_modified
       - cpi_attachment_loss
+      - extent_severity_index
       - bop_percent
       - plaque_control_record
       - plaque_index

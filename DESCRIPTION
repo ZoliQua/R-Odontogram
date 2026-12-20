@@ -12,8 +12,8 @@ Description: Reads, writes, analyses and draws clinical dental charts. Consumes
     distributions, Significant Caries Index, Root Caries Index), periodontal
     indices and case definitions (2017 World Workshop staging, grading and
     extent, CDC/AAP, the WHO Community Periodontal Index in both its 1982 and
-    2013 forms, bleeding on probing, plaque and gingival indices, furcation and
-    recession classification),
+    2013 forms, the Carlos extent and severity index, bleeding on probing,
+    plaque and gingival indices, furcation and recession classification),
     peri-implant and tooth-wear measures, and examiner-reliability statistics.
     Draws per-patient odontograms and periodontal charts from reference tooth
     anatomy, and population-level surface heatmaps.
