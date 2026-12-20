@@ -147,6 +147,8 @@ reference:
       - cohort_prevalence
       - dmft_distribution
       - odontogram_model
+      - design_effect
+      - sample_size_clustered
 
   - title: Drawing
     contents:

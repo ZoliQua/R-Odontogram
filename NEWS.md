@@ -2,6 +2,20 @@
 
 First development version. Nothing is released yet and no function is stable.
 
+* `design_effect()` and `sample_size_clustered()` put a number on the problem
+  `odontogram_model()` exists to solve. The first reports how many independent
+  observations a cohort's teeth, surfaces or sites are actually worth -- the
+  within-mouth correlation, Kish's design effect and the effective sample size.
+  The second turns that correlation into the patient count a study needs, which
+  at site level is routinely several times the naive one.
+  Three honesty constraints are built in. The correlation uses the
+  analysis-of-variance `m0` for unequal mouths rather than the arithmetic mean,
+  and a test pins the difference. A negative variance component is reported as
+  `icc = 0` with the untruncated estimate beside it, so the truncation is
+  visible. Required counts round up, never to nearest: rounding 9.1 patients
+  down to 9 is a study short of its own calculation. The design effect returned
+  is a floor, because unequal mouth sizes only ever raise it.
+
 * `extent_severity_index()` computes the two scores of Carlos, Wolfe and
   Kingman (1986): how much of the mouth has lost attachment, and how much the
   affected part has lost. A single score cannot tell a little loss everywhere

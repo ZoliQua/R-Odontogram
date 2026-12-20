@@ -14,7 +14,9 @@ Description: Reads, writes, analyses and draws clinical dental charts. Consumes
     extent, CDC/AAP, the WHO Community Periodontal Index in both its 1982 and
     2013 forms, the Carlos extent and severity index, bleeding on probing,
     plaque and gingival indices, furcation and recession classification),
-    peri-implant and tooth-wear measures, and examiner-reliability statistics.
+    peri-implant and tooth-wear measures, examiner-reliability statistics, the
+    partial-mouth recording protocols used by national surveys, and the design
+    effect of teeth clustered within mouths.
     Draws per-patient odontograms and periodontal charts from reference tooth
     anatomy, and population-level surface heatmaps.
 License: MIT + file LICENSE
