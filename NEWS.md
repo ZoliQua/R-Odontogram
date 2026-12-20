@@ -2,6 +2,27 @@
 
 First development version. Nothing is released yet and no function is stable.
 
+* `write_omop()` exports a cohort as the **OMOP Common Data Model v5.4**
+  `PERSON` and `MEASUREMENT` tables, for the cohort studies and federated
+  networks built on that model. Every column name and its order is read from
+  OHDSI's own machine-readable field list, and pinned by a test as a literal,
+  so a renamed column fails here and not in somebody's database.
+  Three things it refuses to fake. Every `*_concept_id` is 0, the CDM's own
+  value for "no matching concept": mapping LOINC to standard concepts needs the
+  OHDSI vocabulary, which this package does not ship and will not approximate,
+  and `unmapped` lists exactly what needs it. `measurement_date` is required by
+  the CDM and is taken from `case$examDate` or an argument -- never from
+  today's date, which would move every historical examination to the day of the
+  export. And `case$patientName` is written nowhere, while `patientDob` is
+  reduced to the year `PERSON` asks for, with the day and month left empty
+  although the CDM has columns for them.
+  One finding worth stating: **MEASUREMENT in v5.4 has no anatomic-site
+  column**, so there is nowhere in the model to record that a probing depth
+  belongs to one site of one tooth. The detail goes into
+  `measurement_source_value` as `"<LOINC>|<tooth>|<site>"`, the convention ETL
+  work uses, and comes back relationally in a `sites` frame that is explicitly
+  not a CDM table.
+
 * `write_fhir(profile = "dental-data-exchange")` asserts the **Dental Finding
   profile** of the HL7 FHIR Implementation Guide: Dental Data Exchange,
   Release 1 - US Realm (STU 1, 1.0.0, FHIR 4.0.1) on every Observation, and

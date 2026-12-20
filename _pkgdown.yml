@@ -44,6 +44,7 @@ reference:
       - chart_source
       - read_nhanes
       - nhanes_teeth
+      - write_omop
 
   - title: Tidy views
     desc: >
