@@ -2,6 +2,18 @@
 
 First development version. Nothing is released yet and no function is stable.
 
+* The package Description **claimed the periodontal inflamed surface area**
+  before the index existed. No `R/` or `man/` file ever mentioned it. The claim
+  is removed, and `?odontogram-package` now carries a section naming every
+  index this package deliberately does not compute, in the three categories
+  that matter: the chart holds no input for it (Smith & Knight TWI, BEWE,
+  Dean's and Thylstrup-Fejerskov fluorosis, the Dental Aesthetic Index), no
+  source this package may read publishes its coefficients (PISA and PESA), or
+  the source itself withdrew it (the WHO per-tooth treatment-need codes and the
+  calculus criterion). Fluorosis and the DAI are WHO survey components, so they
+  are recorded as gaps in survey coverage waiting on the engine's
+  specification, not as indices held to be out of scope.
+
 * `run_demo()` launches a **`shiny` demonstration** (`inst/shiny/demo/app.R`):
   it reads one of the bundled records or a file of your own, draws the chart
   and the periodontal chart, and shows what every index makes of the same
