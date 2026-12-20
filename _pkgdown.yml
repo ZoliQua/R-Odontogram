@@ -45,6 +45,8 @@ reference:
       - read_nhanes
       - nhanes_teeth
       - write_omop
+      - write_redcap
+      - redcap_dictionary
 
   - title: Tidy views
     desc: >

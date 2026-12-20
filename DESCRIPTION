@@ -7,8 +7,9 @@ Authors@R:
 Description: Reads, writes, analyses and draws clinical dental charts. Consumes
     the versioned charting document and clinical-axis vocabulary published by
     the React Advanced Odontogram engine, as engine JSON or as an HL7 FHIR R4
-    bundle, reads the NHANES periodontal examination files, and exposes all of
-    it at tooth, surface and probing-site level. Computes
+    bundle, reads the NHANES periodontal examination files, exports cohorts to
+    the OMOP Common Data Model and to REDCap, and exposes all of it at tooth,
+    surface and probing-site level. Computes
     caries indices (DMFT/DMFS and the deciduous forms, ICDAS II severity
     distributions, Significant Caries Index, Root Caries Index), periodontal
     indices and case definitions (2017 World Workshop staging, grading and

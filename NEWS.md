@@ -2,6 +2,27 @@
 
 First development version. Nothing is released yet and no function is stable.
 
+* `write_redcap()` and `redcap_dictionary()` export a cohort as the
+  **person-level dataset a REDCap project imports** -- one row per patient, one
+  column per index -- together with the data dictionary defining the
+  instrument. The seventeen dictionary columns and their order come from a real
+  REDCap export, not from documentation about one, and are pinned as literals
+  by a test.
+  Person level is the deliberate level. REDCap records a participant; exporting
+  teeth would need a repeating instrument whose design depends on how the
+  project was built. It is also the level at which the clustering
+  `design_effect()` measures does not arise, so an ordinary test on these
+  columns is sound.
+  The dictionary's column set is version-dependent -- newer REDCap releases add
+  an eighteenth, `Field Annotation` -- so `extra_columns` appends what an
+  instance needs and the help page says the authoritative header is the
+  dictionary that instance exports.
+  Nothing is rounded, because a caller can round a number and cannot un-round
+  one. An index that could not be computed is an empty cell, never a zero.
+  `case$patientName` and `case$patientDob` are not exported, and no field is
+  marked in REDCap's `Identifier?` column, because nothing exported identifies
+  anyone.
+
 * `write_omop()` exports a cohort as the **OMOP Common Data Model v5.4**
   `PERSON` and `MEASUREMENT` tables, for the cohort studies and federated
   networks built on that model. Every column name and its order is read from
