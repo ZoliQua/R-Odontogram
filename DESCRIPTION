@@ -7,7 +7,8 @@ Authors@R:
 Description: Reads, writes, analyses and draws clinical dental charts. Consumes
     the versioned charting document and clinical-axis vocabulary published by
     the React Advanced Odontogram engine, as engine JSON or as an HL7 FHIR R4
-    bundle, and exposes it at tooth, surface and probing-site level. Computes
+    bundle, reads the NHANES periodontal examination files, and exposes all of
+    it at tooth, surface and probing-site level. Computes
     caries indices (DMFT/DMFS and the deciduous forms, ICDAS II severity
     distributions, Significant Caries Index, Root Caries Index), periodontal
     indices and case definitions (2017 World Workshop staging, grading and
@@ -37,6 +38,7 @@ Depends:
     R (>= 4.1)
 Suggests: 
     geepack (>= 1.3.0),
+    foreign (>= 0.8-80),
     ggplot2 (>= 3.4.0),
     knitr (>= 1.40),
     lme4 (>= 1.1-30),

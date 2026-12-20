@@ -2,6 +2,32 @@
 
 First development version. Nothing is released yet and no function is stable.
 
+* `read_nhanes()` reads the **NHANES periodontal examination files** into one
+  chart per participant, so every index, drawing and clustered model here can
+  run on a national sample instead of one clinic's records. `nhanes_teeth()`
+  ships the universal-to-FDI mapping, read off the codebook's own tooth labels
+  rather than assumed.
+  Attachment level is taken from the file's own `LA` and the gingival margin is
+  set to `LA - PC`, so `cal = pd + gm` reproduces NHANES exactly. This is on
+  purpose: the codebook gives the subtraction one way for most sites and the
+  other way for the distal ones, and this package is in no position to decide
+  which is the typo. So it reproduces the file and reports, per site letter,
+  how often `LA` disagrees with `PC - CJ` -- the anomaly comes back as counted
+  data, not as a guess.
+  One incompatibility has no clean answer and is handed to the caller: the
+  payload schema gives `pd` a minimum of 1 mm and NHANES records 0. Dropping
+  the site turns a measured healthy site into an unexamined one; writing 1 mm
+  invents a millimetre. `zero_depth` chooses, the default is the one that
+  cannot be mistaken for a measurement, and the count is reported either way.
+  Survey weights are **not** applied, by `read_nhanes()` or by any index here.
+  Nor are the examination-status codes: which participants belong in an
+  analysis is the analyst's decision, so the status columns come back beside
+  the charts instead of being acted on.
+  `inst/extdata/nhanes-perio-synthetic.xpt` is a **synthetic** three-row
+  transport file -- invented values in the documented naming convention, not
+  NHANES data. The reader has been tested against it and against the codebooks;
+  it has not been run on a released NHANES cycle.
+
 * `design_effect()` and `sample_size_clustered()` put a number on the problem
   `odontogram_model()` exists to solve. The first reports how many independent
   observations a cohort's teeth, surfaces or sites are actually worth -- the

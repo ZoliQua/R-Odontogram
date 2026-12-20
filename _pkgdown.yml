@@ -42,6 +42,8 @@ reference:
       - chart_problems
       - chart_dropped
       - chart_source
+      - read_nhanes
+      - nhanes_teeth
 
   - title: Tidy views
     desc: >
