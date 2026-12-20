@@ -299,6 +299,101 @@ lingual below, both facing a central index band. The orientation follows the
 lower -- a chart drawn the other way up measures pockets into the crown, which
 is a plausible-looking chart of an impossible mouth.
 
+## Partial-mouth recording, and what it costs
+
+National surveys rarely probe every site of every tooth. They probe a sample,
+and the sample is the protocol. `partial_mouth_protocols()` lists the six this
+package knows, each with the source the teeth and sites were read from:
+
+```{r protocols}
+partial_mouth_protocols()[, c("protocol", "teeth", "sites")]
+```
+
+`partial_mouth()` runs one against a full-mouth chart and reports what the
+protocol would have found beside what is actually there:
+
+```{r partial}
+ramfjord <- partial_mouth(chart, "ramfjord")
+ramfjord$summary[ramfjord$summary$statistic %in%
+  c("mean_pd", "max_pd", "pct_cal_ge4"), ]
+```
+
+Every bias here is zero, and that is worth seeing before anything else: the
+bias is a property of **this mouth under this protocol**, not of the protocol
+alone. In a mouth whose sampled sites happen to represent the rest, a partial
+protocol loses nothing.
+
+Add one deep pocket where this protocol never looks -- distal-lingual on a
+second molar, a tooth Ramfjord does not visit at all -- and the picture
+changes:
+
+```{r partial-biased}
+deep <- chart
+deep$teeth[["17"]] <- list(
+  toothSelection = "tooth-base",
+  perio = list(pd = list(MB = 3L, B = 3L, DB = 3L, ML = 3L, L = 3L, DL = 9L),
+               gm = list(DL = 2L))
+)
+biased <- partial_mouth(odontogram_chart(deep, validate = "none"), "ramfjord")
+biased$summary[biased$summary$statistic %in%
+  c("mean_pd", "max_pd", "pct_pd_ge6"), ]
+```
+
+The `bias` column is the protocol's value minus the full-mouth value. The worst
+pocket in the mouth is missed entirely -- 6 mm instead of 9 -- and note that
+the bias does **not** run one way: the percentage of sites at 6 mm or deeper
+comes out too *high*, because the few sites the protocol does visit are not a
+representative sample of the ones it does not. A partial protocol does not
+simply shift an estimate downwards; it replaces one denominator with another.
+
+`partial_mouth()` returns a real chart in `$chart`, not a filtered table, and
+the teeth and sites the protocol does not visit have had their periodontal
+block removed. Every function in this package therefore reads them as
+**unexamined** rather than as healthy -- which is the point of the exercise,
+and the reason the returned object is a chart.
+
+```{r partial-chart}
+unexamined <- partial_mouth(chart, "ramfjord")$chart
+bop_percent(unexamined)[["charted"]]  # sites, not teeth
+bop_percent(chart)[["charted"]]
+```
+
+For the two protocols that sample quadrants, the draw is random -- one maxillary
+and one mandibular -- and `quadrants` fixes it when a study has already drawn:
+
+```{r quadrants}
+partial_mouth(chart, "half-mouth", quadrants = c(2L, 3L))$quadrants
+```
+
+## Extent and severity, which one number cannot carry
+
+A mean attachment level answers "how much" and loses "where". The extent and
+severity index (Carlos, Wolfe and Kingman 1986) answers both by refusing to
+combine them: **extent** is the percentage of examined sites past a threshold,
+**severity** the mean attachment loss among those sites only.
+
+```{r esi}
+extent_severity_index(chart)
+```
+
+Read as a pair: a high extent with a low severity is a widespread, shallow
+problem; the reverse is a localised, deep one. A single mean would give both
+mouths the same number.
+
+The severity is `NA`, not 0, when no site passes the threshold. There is no
+mean of an empty set, and a 0 there would read as "affected sites, averaging no
+loss", which is the opposite of what happened.
+
+```{r esi-healthy}
+healthy <- chart
+healthy$teeth <- lapply(healthy$teeth, function(tooth) {
+  if (!is.null(tooth$perio)) tooth$perio$gm <- NULL
+  tooth
+})
+extent_severity_index(odontogram_chart(healthy, validate = "none"),
+                      threshold = 6)
+```
+
 ## What is not here: PISA
 
 The package does not compute the Periodontal Inflamed Surface Area (Nesse et

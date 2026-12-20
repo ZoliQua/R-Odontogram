@@ -217,3 +217,126 @@ its own arc -- `calibrate_examiners()`, `cohen_kappa()`, `weighted_kappa()`,
 that the first axis to calibrate is `toothSelection`. If two examiners disagree
 about which teeth are present, every prevalence denominator above differs
 between them and they were never scoring the same mouth.
+
+## Putting a number on the clustering
+
+The section above says a site-level comparison needs the clustering modelled.
+`design_effect()` says how much it costs. It fits the one-way variance
+components across mouths, reports the intraclass correlation, and turns it
+into the factor by which the clustering inflates a variance:
+
+```{r deff}
+deff <- design_effect(named, outcome = "caries_occlusal", level = "tooth")
+deff
+```
+
+Read `design_effect` as the number of clustered observations it takes to carry
+the information of one independent observation, and `effective_n` as the
+independent sample size the data actually has. Here 1600 teeth from 50 mouths
+carry roughly the information of 515 independent observations -- a third of the
+apparent sample -- and that is at a low ICC on a tooth-level outcome. Probing
+sites within a tooth agree far more closely than teeth within a mouth, so the
+same calculation at `level = "site"` is harsher still.
+
+`icc_raw` is the estimate before truncation; `icc` is it floored at zero. A
+negative variance-component estimate is a real result of the method -- it means
+the within-mouth variance exceeds the between-mouth variance -- and it is
+reported rather than hidden, but a negative ICC cannot be used in a design
+effect.
+
+Running the calculation the other way answers the design question. Given an
+ICC and a cluster size, how many sites does a study need to carry the
+information of `n_independent` independent ones?
+
+```{r sample-size}
+sample_size_clustered(n_independent = 200, icc = 0.3, cluster_size = 6)
+```
+
+Both counts round up: a study cannot recruit a fraction of a mouth.
+
+## Reading the NHANES periodontal files
+
+`read_nhanes()` reads the SAS transport files the NHANES oral-health
+examination is published in, and returns charts this package's own functions
+read:
+
+```{r nhanes}
+file <- system.file("extdata", "nhanes-perio-synthetic.xpt",
+                    package = "odontogram")
+nhanes <- read_nhanes(file)
+nhanes$status
+```
+
+Two incompatibilities are reported rather than smoothed over. NHANES permits a
+probing depth of 0 mm and the chart schema's minimum is 1, so `zero_depth`
+decides -- `"drop"`, the default, counts them in `dropped` rather than
+inventing a millimetre. And the codebook's own sign convention for the
+cemento-enamel junction measurement contradicts itself between mesial and
+distal sites, so the reader takes the file's attachment loss as given and
+derives the gingival margin from it; `disagreements` counts, per site letter,
+where the file's three columns do not reconcile. Those counts are the point: a
+reader that silently resolved them would make a data problem look like a clean
+import.
+
+```{r nhanes-counts}
+nhanes$dropped
+nhanes$disagreements
+```
+
+## Handing the cohort to a research database
+
+Two exporters take a named list of charts straight to the formats research
+infrastructure reads.
+
+`write_redcap()` produces the person-level dataset a REDCap project imports,
+with the data dictionary that defines the instrument:
+
+```{r redcap}
+clinic <- list(
+  `p-001` = read_odontogram(system.file(
+    "extdata", "periodontal-record.json", package = "odontogram"
+  )),
+  `p-002` = read_odontogram(system.file(
+    "extdata", "restored-mouth.json", package = "odontogram"
+  ))
+)
+export <- write_redcap(clinic)
+export$data[, c("record_id", "dmft_total", "perio_stage", "bop_percent")]
+```
+
+Person level is the deliberate level, and it is the same point the clustering
+section makes: one number per person is one observation, and an ordinary test
+on these columns is sound. Note the second row: that mouth was never probed, so
+its periodontal columns are **empty, not zero**. REDCap reads an empty cell as
+missing, which is what it is; a 0 would say the mouth was examined and found
+healthy. The `"na"` in `perio_stage` is a different thing again: that is the
+2017 classification's own value for a mouth it cannot stage, written by
+`perio_classification()`, not a missing cell.
+
+`write_omop()` produces the `PERSON` and `MEASUREMENT` tables of the OMOP
+Common Data Model, for the federated networks built on it:
+
+```{r omop}
+omop <- write_omop(clinic, measurement_date = "2024-05-01")
+head(omop$measurement[, c("person_id", "measurement_source_value",
+                          "value_as_number", "unit_source_value")], 4)
+```
+
+Two things in that output are deliberate. Every `*_concept_id` is 0, the CDM's
+own value for "no matching concept": mapping LOINC to standard concepts needs
+the OHDSI vocabulary, which this package does not ship and will not
+approximate, and `omop$unmapped` names exactly what an ETL still has to do. And
+`measurement_source_value` is a composite, `"<LOINC>|<tooth>|<site>"`, because
+`MEASUREMENT` in version 5.4 has **no anatomic-site column** -- there is
+nowhere in the model to say that a probing depth belongs to one site of one
+tooth. The three parts come back separately in `omop$sites`, which is
+explicitly not a CDM table, so the information survives a field that cannot
+hold it.
+
+The unprobed mouth contributes a `PERSON` row and no `MEASUREMENT` rows, which
+is the correct representation of a patient who exists and was not measured:
+
+```{r omop-person}
+omop$person[, c("person_id", "person_source_value", "gender_concept_id")]
+table(omop$measurement$person_id)
+```

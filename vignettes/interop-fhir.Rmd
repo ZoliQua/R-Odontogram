@@ -148,6 +148,39 @@ broken$teeth[["16"]]$mobility <- "m9"
 validate_payload(broken)
 ```
 
+## Asserting a published profile
+
+"FHIR-compatible" is a claim a validator should be able to check, and by
+default this package makes the weaker, checkable claim: the bundle is
+well-formed R4 with LOINC where LOINC applies. `profile = ` goes one step
+further and asserts conformance to the HL7 **US Dental Data Exchange**
+implementation guide's `Dental Finding` profile:
+
+```{r profile}
+# write_fhir() returns the bundle as JSON text; parse it back to look inside.
+bundle <- jsonlite::fromJSON(
+  write_fhir(chart, profile = "dental-data-exchange"), simplifyVector = FALSE
+)
+observation <- Filter(
+  function(entry) identical(entry$resource$resourceType, "Observation"),
+  bundle$entry
+)[[1]]$resource
+unlist(observation$meta$profile)
+observation$category[[length(observation$category)]]$coding[[1]]
+```
+
+Each `Observation` now carries the profile's canonical URL in `meta.profile`
+and the fixed `dental` category the profile requires. Those are the two things
+the guide fixes that a bundle can carry without changing any clinical content.
+
+What this does **not** claim is as important. The bundle has not been run
+through the official FHIR validator, and nine of the profile's must-support
+elements are not checked by this package. The `Condition` and `ServiceRequest`
+profiles in the same guide are not asserted at all -- their canonical URLs were
+not read from the published guide, and a URL guessed from a pattern is a claim
+of conformance to something that may not exist. Asserting a profile is
+therefore opt-in: the default bundle says less and is easier to defend.
+
 ## See also
 
 * `vignette("introduction")` -- the chart, the tidy views and the caries
