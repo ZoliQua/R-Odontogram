@@ -2,6 +2,22 @@
 
 First development version. Nothing is released yet and no function is stable.
 
+* `write_fhir(profile = "dental-data-exchange")` asserts the **Dental Finding
+  profile** of the HL7 FHIR Implementation Guide: Dental Data Exchange,
+  Release 1 - US Realm (STU 1, 1.0.0, FHIR 4.0.1) on every Observation, and
+  adds the `dental` category coding that profile fixes. Until now the package
+  wrote generic R4 with no `meta.profile` at all, so "FHIR-compatible" was a
+  sentence in the README rather than anything a validator could check.
+  It stays **off by default**, because naming a profile is claiming to satisfy
+  every one of its requirements. What is met is verified: the category coding,
+  and the profile's required LOINC binding on `Observation.code`, which this
+  package already satisfied. What is not is stated on the help page -- the
+  bundle has not been validated against the published StructureDefinition, and
+  nine must-support elements are unchecked.
+  Condition and ServiceRequest are left alone. The IG names profiles for both,
+  but their canonical URLs were not read from the IG, and they are not
+  constructed from the URL pattern of the one that was.
+
 * `read_nhanes()` reads the **NHANES periodontal examination files** into one
   chart per participant, so every index, drawing and clustered model here can
   run on a national sample instead of one clinic's records. `nhanes_teeth()`

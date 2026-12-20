@@ -25,6 +25,18 @@
 .icd10_system <- "http://hl7.org/fhir/sid/icd-10"
 .observation_category_system <- "http://terminology.hl7.org/CodeSystem/observation-category"
 
+# HL7 FHIR Implementation Guide: Dental Data Exchange, Release 1 - US Realm,
+# package hl7.fhir.us.dental-data-exchange#1.0.0 (STU 1, FHIR 4.0.1, generated
+# 2021-11-02). Both strings below are quoted from the published IG, not built
+# from its URL pattern: `dental-findings` is its only Observation profile, and
+# its own definition says it covers "odontogram, periodontal assessment,
+# tooth-specific measurement, intraoral or extraoral soft tissue exam, TMJ,
+# TMD, or occlusion assessment".
+.dde_findings_profile <-
+  "http://hl7.org/fhir/us/dental-data-exchange/StructureDefinition/dental-findings"
+.dde_category_system <-
+  "http://hl7.org/fhir/us/dental-data-exchange/CodeSystem/dental-category"
+
 # The subject every bundle refers to when the caller supplies none. A chart has
 # no patient: it is a mouth. The placeholder keeps the bundle valid and says
 # plainly that the identity is not in the chart.
@@ -158,6 +170,42 @@ fhir_tooth_body_site <- function(tooth) {
 #' @noRd
 fhir_exam_category <- function() {
   list(list(coding = list(list(system = .observation_category_system, code = "exam", display = "Exam"))))
+}
+
+#' Assert the Dental Data Exchange profile on every Observation
+#'
+#' Adds the profile to `meta` and the category coding the profile fixes. The
+#' IG's own category is appended to the exam category this package already
+#' writes rather than replacing it: the profile fixes a coding that must be
+#' present, not the only one that may be.
+#'
+#' Only Observations are touched. The IG also names profiles for Condition and
+#' ServiceRequest, which this package writes, but their canonical URLs were not
+#' read from the IG and are not constructed here from the URL pattern of the
+#' one that was.
+#'
+#' @param entries The bundle entries, built.
+#' @return The entries, with Observations profiled.
+#' @noRd
+fhir_assert_dental_profile <- function(entries) {
+  lapply(entries, function(entry) {
+    resource <- entry$resource
+    if (!identical(resource[["resourceType"]], "Observation")) {
+      return(entry)
+    }
+    profiles <- unique(c(
+      unlist(resource$meta$profile, use.names = FALSE), .dde_findings_profile
+    ))
+    resource$meta$profile <- as.list(profiles)
+    resource$category <- c(
+      resource$category,
+      list(list(coding = list(list(
+        system = .dde_category_system, code = "dental", display = "Dental"
+      ))))
+    )
+    entry$resource <- resource
+    entry
+  })
 }
 
 #' A per-tooth Observation with nothing in it yet
@@ -752,6 +800,29 @@ fhir_plan_display <- function(group, value) {
 #' resource at a real patient instead, as an absolute reference or a relative one
 #' (`"Patient/123"`); the placeholder is then not emitted.
 #'
+#' @section Asserting the Dental Data Exchange profile:
+#' By default this writes plain FHIR R4 and claims conformance to no
+#' implementation guide, which is the honest default: a resource that names a
+#' profile is asserting it satisfies every requirement of that profile.
+#'
+#' `profile = "dental-data-exchange"` adds, to every Observation, the canonical
+#' URL of the Dental Finding profile from the HL7 FHIR Implementation Guide
+#' Dental Data Exchange, Release 1 - US Realm (STU 1, version 1.0.0, FHIR
+#' 4.0.1) and the `dental` category coding that profile fixes. That profile's
+#' own definition covers "odontogram, periodontal assessment, tooth-specific
+#' measurement", so these Observations are within its intended scope, and its
+#' required binding of `Observation.code` to LOINC is one this package already
+#' satisfies.
+#'
+#' What it has NOT done is validate the bundle against the profile's published
+#' StructureDefinition. The profile declares four mandatory and nine
+#' must-support elements; the category coding and the LOINC binding are met
+#' here, and the rest is unverified. Run the official FHIR validator against
+#' the IG package before relying on the assertion. The IG also names profiles
+#' for Condition and ServiceRequest, which this package writes; their canonical
+#' URLs were not read from the IG, so they are not asserted and are not
+#' guessed from the pattern of the one that was.
+#'
 #' @section What this does not write:
 #' SNOMED CT codings, national coding packs and the ICD-10-CM refinements are
 #' export options of the engine that are off by default and absent from every
@@ -765,6 +836,9 @@ fhir_plan_display <- function(group, value) {
 #' @param subject A reference to the patient every resource is about, or `NULL`
 #'   for the placeholder described above.
 #' @param code_system Whether to embed the engine's `CodeSystem` resource.
+#' @param profile Whether to assert a published implementation guide on the
+#'   Observations. `"none"` writes plain FHIR R4; `"dental-data-exchange"`
+#'   asserts the US Realm Dental Data Exchange profile described below.
 #'   Leave this `TRUE` unless the receiving system already holds that code
 #'   system: without it the engine's local codes resolve to nothing.
 #'
@@ -790,8 +864,11 @@ fhir_plan_display <- function(group, value) {
 #' @seealso [read_fhir()] to read one back, [write_odontogram()] for the
 #'   engine's own JSON format.
 #' @export
-write_fhir <- function(chart, path = NULL, pretty = FALSE, subject = NULL, code_system = TRUE) {
+write_fhir <- function(chart, path = NULL, pretty = FALSE, subject = NULL,
+                       code_system = TRUE,
+                       profile = c("none", "dental-data-exchange")) {
   stop_if_not_chart(chart)
+  profile <- match.arg(profile)
   if (!is.null(subject) && (!is.character(subject) || length(subject) != 1L || !nzchar(subject))) {
     stop("`subject` must be a single non-empty reference string, or NULL.", call. = FALSE)
   }
@@ -824,6 +901,10 @@ write_fhir <- function(chart, path = NULL, pretty = FALSE, subject = NULL, code_
   }
 
   entries <- fhir_assign_entry_identities(entries, spec_json("axes.json")[["localSystem"]])
+
+  if (identical(profile, "dental-data-exchange")) {
+    entries <- fhir_assert_dental_profile(entries)
+  }
 
   bundle <- list(resourceType = "Bundle", type = "collection", entry = entries)
   json <- jsonlite::toJSON(

@@ -9,7 +9,8 @@ write_fhir(
   path = NULL,
   pretty = FALSE,
   subject = NULL,
-  code_system = TRUE
+  code_system = TRUE,
+  profile = c("none", "dental-data-exchange")
 )
 }
 \arguments{
@@ -23,7 +24,11 @@ string instead.}
 \item{subject}{A reference to the patient every resource is about, or \code{NULL}
 for the placeholder described above.}
 
-\item{code_system}{Whether to embed the engine's \code{CodeSystem} resource.
+\item{code_system}{Whether to embed the engine's \code{CodeSystem} resource.}
+
+\item{profile}{Whether to assert a published implementation guide on the
+Observations. \code{"none"} writes plain FHIR R4; \code{"dental-data-exchange"}
+asserts the US Realm Dental Data Exchange profile described below.
 Leave this \code{TRUE} unless the receiving system already holds that code
 system: without it the engine's local codes resolve to nothing.}
 }
@@ -56,6 +61,31 @@ a placeholder \code{Patient} that it also contains, which keeps it valid and say
 plainly that the identity is not in the chart. Pass \code{subject} to point every
 resource at a real patient instead, as an absolute reference or a relative one
 (\code{"Patient/123"}); the placeholder is then not emitted.
+}
+
+\section{Asserting the Dental Data Exchange profile}{
+
+By default this writes plain FHIR R4 and claims conformance to no
+implementation guide, which is the honest default: a resource that names a
+profile is asserting it satisfies every requirement of that profile.
+
+\code{profile = "dental-data-exchange"} adds, to every Observation, the canonical
+URL of the Dental Finding profile from the HL7 FHIR Implementation Guide
+Dental Data Exchange, Release 1 - US Realm (STU 1, version 1.0.0, FHIR
+4.0.1) and the \code{dental} category coding that profile fixes. That profile's
+own definition covers "odontogram, periodontal assessment, tooth-specific
+measurement", so these Observations are within its intended scope, and its
+required binding of \code{Observation.code} to LOINC is one this package already
+satisfies.
+
+What it has NOT done is validate the bundle against the profile's published
+StructureDefinition. The profile declares four mandatory and nine
+must-support elements; the category coding and the LOINC binding are met
+here, and the rest is unverified. Run the official FHIR validator against
+the IG package before relying on the assertion. The IG also names profiles
+for Condition and ServiceRequest, which this package writes; their canonical
+URLs were not read from the IG, so they are not asserted and are not
+guessed from the pattern of the one that was.
 }
 
 \section{What this does not write}{
