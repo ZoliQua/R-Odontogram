@@ -128,6 +128,15 @@ reference:
       - icc
       - bland_altman
 
+  - title: Partial-mouth recording
+    desc: >
+      The survey protocols that examine part of a mouth, applied to a chart
+      that holds all of it. The whole mouth being known, a protocol's error can
+      be measured rather than assumed.
+    contents:
+      - partial_mouth
+      - partial_mouth_protocols
+
   - title: Populations
     desc: >
       Prevalence with an interval that survives a prevalence of zero, the shape

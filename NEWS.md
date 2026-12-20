@@ -2,6 +2,26 @@
 
 First development version. Nothing is released yet and no function is stable.
 
+* `partial_mouth()` applies a **published partial-mouth recording protocol** to
+  a full-mouth chart and returns the chart that protocol would have produced,
+  alongside what the restriction cost: means, extent scores, the bias and the
+  relative bias against the mouth that is actually known. Six protocols ship as
+  data in `partial_mouth_protocols()` -- the Ramfjord index teeth in their
+  original four-surface and reduced two-site forms, NHANES 1999-2004, the
+  NHANES 2009-2014 full-mouth examination, a six-site half-mouth and the WHO
+  index teeth. Because the result is a chart, every index in the package can be
+  recomputed on it and compared with itself.
+  Only the `perio` block is restricted: a partial-mouth protocol governs the
+  periodontal examination, so caries, restorations and tooth status carry over
+  untouched, and a tooth outside the protocol reads as unexamined rather than
+  as healthy. The randomised protocols draw their quadrant pair with `sample()`
+  and always report the pair they drew.
+  One source conflict is **resolved in the open**: Beltran-Aguilar et al. name
+  the maxillary left central incisor among the Ramfjord teeth and number it 11,
+  which is the right one. The package follows the name, because the set is
+  diagonal and 21 completes that diagonal while 11 breaks it, and a test pins
+  the decision.
+
 * The package Description **claimed the periodontal inflamed surface area**
   before the index existed. No `R/` or `man/` file ever mentioned it. The claim
   is removed, and `?odontogram-package` now carries a section naming every
